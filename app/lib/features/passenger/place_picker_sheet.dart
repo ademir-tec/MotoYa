@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../places/map_pick_screen.dart';
 import '../places/place.dart';
 
-/// Lets the passenger pick a known place of Huamanga (RN-27). Free-text
-/// address search (Photon) and "move the pin" come later.
+/// Lets the passenger pick a known place of Huamanga or a point on the map
+/// (RN-27). Free-text address search (Photon) comes later.
 Future<Place?> showPlacePicker(
   BuildContext context, {
   required String title,
+  required GeoPoint mapStart,
+  required bool forPickup,
   String? excludeId,
 }) {
   return showModalBottomSheet<Place>(
@@ -18,14 +21,26 @@ Future<Place?> showPlacePicker(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (_) => _PlacePicker(title: title, excludeId: excludeId),
+    builder: (_) => _PlacePicker(
+      title: title,
+      mapStart: mapStart,
+      forPickup: forPickup,
+      excludeId: excludeId,
+    ),
   );
 }
 
 class _PlacePicker extends StatefulWidget {
-  const _PlacePicker({required this.title, this.excludeId});
+  const _PlacePicker({
+    required this.title,
+    required this.mapStart,
+    required this.forPickup,
+    this.excludeId,
+  });
 
   final String title;
+  final GeoPoint mapStart;
+  final bool forPickup;
   final String? excludeId;
 
   @override
@@ -42,6 +57,17 @@ class _PlacePickerState extends State<_PlacePicker> {
       .replaceAll(RegExp('[íï]'), 'i')
       .replaceAll(RegExp('[óö]'), 'o')
       .replaceAll(RegExp('[úü]'), 'u');
+
+  Future<void> _pickOnMap() async {
+    final navigator = Navigator.of(context);
+    final place = await navigator.push<Place>(
+      MaterialPageRoute(
+        builder: (_) =>
+            MapPickScreen(start: widget.mapStart, forPickup: widget.forPickup),
+      ),
+    );
+    if (place != null && mounted) navigator.pop(place);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +110,37 @@ class _PlacePickerState extends State<_PlacePicker> {
                   ),
                   onChanged: (v) => setState(() => _query = v),
                 ),
+                const SizedBox(height: 8),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  minVerticalPadding: 12,
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.actionSoft,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.map_outlined,
+                      color: AppColors.action,
+                    ),
+                  ),
+                  title: Text(
+                    'Elegir en el mapa',
+                    style: text.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.action,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Mueve el pin hasta la puerta exacta',
+                    style: text.bodySmall,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _pickOnMap,
+                ),
+                const Divider(height: 8),
               ],
             ),
           ),
@@ -92,7 +149,7 @@ class _PlacePickerState extends State<_PlacePicker> {
                 ? Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'No encontramos ese lugar. Pronto podrás buscar cualquier dirección.',
+                      'No encontramos ese lugar. Usa "Elegir en el mapa" para marcar cualquier dirección.',
                       textAlign: TextAlign.center,
                       style: text.bodyMedium?.copyWith(
                         color: AppColors.textMuted,

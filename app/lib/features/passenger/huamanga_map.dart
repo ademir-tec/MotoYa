@@ -4,19 +4,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../places/place.dart';
+import 'map_markers.dart';
 
 /// OpenFreeMap: free vector tiles, no API key, commercial use allowed
 /// (section 8.1). The style can be replaced with a custom MotoYa style later.
-const _styleUrl = 'https://tiles.openfreemap.org/styles/liberty';
+const openFreeMapStyle = 'https://tiles.openfreemap.org/styles/liberty';
+
+const _helmet = 'helmet';
+const _helmetActive = 'helmet-active';
 
 /// Widget tests cannot host the native map view; they set this to true.
-@visibleForTesting
+/// Only tests may change it. Every map widget in the app checks it.
 bool debugReplaceMapWithPlaceholder = false;
 
 const _actionHex = '#D9480F';
 const _positiveHex = '#0E7A62';
-const _textHex = '#15171C';
 
 /// Map of Huamanga with the pickup, destination, route, search radius and
 /// nearby drivers. During a trip [mover] is the assigned driver; it moves
@@ -52,7 +56,7 @@ class HuamangaMap extends StatefulWidget {
 class _HuamangaMapState extends State<HuamangaMap> {
   MapLibreMapController? _controller;
   bool _styleReady = false;
-  Circle? _moverCircle;
+  Symbol? _moverSymbol;
 
   /// Map calls are asynchronous; running them one after another keeps a
   /// fast series of updates from interleaving.
@@ -87,7 +91,8 @@ class _HuamangaMapState extends State<HuamangaMap> {
     await c.clearFills();
     await c.clearLines();
     await c.clearCircles();
-    _moverCircle = null;
+    await c.clearSymbols();
+    _moverSymbol = null;
 
     final radiusKm = widget.radiusKm;
     if (radiusKm != null) {
@@ -111,15 +116,7 @@ class _HuamangaMapState extends State<HuamangaMap> {
       );
     }
     for (final d in widget.drivers) {
-      await c.addCircle(
-        CircleOptions(
-          geometry: _ll(d),
-          circleRadius: 8,
-          circleColor: _textHex,
-          circleStrokeColor: '#FFFFFF',
-          circleStrokeWidth: 2.5,
-        ),
-      );
+      await c.addSymbol(SymbolOptions(geometry: _ll(d), iconImage: _helmet));
     }
     await c.addCircle(
       CircleOptions(
@@ -150,23 +147,31 @@ class _HuamangaMapState extends State<HuamangaMap> {
     final c = _controller;
     final mover = widget.mover;
     if (c == null) return;
-    final circle = _moverCircle;
+    final symbol = _moverSymbol;
     if (mover == null) {
-      if (circle != null) await c.removeCircle(circle);
-      _moverCircle = null;
-    } else if (circle == null) {
-      _moverCircle = await c.addCircle(
-        CircleOptions(
-          geometry: _ll(mover),
-          circleRadius: 11,
-          circleColor: _textHex,
-          circleStrokeColor: _actionHex,
-          circleStrokeWidth: 4,
-        ),
+      if (symbol != null) await c.removeSymbol(symbol);
+      _moverSymbol = null;
+    } else if (symbol == null) {
+      _moverSymbol = await c.addSymbol(
+        SymbolOptions(geometry: _ll(mover), iconImage: _helmetActive),
       );
     } else {
-      await c.updateCircle(circle, CircleOptions(geometry: _ll(mover)));
+      await c.updateSymbol(symbol, SymbolOptions(geometry: _ll(mover)));
     }
+  }
+
+  /// Registers the helmet images, drawn at the screen's density.
+  Future<void> _loadMarkers(double pixelRatio) async {
+    final c = _controller;
+    if (c == null) return;
+    await c.addImage(_helmet, await helmetPng(AppColors.text, 30 * pixelRatio));
+    await c.addImage(
+      _helmetActive,
+      await helmetPng(AppColors.action, 42 * pixelRatio),
+    );
+    // Every motorbike stays visible even when two are close together.
+    await c.setSymbolIconAllowOverlap(true);
+    await c.setSymbolIconIgnorePlacement(true);
   }
 
   Future<void> _fitCamera() async {
@@ -219,7 +224,7 @@ class _HuamangaMapState extends State<HuamangaMap> {
       return const ColoredBox(color: Color(0xFFE5E7EB));
     }
     return MapLibreMap(
-      styleString: _styleUrl,
+      styleString: openFreeMapStyle,
       initialCameraPosition: CameraPosition(
         target: _ll(widget.pickup),
         zoom: 14,
@@ -232,6 +237,8 @@ class _HuamangaMapState extends State<HuamangaMap> {
       onMapCreated: (controller) => _controller = controller,
       onStyleLoadedCallback: () {
         _styleReady = true;
+        final pixelRatio = MediaQuery.devicePixelRatioOf(context);
+        _enqueue(() => _loadMarkers(pixelRatio));
         _enqueue(_redraw);
       },
     );

@@ -66,6 +66,14 @@ class Place {
   final GeoPoint point;
 }
 
+/// Where MotoYa works until support draws the service zones on the map
+/// (RN-27, RF-S29): 10 km around the Plaza Mayor.
+const serviceCenter = GeoPoint(-13.16055, -74.22567);
+const serviceRadiusKm = 10.0;
+
+bool inServiceArea(GeoPoint point) =>
+    point.distanceKmTo(serviceCenter) <= serviceRadiusKm;
+
 /// Well-known places in Huamanga (RN-27).
 ///
 /// Coordinates are approximate and must be checked on the ground before the

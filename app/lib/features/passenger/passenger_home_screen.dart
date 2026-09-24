@@ -151,6 +151,8 @@ class _Sheet extends ConsumerWidget {
                   final place = await showPlacePicker(
                     context,
                     title: '¿Dónde te recogemos?',
+                    mapStart: s.pickup.point,
+                    forPickup: true,
                   );
                   if (place != null) controller.setPickup(place);
                 },
@@ -158,6 +160,8 @@ class _Sheet extends ConsumerWidget {
                   final place = await showPlacePicker(
                     context,
                     title: '¿A dónde vas?',
+                    mapStart: (s.destination ?? s.pickup).point,
+                    forPickup: false,
                     excludeId: s.pickup.id,
                   );
                   if (place != null) controller.setDestination(place);
