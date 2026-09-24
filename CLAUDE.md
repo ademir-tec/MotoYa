@@ -35,6 +35,13 @@ Cuando una regla de negocio no esté clara, se consulta el documento (las reglas
 - Botones y acciones: naranja `#D9480F`. Logo y marca: rojo `#D92D20`. SOS: rojo `#DC2626`. Positivo: verde `#0E7A62`. Avisos: `#FFF1C2`. Texto `#15171C`, fondos `#FFFFFF` y `#F3F5F7`.
 - Moderno, minimalista, fácil de usar: una acción principal por pantalla, botones de 48 dp o más.
 
+## Desarrollo
+
+- Correr en el emulador desde Git Bash: `MSYS_NO_PATHCONV=1 flutter run -d emulator-5554 --dart-define=START_ROUTE=/pasajero` (sin `MSYS_NO_PATHCONV`, Git Bash convierte `/pasajero` en una ruta de Windows).
+- Rutas y direcciones: en desarrollo se usan la demo pública de OSRM y Photon público. Con servidores propios: `--dart-define=GRAPHHOPPER_URL=...` y `--dart-define=PHOTON_URL=...`.
+- Conductores, ofertas y viaje son simulados (`FakeOfferService`, `FakeTripService`, tiempo ×10) hasta conectar Firebase; se cambian en sus providers.
+- Antes de subir: `dart format lib test`, `flutter analyze` y `flutter test` sin errores.
+
 ## Convenciones
 
 - Texto de la interfaz en español de Perú; precios con el formato `S/ 7.80`.
