@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/models/avatar.dart';
 import '../../shared/widgets/brand_logo.dart';
-import '../account/passenger_menu.dart';
 import '../fare/fare_rules.dart';
 import '../fare/offer_stepper.dart';
 import '../onboarding/onboarding_controller.dart';
@@ -13,14 +12,29 @@ import '../ride/ride_search_controller.dart';
 import 'huamanga_map.dart';
 import 'passenger_home_controller.dart';
 import 'place_picker_sheet.dart';
+import 'rider_sheet.dart';
 
 /// Passenger home: map, pickup and destination, fare offer and payment
 /// method (RF-P03 to RF-P08).
-class PassengerHomeScreen extends ConsumerWidget {
+class PassengerHomeScreen extends ConsumerStatefulWidget {
   const PassengerHomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PassengerHomeScreen> createState() =>
+      _PassengerHomeScreenState();
+}
+
+class _PassengerHomeScreenState extends ConsumerState<PassengerHomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => ref.read(passengerHomeProvider.notifier).locateOnStart(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final s = ref.watch(passengerHomeProvider);
     final avatarId = ref.watch(onboardingProvider.select((o) => o.avatarId));
     final nearby = s.nearbyDrivers
@@ -31,7 +45,6 @@ class PassengerHomeScreen extends ConsumerWidget {
       // No text field lives on this screen (the place picker is a modal
       // sheet), so the layout should not shrink when a keyboard opens.
       resizeToAvoidBottomInset: false,
-      endDrawer: const PassengerMenu(),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final mapHeight = constraints.maxHeight * 0.42;
@@ -49,6 +62,7 @@ class PassengerHomeScreen extends ConsumerWidget {
                   route: s.route?.points ?? const [],
                   drivers: nearby,
                   radiusKm: searchRadiusKm,
+                  showMyLocation: s.showMyLocation,
                 ),
               ),
               Positioned(
@@ -66,7 +80,7 @@ class PassengerHomeScreen extends ConsumerWidget {
                         const BrandLogo(size: 40),
                         const Spacer(),
                         Tooltip(
-                          message: 'Menú',
+                          message: 'Mi perfil',
                           child: Material(
                             color: AppColors.surface,
                             shape: const CircleBorder(
@@ -74,7 +88,7 @@ class PassengerHomeScreen extends ConsumerWidget {
                             ),
                             child: InkWell(
                               customBorder: const CircleBorder(),
-                              onTap: Scaffold.of(context).openEndDrawer,
+                              onTap: () => context.push('/pasajero/perfil'),
                               child: Padding(
                                 padding: const EdgeInsets.all(3),
                                 child: AvatarCircle(
@@ -210,6 +224,33 @@ class _Sheet extends ConsumerWidget {
                   ],
                 ],
               ),
+              const SizedBox(height: 16),
+              RiderRow(
+                rider: s.rider,
+                onEdit: () async {
+                  final rider = await showRiderSheet(context, s.rider);
+                  if (rider != null) controller.setRider(rider);
+                },
+                onRemove: () => controller.setRider(null),
+              ),
+              const SizedBox(height: 4),
+              // Its own Material, so the tap ripple shows on the white sheet.
+              Material(
+                type: MaterialType.transparency,
+                child: SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                  activeThumbColor: AppColors.surface,
+                  activeTrackColor: AppColors.action,
+                  secondary: const Icon(Icons.woman, color: AppColors.action),
+                  title: const Text('Prefiero conductora'),
+                  subtitle: Text(
+                    'Primero le llega a conductoras cercanas',
+                    style: text.bodySmall,
+                  ),
+                  value: s.preferFemale,
+                  onChanged: controller.setPreferFemale,
+                ),
+              ),
             ],
           ),
         ),
@@ -240,6 +281,8 @@ class _Sheet extends ConsumerWidget {
                                 recommended: s.recommended!,
                                 offer: s.offer!,
                                 payment: s.payment,
+                                rider: s.rider,
+                                preferFemale: s.preferFemale,
                               ),
                             );
                         context.go('/pasajero/buscando');

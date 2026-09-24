@@ -1,0 +1,214 @@
+import 'dart:math' as math;
+
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:motoya/features/driver/driver_request_service.dart';
+import 'package:motoya/features/driver/driver_trip_controller.dart';
+import 'package:motoya/features/driver/driver_trip_service.dart';
+import 'package:motoya/features/driver/route_guide.dart';
+import 'package:motoya/features/passenger/passenger_home_controller.dart';
+import 'package:motoya/features/places/place.dart';
+import 'package:motoya/features/places/routing_service.dart';
+
+// An L-shaped street: 200 m north, then 150 m east.
+const _a = GeoPoint(-13.1600, -74.2250);
+const _b = GeoPoint(-13.1582, -74.2250);
+const _c = GeoPoint(-13.1582, -74.2236);
+
+const _lRoute = RouteResult(
+  points: [_a, _b, _c],
+  distanceKm: 0.35,
+  minutes: 2,
+  steps: [
+    RouteStep(
+      maneuver: Maneuver.depart,
+      text: 'Sal por Jirón Bellido',
+      at: _a,
+      meters: 200,
+    ),
+    RouteStep(
+      maneuver: Maneuver.right,
+      text: 'Gira a la derecha en Jirón Cusco',
+      at: _b,
+      meters: 150,
+    ),
+    RouteStep(
+      maneuver: Maneuver.arrive,
+      text: 'Llegaste al punto',
+      at: _c,
+      meters: 0,
+    ),
+  ],
+);
+
+void main() {
+  group('in-app navigation (RF-C12)', () {
+    final guide = RouteGuide(_lRoute);
+
+    test('shows the next turn and how far it is', () {
+      final next = guide.next(_a)!;
+      expect(next.step.text, 'Gira a la derecha en Jirón Cusco');
+      expect(next.meters, closeTo(200, 5));
+      expect(guide.metersLeft(_a), closeTo(350, 8));
+    });
+
+    test('after the turn, the arrival is next', () {
+      final halfway = _b.lerpTo(_c, 0.5);
+      final next = guide.next(halfway)!;
+      expect(next.step.maneuver, Maneuver.arrive);
+      expect(next.meters, closeTo(75, 5));
+    });
+
+    test('knows when the driver leaves the route', () {
+      expect(guide.metersOffRoute(_a), lessThan(1));
+      final aside = _a.offsetKm(0.3, math.pi); // 300 m west
+      expect(guide.metersOffRoute(aside), closeTo(300, 10));
+    });
+
+    test('distances read like a navigator', () {
+      expect(formatMeters(7), '10 m');
+      expect(formatMeters(84), '80 m');
+      expect(formatMeters(430), '450 m');
+      expect(formatMeters(1430), '1.4 km');
+    });
+
+    test('OSRM maneuvers are phrased in Spanish', () {
+      expect(
+        osrmInstruction(Maneuver.right, 'Jirón Cusco'),
+        'Gira a la derecha en Jirón Cusco',
+      );
+      expect(osrmInstruction(Maneuver.straight, ''), 'Sigue recto');
+      expect(
+        osrmInstruction(Maneuver.roundabout, 'Av. Cusco', exit: 2),
+        'En la rotonda, toma la salida 2 por Av. Cusco',
+      );
+    });
+  });
+
+  group('the driver trip', () {
+    late ProviderContainer container;
+    late FakeDriverTripService service;
+
+    DriverTripController trip() => container.read(driverTripProvider.notifier);
+    DriverTripState state() => container.read(driverTripProvider);
+
+    final request = IncomingRequest(
+      id: 'r1',
+      passengerAlias: 'Ana',
+      passengerRating: 4.9,
+      pickupName: 'Plaza Mayor',
+      destinationName: 'Mercado',
+      pickup: _b,
+      destination: _c,
+      route: const [_b, _c],
+      distanceKm: 3.2,
+      minutes: 12,
+      offer: 7.7,
+      payment: PaymentMethod.yape,
+      kmToPickup: 0.2,
+      minutesToPickup: 1,
+    );
+
+    void run(void Function(FakeAsync async) body) {
+      fakeAsync((async) {
+        service = FakeDriverTripService(random: math.Random(1));
+        container = ProviderContainer(
+          overrides: [
+            driverTripServiceProvider.overrideWithValue(service),
+            driverPositionFeedProvider.overrideWithValue(
+              SimulatedDrive(timeScale: 100),
+            ),
+            routingServiceProvider.overrideWithValue(EstimatedRoutingService()),
+          ],
+        );
+        trip().start(DriverTripStart(request: request, price: 8.2), _a);
+        async.flushMicrotasks();
+        body(async);
+        container.dispose();
+        async.flushTimers();
+      });
+    }
+
+    test('"Llegué" only works within 100 m of the pickup (RN-31)', () {
+      run((async) {
+        expect(state().phase, DriverTripPhase.toPickup);
+        expect(state().canArrive, isFalse);
+        trip().arrived();
+        async.flushMicrotasks();
+        expect(state().phase, DriverTripPhase.toPickup);
+
+        async.elapse(const Duration(seconds: 2));
+        expect(state().canArrive, isTrue);
+        trip().arrived();
+        async.flushMicrotasks();
+        expect(state().phase, DriverTripPhase.waiting);
+        expect(state().messages.last.text, 'Ya llegué');
+      });
+    });
+
+    test('the PIN starts the trip; 3 wrong tries lock it (RN-62)', () {
+      run((async) {
+        async.elapse(const Duration(seconds: 2));
+        trip().arrived();
+        async.flushMicrotasks();
+
+        trip().enterPin('0000');
+        async.flushMicrotasks();
+        expect(state().pinTriesLeft, 2);
+        trip().enterPin(service.debugPin);
+        async.flushMicrotasks();
+        expect(state().phase, DriverTripPhase.onTrip);
+      });
+      run((async) {
+        async.elapse(const Duration(seconds: 2));
+        trip().arrived();
+        async.flushMicrotasks();
+        for (var i = 0; i < 3; i++) {
+          trip().enterPin('0000');
+          async.flushMicrotasks();
+        }
+        expect(state().pinLocked, isTrue);
+        trip().enterPin(service.debugPin);
+        async.flushMicrotasks();
+        expect(state().phase, DriverTripPhase.waiting);
+      });
+    });
+
+    test('"No se presentó" only after 10 minutes (RN-35)', () {
+      run((async) {
+        async.elapse(const Duration(seconds: 2));
+        trip().arrived();
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 50)); // 500 s at ×10
+        expect(state().noShowReady, isFalse);
+        expect(state().surcharge, 1.5);
+        async.elapse(const Duration(seconds: 11));
+        expect(state().noShowReady, isTrue);
+        trip().noShow();
+        async.flushMicrotasks();
+        expect(state().phase, DriverTripPhase.noShow);
+        expect(state().penalty, 3.0);
+      });
+    });
+
+    test('finishing shows what to collect and the waived commission', () {
+      run((async) {
+        async.elapse(const Duration(seconds: 2));
+        trip().arrived();
+        async.flushMicrotasks();
+        trip().enterPin(service.debugPin);
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 2));
+        expect(state().nearDestination, isTrue);
+        trip().finish();
+        async.flushMicrotasks();
+        final c = state().closing!;
+        expect(state().phase, DriverTripPhase.finished);
+        expect(c.total, 8.2);
+        expect(c.commission, 0);
+        expect(c.commissionWaived, 2.0);
+      });
+    });
+  });
+}

@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../fare/fare_rules.dart';
+import '../onboarding/onboarding_controller.dart';
+import '../places/current_place.dart';
+import '../places/geocoding_service.dart';
+import '../places/location_service.dart';
 import '../places/place.dart';
 import '../places/routing_service.dart';
 
@@ -12,6 +16,32 @@ extension PaymentMethodLabel on PaymentMethod {
     PaymentMethod.yape => 'Yape',
     PaymentMethod.plin => 'Plin',
   };
+}
+
+/// Someone else who rides when the passenger asks for them (RN-65).
+class OtherRider {
+  const OtherRider({required this.name, required this.phone});
+
+  final String name;
+
+  /// Nine-digit Peruvian mobile, without +51.
+  final String phone;
+
+  String get firstName => name.split(' ').first;
+}
+
+/// Why the rider's data cannot be used, or null when it can.
+String? validateRider(String rawName, String rawPhone, {String? ownPhone}) {
+  final name = rawName.trim();
+  final phone = rawPhone.replaceAll(RegExp(r'\D'), '');
+  if (name.length < 2 || name.length > 30) {
+    return 'Escribe su nombre (2 a 30 letras)';
+  }
+  if (!isValidPeruMobile(phone)) {
+    return 'Escribe un celular de 9 dígitos que empiece con 9';
+  }
+  if (phone == ownPhone) return 'Ese es tu número; escribe el de quien viaja';
+  return null;
 }
 
 /// Radius of the first search round (RN-05).
@@ -27,6 +57,9 @@ class PassengerHomeState {
     this.payment = PaymentMethod.cash,
     required this.nearbyDrivers,
     required this.now,
+    this.showMyLocation = false,
+    this.rider,
+    this.preferFemale = false,
   });
 
   final Place pickup;
@@ -37,6 +70,16 @@ class PassengerHomeState {
   final PaymentMethod payment;
   final List<GeoPoint> nearbyDrivers;
   final DateTime now;
+
+  /// The location permission is granted, so the map shows the blue dot.
+  final bool showMyLocation;
+
+  /// Set when the ride is for someone else (RF-P28).
+  final OtherRider? rider;
+
+  /// "Prefiero conductora" (RF-P27, RN-64). Kept in the profile later
+  /// (usuario.prefiere_conductora).
+  final bool preferFemale;
 
   double? get recommended =>
       route == null ? null : FareRules.recommended(route!.distanceKm, now);
@@ -53,6 +96,10 @@ class PassengerHomeState {
     bool clearOffer = false,
     PaymentMethod? payment,
     List<GeoPoint>? nearbyDrivers,
+    bool? showMyLocation,
+    OtherRider? rider,
+    bool clearRider = false,
+    bool? preferFemale,
   }) {
     return PassengerHomeState(
       pickup: pickup ?? this.pickup,
@@ -63,6 +110,9 @@ class PassengerHomeState {
       payment: payment ?? this.payment,
       nearbyDrivers: nearbyDrivers ?? this.nearbyDrivers,
       now: now,
+      showMyLocation: showMyLocation ?? this.showMyLocation,
+      rider: clearRider ? null : rider ?? this.rider,
+      preferFemale: preferFemale ?? this.preferFemale,
     );
   }
 }
@@ -77,6 +127,41 @@ class PassengerHomeController extends Notifier<PassengerHomeState> {
       now: DateTime.now(),
     );
   }
+
+  bool _locatedOnStart = false;
+
+  /// CU-02 step 1: on opening, the pickup starts at the passenger's GPS
+  /// position. Silent on failure; the Plaza Mayor stays as the pickup and
+  /// the place list offers "Usar mi ubicación".
+  Future<void> locateOnStart() async {
+    if (_locatedOnStart) return;
+    _locatedOnStart = true;
+    final defaultPickup = state.pickup;
+    try {
+      final found = await locateCurrentPlace(
+        ref.read(locationServiceProvider),
+        ref.read(geocodingServiceProvider),
+      );
+      if (!ref.mounted) return;
+      if (found.point != null) state = state.copyWith(showMyLocation: true);
+      final place = found.place;
+      // The passenger may have chosen a pickup while the GPS answered.
+      if (place != null && identical(state.pickup, defaultPickup)) {
+        await setPickup(place);
+      }
+    } on Exception {
+      // No location plugin (tests) or no fix: keep the default pickup.
+    }
+  }
+
+  void setRider(OtherRider? rider) => state = rider == null
+      ? state.copyWith(clearRider: true)
+      : state.copyWith(rider: rider);
+
+  void setPreferFemale(bool value) =>
+      state = state.copyWith(preferFemale: value);
+
+  void locationGranted() => state = state.copyWith(showMyLocation: true);
 
   Future<void> setPickup(Place place) async {
     state = state.copyWith(
@@ -131,7 +216,7 @@ class PassengerHomeController extends Notifier<PassengerHomeState> {
     final route = await ref
         .read(routingServiceProvider)
         .route(state.pickup.point, destination.point);
-    if (request != _routeRequest) return;
+    if (!ref.mounted || request != _routeRequest) return;
     final withRoute = state.copyWith(route: route, loadingRoute: false);
     state = withRoute.copyWith(offer: withRoute.recommended);
   }

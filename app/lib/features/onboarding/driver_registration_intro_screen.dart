@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/demo.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/onboarding_scaffold.dart';
 
@@ -47,6 +48,12 @@ class DriverRegistrationIntroScreen extends StatelessWidget {
             onPressed: () => context.push('/avatar'),
             child: const Text('Mientras tanto, usar como pasajero'),
           ),
+          // Development only, until registration and approval exist.
+          if (demoMode)
+            TextButton(
+              onPressed: () => context.go('/conductor'),
+              child: const Text('Prueba: entrar como conductor aprobado'),
+            ),
         ],
       ),
       children: [

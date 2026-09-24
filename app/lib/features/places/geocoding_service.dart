@@ -63,7 +63,7 @@ Place placeFromPhoton(Map<String, dynamic> p, GeoPoint point) {
     (final n?, _) when isStreet => [n, ?number].join(' '),
     (final n?, _) => n,
     (null, final s?) => [s, ?number].join(' '),
-    _ => 'Punto elegido en el mapa',
+    _ => unnamedPointTitle,
   };
   final detail = [
     field('locality') ?? field('district'),
@@ -77,6 +77,9 @@ Place placeFromPhoton(Map<String, dynamic> p, GeoPoint point) {
   );
 }
 
+/// Title of a point with no address.
+const unnamedPointTitle = 'Punto elegido en el mapa';
+
 /// When no address comes back: names the point after the closest known
 /// place so the passenger still knows where it is.
 Place placeNear(GeoPoint point) {
@@ -87,7 +90,7 @@ Place placeNear(GeoPoint point) {
   final meters = (closest.point.distanceKmTo(point) * 1000).round();
   return Place(
     'map:${point.lat.toStringAsFixed(6)},${point.lng.toStringAsFixed(6)}',
-    'Punto elegido en el mapa',
+    unnamedPointTitle,
     meters < 50
         ? closest.name
         : 'A unos ${(meters / 10).round() * 10} m de ${closest.name}',

@@ -1,0 +1,601 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../shared/format.dart';
+import '../fare/fare_rules.dart';
+import '../passenger/huamanga_map.dart';
+import '../passenger/passenger_home_controller.dart';
+import '../ride/driver_summary.dart';
+import 'driver_home_controller.dart';
+import 'driver_request_service.dart';
+import 'driver_trip_controller.dart';
+import 'driver_trip_service.dart';
+
+/// Driver home: go online, see nearby requests, accept or counter
+/// (RF-C06 to RF-C08, RF-C19).
+class DriverHomeScreen extends ConsumerWidget {
+  const DriverHomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The passenger chose this driver: the trip starts with in-app
+    // navigation to the pickup (RF-C12).
+    ref.listen(driverHomeProvider.select((s) => s.outcome), (_, outcome) {
+      final s = ref.read(driverHomeProvider);
+      if (outcome != AnswerOutcome.chosen || s.request == null) return;
+      ref
+          .read(driverTripProvider.notifier)
+          .start(
+            DriverTripStart(request: s.request!, price: s.sentPrice!),
+            fakeDriverPosition,
+          );
+      context.go('/conductor/viaje');
+    });
+
+    final s = ref.watch(driverHomeProvider);
+    final controller = ref.read(driverHomeProvider.notifier);
+    final request = s.request;
+    const me = fakeDriverPosition;
+
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final mapHeight = constraints.maxHeight * 0.38;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: mapHeight + 24,
+                child: HuamangaMap(
+                  pickup: request?.pickup ?? me,
+                  destination: request?.destination,
+                  route: request?.route ?? const [],
+                  mover: me,
+                  radiusKm: request == null && s.online ? 1.5 : null,
+                  frame: request == null
+                      ? const [me]
+                      : [me, request.pickup, request.destination],
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => context.push('/conductor/perfil'),
+                            child: const _MeChip(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _OnlineSwitch(
+                          online: s.online,
+                          onChanged: controller.setOnline,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: mapHeight,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(20),
+                    ),
+                    boxShadow: [
+                      BoxShadow(color: Color(0x14000000), blurRadius: 16),
+                    ],
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                      children: [
+                        _AccountBanner(state: s),
+                        const SizedBox(height: 12),
+                        if (!s.online)
+                          _Offline(onConnect: () => controller.setOnline(true))
+                        else if (request == null)
+                          const _Waiting()
+                        else
+                          _RequestCard(state: s, request: request),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MeChip extends StatelessWidget {
+  const _MeChip();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 8)],
+      ),
+      child: Row(
+        children: [
+          const DriverAvatar(driver: fakeMe, size: 36),
+          const SizedBox(width: 8),
+          // Both lines shrink with "…" so the chip never overflows next to
+          // the online switch.
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  fakeMe.firstName,
+                  style: text.titleSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  '${fakeMe.plate} · ${fakeMe.rank.label}',
+                  style: text.bodySmall?.copyWith(
+                    color: fakeMe.rank.foreground,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OnlineSwitch extends StatelessWidget {
+  const _OnlineSwitch({required this.online, required this.onChanged});
+
+  final bool online;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: online ? AppColors.positive : AppColors.surface,
+      borderRadius: BorderRadius.circular(999),
+      elevation: 2,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: () => onChanged(!online),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                online ? Icons.circle : Icons.circle_outlined,
+                size: 14,
+                color: online ? AppColors.surface : AppColors.textMuted,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                online ? 'En línea' : 'Desconectado',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: online ? AppColors.surface : AppColors.text,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Launch month (RN-29) or balance (RN-13), always visible on top.
+class _AccountBanner extends StatelessWidget {
+  const _AccountBanner({required this.state});
+
+  final DriverHomeState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final end = state.account.launchEndsAt;
+    if (state.inLaunch && end != null) {
+      final date = formatDayMonth(end);
+      return _Banner(
+        color: const Color(0xFFD7F0E8),
+        border: AppColors.positive,
+        child: Text(
+          state.launchEndingSoon
+              ? 'El mes sin comisión termina el $date. Recarga saldo para '
+                    'seguir recibiendo solicitudes.'
+              : 'Mes de lanzamiento: sin comisión hasta el $date',
+          style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
+      );
+    }
+    return _Banner(
+      color: state.lowBalance ? AppColors.notice : AppColors.surfaceAlt,
+      border: state.lowBalance ? AppColors.noticeBorder : AppColors.border,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              state.lowBalance ? 'Saldo bajo' : 'Tu saldo',
+              style: text.bodyMedium,
+            ),
+          ),
+          Text(formatSoles(state.account.balance), style: text.titleMedium),
+        ],
+      ),
+    );
+  }
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner({
+    required this.color,
+    required this.border,
+    required this.child,
+  });
+
+  final Color color;
+  final Color border;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: border),
+    ),
+    child: child,
+  );
+}
+
+class _Offline extends StatelessWidget {
+  const _Offline({required this.onConnect});
+
+  final VoidCallback onConnect;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Estás desconectado', style: text.headlineSmall),
+        const SizedBox(height: 6),
+        Text(
+          'Conéctate para recibir solicitudes de pasajeros a 1.5 km o menos.',
+          style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
+        ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: AppColors.positive),
+          onPressed: onConnect,
+          icon: const Icon(Icons.power_settings_new),
+          label: const Text('Conectarme'),
+        ),
+      ],
+    );
+  }
+}
+
+class _Waiting extends StatelessWidget {
+  const _Waiting();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: AppColors.positive,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text('Esperando solicitudes', style: text.titleLarge),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Te avisaremos cuando un pasajero a 1.5 km o menos pida una moto.',
+          style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
+        ),
+      ],
+    );
+  }
+}
+
+class _RequestCard extends ConsumerWidget {
+  const _RequestCard({required this.state, required this.request});
+
+  final DriverHomeState state;
+  final IncomingRequest request;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final controller = ref.read(driverHomeProvider.notifier);
+    final r = request;
+    final commission = state.commissionFor(r);
+    final chosen = state.outcome == AnswerOutcome.chosen;
+
+    final Widget action = switch ((state.sentPrice, state.outcome)) {
+      (null, _) => _AnswerButtons(state: state, request: r),
+      (final price?, null) => _Notice(
+        busy: true,
+        text:
+            'Enviaste ${formatSoles(price)}. Esperando que '
+            '${r.passengerAlias} elija…',
+      ),
+      (_, AnswerOutcome.chosen) => _Notice(
+        text: '¡${r.passengerAlias} te eligió! Abriendo el viaje…',
+      ),
+      (_, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Notice(
+            text:
+                '${r.passengerAlias} eligió a otro conductor. Sigue en línea '
+                'para la próxima solicitud.',
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: controller.dismissOutcome,
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                chosen ? 'Viaje asignado' : 'Nueva solicitud',
+                style: text.titleLarge,
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                '${r.kmToPickup.toStringAsFixed(1)} km · ${r.minutesToPickup} min',
+                style: text.labelMedium,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        _Stop(color: AppColors.positive, label: r.pickupName),
+        _Stop(color: AppColors.action, label: r.destinationName),
+        const SizedBox(height: 8),
+        _Row('Pasajero', '${r.passengerAlias} · ★ ${r.passengerRating}'),
+        _Row(
+          'Recorrido',
+          '${r.distanceKm.toStringAsFixed(1)} km · ~${r.minutes} min',
+        ),
+        _Row('Pago', r.payment.label),
+        _Row(
+          'Comisión MotoYa',
+          state.inLaunch ? 'S/ 0.00 (lanzamiento)' : formatSoles(commission),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                chosen ? 'Precio acordado' : 'Ofrece',
+                style: text.bodyLarge,
+              ),
+            ),
+            Text(
+              formatSoles(chosen ? state.sentPrice! : r.offer),
+              style: text.headlineMedium?.copyWith(color: AppColors.action),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        action,
+      ],
+    );
+  }
+}
+
+class _AnswerButtons extends ConsumerWidget {
+  const _AnswerButtons({required this.state, required this.request});
+
+  final DriverHomeState state;
+  final IncomingRequest request;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(driverHomeProvider.notifier);
+    final text = Theme.of(context).textTheme;
+    final canLower =
+        state.counter - DriverRules.counterStep >= state.minCounter - 1e-9;
+    final canRaise =
+        state.counter + DriverRules.counterStep <= state.maxCounter + 1e-9;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          onPressed: controller.accept,
+          child: Text('Aceptar ${formatSoles(request.offer)}'),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'O pide más (hasta ${formatSoles(DriverRules.maxCounterExtra)}):',
+          style: text.bodySmall,
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            IconButton.outlined(
+              tooltip: 'Bajar 50 céntimos',
+              onPressed: canLower
+                  ? () => controller.changeCounter(-DriverRules.counterStep)
+                  : null,
+              icon: const Icon(Icons.remove),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton(
+                onPressed: controller.sendCounter,
+                child: Text('Ofrecer ${formatSoles(state.counter)}'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton.outlined(
+              tooltip: 'Subir 50 céntimos',
+              onPressed: canRaise
+                  ? () => controller.changeCounter(DriverRules.counterStep)
+                  : null,
+              icon: const Icon(Icons.add),
+            ),
+          ],
+        ),
+        TextButton(
+          style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
+          onPressed: controller.skip,
+          child: const Text('Dejar pasar'),
+        ),
+      ],
+    );
+  }
+}
+
+class _Stop extends StatelessWidget {
+  const _Stop({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      children: [
+        Icon(Icons.circle, size: 12, color: color),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(label, style: Theme.of(context).textTheme.bodyLarge),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice({required this.text, this.busy = false});
+
+  final String text;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: AppColors.notice,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: AppColors.noticeBorder),
+    ),
+    child: Row(
+      children: [
+        if (busy) ...[
+          const SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.action,
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+        ),
+      ],
+    ),
+  );
+}

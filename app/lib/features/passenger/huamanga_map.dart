@@ -35,6 +35,8 @@ class HuamangaMap extends StatefulWidget {
     this.radiusKm,
     this.mover,
     this.frame,
+    this.showMyLocation = false,
+    this.follow,
   });
 
   final GeoPoint pickup;
@@ -48,6 +50,14 @@ class HuamangaMap extends StatefulWidget {
 
   /// Points the camera keeps in view; pickup and destination by default.
   final List<GeoPoint>? frame;
+
+  /// Navigation mode: the camera stays centered on this point, close in,
+  /// and [frame] is ignored (RF-C12).
+  final GeoPoint? follow;
+
+  /// Shows the phone's position as a blue dot. Only once the location
+  /// permission is granted; the map plugin fails without it.
+  final bool showMyLocation;
 
   @override
   State<HuamangaMap> createState() => _HuamangaMapState();
@@ -80,7 +90,11 @@ class _HuamangaMapState extends State<HuamangaMap> {
       return;
     }
     if (old.mover != widget.mover) _enqueue(_moveMover);
-    if (!listEquals(old.frame, widget.frame)) _enqueue(_fitCamera);
+    if (widget.follow != null) {
+      if (old.follow != widget.follow) _enqueue(_fitCamera);
+    } else if (!listEquals(old.frame, widget.frame)) {
+      _enqueue(_fitCamera);
+    }
   }
 
   LatLng _ll(GeoPoint p) => LatLng(p.lat, p.lng);
@@ -176,6 +190,14 @@ class _HuamangaMapState extends State<HuamangaMap> {
 
   Future<void> _fitCamera() async {
     final c = _controller!;
+    final follow = widget.follow;
+    if (follow != null) {
+      await c.animateCamera(
+        CameraUpdate.newLatLngZoom(_ll(follow), 17),
+        duration: const Duration(milliseconds: 250),
+      );
+      return;
+    }
     final points =
         widget.frame ??
         [widget.pickup, if (widget.destination != null) widget.destination!];
@@ -230,10 +252,12 @@ class _HuamangaMapState extends State<HuamangaMap> {
         zoom: 14,
       ),
       compassEnabled: false,
+      myLocationEnabled: widget.showMyLocation,
       rotateGesturesEnabled: false,
       tiltGesturesEnabled: false,
       attributionButtonPosition: AttributionButtonPosition.topRight,
-      attributionButtonMargins: const math.Point(12, 96),
+      // Below the header buttons of every screen that shows this map.
+      attributionButtonMargins: const math.Point(12, 124),
       onMapCreated: (controller) => _controller = controller,
       onStyleLoadedCallback: () {
         _styleReady = true;

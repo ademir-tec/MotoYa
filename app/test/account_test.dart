@@ -2,12 +2,17 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:motoya/core/theme/app_theme.dart';
 import 'package:motoya/features/account/emergency_contacts.dart';
 import 'package:motoya/features/account/trip_history.dart';
 import 'package:motoya/features/onboarding/onboarding_controller.dart';
 import 'package:motoya/features/passenger/huamanga_map.dart';
+import 'package:motoya/features/account/account_service.dart';
+import 'package:motoya/features/account/feedback_screen.dart';
+import 'package:motoya/features/account/passenger_profile_screen.dart';
+import 'package:motoya/features/passenger/passenger_home_controller.dart';
 import 'package:motoya/features/passenger/passenger_home_screen.dart';
 import 'package:motoya/features/places/routing_service.dart';
 import 'package:motoya/features/trip/trip_controller.dart';
@@ -86,30 +91,91 @@ void main() {
     });
   });
 
-  testWidgets('the avatar opens the menu', (tester) async {
-    GoogleFonts.config.allowRuntimeFetching = false;
-    debugReplaceMapWithPlaceholder = true;
-    tester.view.physicalSize = const Size(1080, 2424);
-    tester.view.devicePixelRatio = 2.625;
-    addTearDown(tester.view.reset);
+  group('passenger profile (Stitch screen 5)', () {
+    setUp(() {
+      GoogleFonts.config.allowRuntimeFetching = false;
+      debugReplaceMapWithPlaceholder = true;
+    });
 
-    await tester.pumpWidget(
-      ProviderScope(
+    Future<ProviderContainer> openProfile(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1080, 2424);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      final container = ProviderContainer(
         overrides: [
           routingServiceProvider.overrideWithValue(EstimatedRoutingService()),
         ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: const PassengerHomeScreen(),
+      );
+      addTearDown(container.dispose);
+      final router = GoRouter(
+        initialLocation: '/pasajero',
+        routes: [
+          GoRoute(
+            path: '/pasajero',
+            builder: (_, _) => const PassengerHomeScreen(),
+          ),
+          GoRoute(
+            path: '/pasajero/perfil',
+            builder: (_, _) => const PassengerProfileScreen(),
+          ),
+          GoRoute(
+            path: '/soporte',
+            builder: (_, _) => const FeedbackScreen(kind: FeedbackKind.problem),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+          ),
         ),
-      ),
-    );
-    await tester.tap(find.byTooltip('Menú'));
-    await tester.pumpAndSettle();
+      );
+      await tester.tap(find.byTooltip('Mi perfil'));
+      await tester.pumpAndSettle();
+      return container;
+    }
 
-    expect(find.text('Mis viajes'), findsOneWidget);
-    expect(find.text('Contactos de emergencia'), findsOneWidget);
-    expect(find.text('Agrega hasta 3 para el SOS'), findsOneWidget);
-    expect(find.text('Eliminar mi cuenta'), findsOneWidget);
+    testWidgets('the avatar opens it with the passenger data', (tester) async {
+      final container = await openProfile(tester);
+      expect(find.text('MODO PASAJERO ACTIVO'), findsOneWidget);
+      expect(find.text('Nuevo'), findsOneWidget);
+      expect(find.text('Cambiar a modo conductor'), findsOneWidget);
+      expect(container.read(onboardingProvider).alias, isEmpty);
+      expect(find.text('Pasajero'), findsOneWidget);
+    });
+
+    testWidgets('changes the payment method and the female preference', (
+      tester,
+    ) async {
+      final container = await openProfile(tester);
+      await tester.scrollUntilVisible(find.text('Método preferido'), 200);
+      await tester.ensureVisible(find.text('Método preferido'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Método preferido'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Plin'));
+      await tester.pumpAndSettle();
+      expect(container.read(passengerHomeProvider).payment, PaymentMethod.plin);
+
+      await tester.tap(find.text('Prefiero conductora'));
+      await tester.pump();
+      expect(container.read(passengerHomeProvider).preferFemale, isTrue);
+    });
+
+    testWidgets('"Contactar" opens the problem report (RF-P20)', (
+      tester,
+    ) async {
+      await openProfile(tester);
+      await tester.scrollUntilVisible(find.text('Contactar'), 200);
+      await tester.ensureVisible(find.text('Contactar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Contactar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reportar un problema'), findsOneWidget);
+      expect(find.text('Objeto olvidado'), findsOneWidget);
+    });
   });
 }

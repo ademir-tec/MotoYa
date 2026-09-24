@@ -7,6 +7,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../../core/theme/app_colors.dart';
 import '../passenger/huamanga_map.dart';
 import 'geocoding_service.dart';
+import 'location_service.dart';
 import 'place.dart';
 
 /// RN-27: the passenger moves the map under a fixed pin; when it stops, the
@@ -30,6 +31,7 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
   late GeoPoint _center = widget.start;
   Place? _place;
   bool _moving = false;
+  bool _showMyLocation = false;
 
   /// Only the answer for the latest pin position counts.
   int _request = 0;
@@ -55,6 +57,25 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
       _moving = true;
       _place = null;
     });
+  }
+
+  Future<void> _goToMyLocation() async {
+    final messenger = ScaffoldMessenger.of(context);
+    LocationResult result;
+    try {
+      result = await ref.read(locationServiceProvider).current();
+    } on Exception {
+      result = (point: null, problem: LocationProblem.serviceOff);
+    }
+    final point = result.point;
+    if (point == null) {
+      messenger.showSnackBar(SnackBar(content: Text(result.problem!.message)));
+      return;
+    }
+    if (mounted) setState(() => _showMyLocation = true);
+    await _controller?.animateCamera(
+      CameraUpdate.newLatLngZoom(LatLng(point.lat, point.lng), 17),
+    );
   }
 
   void _onIdle() {
@@ -97,6 +118,7 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
                     ),
                     trackCameraPosition: true,
                     compassEnabled: false,
+                    myLocationEnabled: _showMyLocation,
                     rotateGesturesEnabled: false,
                     tiltGesturesEnabled: false,
                     attributionButtonPosition:
@@ -120,6 +142,18 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
                         ],
                       ),
                     ),
+                  ),
+                ),
+                Positioned(
+                  right: 12,
+                  bottom: 12,
+                  child: FloatingActionButton.small(
+                    heroTag: null,
+                    tooltip: 'Ir a mi ubicación',
+                    backgroundColor: AppColors.surface,
+                    foregroundColor: AppColors.positive,
+                    onPressed: _goToMyLocation,
+                    child: const Icon(Icons.my_location),
                   ),
                 ),
                 Positioned(

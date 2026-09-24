@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../places/current_place.dart';
+import '../places/geocoding_service.dart';
+import '../places/location_service.dart';
 import '../places/map_pick_screen.dart';
 import '../places/place.dart';
+import 'passenger_home_controller.dart';
 
-/// Lets the passenger pick a known place of Huamanga or a point on the map
-/// (RN-27). Free-text address search (Photon) comes later.
+/// Lets the passenger pick their GPS position (pickup only), a point on
+/// the map or a known place of Huamanga (RN-27). Free-text address search
+/// (Photon) comes later.
 Future<Place?> showPlacePicker(
   BuildContext context, {
   required String title,
@@ -30,7 +36,7 @@ Future<Place?> showPlacePicker(
   );
 }
 
-class _PlacePicker extends StatefulWidget {
+class _PlacePicker extends ConsumerStatefulWidget {
   const _PlacePicker({
     required this.title,
     required this.mapStart,
@@ -44,11 +50,51 @@ class _PlacePicker extends StatefulWidget {
   final String? excludeId;
 
   @override
-  State<_PlacePicker> createState() => _PlacePickerState();
+  ConsumerState<_PlacePicker> createState() => _PlacePickerState();
 }
 
-class _PlacePickerState extends State<_PlacePicker> {
+class _PlacePickerState extends ConsumerState<_PlacePicker> {
   String _query = '';
+  bool _locating = false;
+  String? _gpsError;
+  LocationProblem? _gpsProblem;
+
+  Future<void> _useMyLocation() async {
+    setState(() {
+      _locating = true;
+      _gpsError = null;
+      _gpsProblem = null;
+    });
+    final location = ref.read(locationServiceProvider);
+    CurrentPlace found;
+    try {
+      found = await locateCurrentPlace(
+        location,
+        ref.read(geocodingServiceProvider),
+      );
+    } on Exception {
+      found = (
+        place: null,
+        point: null,
+        error: 'No pudimos obtener tu ubicación',
+        problem: null,
+      );
+    }
+    if (!mounted) return;
+    if (found.point != null) {
+      ref.read(passengerHomeProvider.notifier).locationGranted();
+    }
+    final place = found.place;
+    if (place != null) {
+      Navigator.of(context).pop(place);
+      return;
+    }
+    setState(() {
+      _locating = false;
+      _gpsError = found.error;
+      _gpsProblem = found.problem;
+    });
+  }
 
   String _normalize(String s) => s
       .toLowerCase()
@@ -102,8 +148,9 @@ class _PlacePickerState extends State<_PlacePicker> {
               children: [
                 Text(widget.title, style: text.headlineSmall),
                 const SizedBox(height: 12),
+                // No autofocus: the keyboard would cover "Usar mi ubicación"
+                // and "Elegir en el mapa".
                 TextField(
-                  autofocus: true,
                   decoration: const InputDecoration(
                     hintText: 'Buscar un lugar de Huamanga',
                     prefixIcon: Icon(Icons.search),
@@ -111,6 +158,19 @@ class _PlacePickerState extends State<_PlacePicker> {
                   onChanged: (v) => setState(() => _query = v),
                 ),
                 const SizedBox(height: 8),
+                if (widget.forPickup)
+                  _MyLocationTile(
+                    locating: _locating,
+                    error: _gpsError,
+                    onTap: _locating ? null : _useMyLocation,
+                    onOpenSettings:
+                        _gpsProblem == null ||
+                            _gpsProblem == LocationProblem.denied
+                        ? null
+                        : () => ref
+                              .read(locationServiceProvider)
+                              .openSettings(_gpsProblem!),
+                  ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   minVerticalPadding: 12,
@@ -190,6 +250,66 @@ class _PlacePickerState extends State<_PlacePicker> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _MyLocationTile extends StatelessWidget {
+  const _MyLocationTile({
+    required this.locating,
+    required this.error,
+    required this.onTap,
+    required this.onOpenSettings,
+  });
+
+  final bool locating;
+  final String? error;
+  final VoidCallback? onTap;
+
+  /// Only when the fix is in the phone's settings, not in a new request.
+  final VoidCallback? onOpenSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final error = this.error;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      minVerticalPadding: 12,
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: const Color(0xFFD7F0E8),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: locating
+            ? const Padding(
+                padding: EdgeInsets.all(10),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: AppColors.positive,
+                ),
+              )
+            : const Icon(Icons.my_location, color: AppColors.positive),
+      ),
+      title: Text(
+        'Usar mi ubicación',
+        style: text.bodyLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: AppColors.positive,
+        ),
+      ),
+      subtitle: error == null
+          ? Text(
+              locating ? 'Buscando tu ubicación…' : 'Con el GPS de tu celular',
+              style: text.bodySmall,
+            )
+          : Text(error, style: text.bodySmall?.copyWith(color: AppColors.sos)),
+      trailing: onOpenSettings == null
+          ? null
+          : TextButton(onPressed: onOpenSettings, child: const Text('Ajustes')),
+      onTap: onTap,
     );
   }
 }

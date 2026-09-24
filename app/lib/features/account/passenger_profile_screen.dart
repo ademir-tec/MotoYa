@@ -1,0 +1,594 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../shared/format.dart';
+import '../../shared/models/avatar.dart';
+import '../onboarding/onboarding_controller.dart';
+import '../passenger/passenger_home_controller.dart';
+import 'account_actions.dart';
+import 'emergency_contacts.dart';
+import 'trip_history.dart';
+
+/// The passenger's rating from drivers' reviews (RF-C14). Null until the
+/// server has one.
+final passengerRatingProvider = Provider<double?>((ref) => null);
+
+/// "Perfil Pasajero" from the Stitch design (docs/stitch, screen 5).
+class PassengerProfileScreen extends ConsumerWidget {
+  const PassengerProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(onboardingProvider);
+    final home = ref.watch(passengerHomeProvider);
+    final history = ref.watch(tripHistoryProvider);
+    final contacts = ref.watch(emergencyContactsProvider);
+    final rating = ref.watch(passengerRatingProvider);
+    final homeController = ref.read(passengerHomeProvider.notifier);
+    final text = Theme.of(context).textTheme;
+
+    final done = history
+        .where((t) => t.outcome == TripOutcome.completed)
+        .length;
+    final missed = history.where((t) => t.outcome == TripOutcome.noShow).length;
+    final punctual = done + missed == 0
+        ? '—'
+        : '${(done / (done + missed) * 100).round()}%';
+    final phone = profile.phone;
+    final contact = contacts.isEmpty ? null : contacts.first;
+
+    return Scaffold(
+      backgroundColor: AppColors.surfaceAlt,
+      appBar: AppBar(
+        title: const Text('Perfil pasajero'),
+        actions: [
+          IconButton(
+            tooltip: 'Ayuda',
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => context.push('/soporte'),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: [
+          Center(
+            child: Stack(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(5),
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(color: Color(0x22000000), blurRadius: 10),
+                    ],
+                  ),
+                  child: AvatarCircle(
+                    avatar: avatarById(profile.avatarId),
+                    size: 104,
+                  ),
+                ),
+                if (profile.phoneVerified)
+                  const Positioned(
+                    right: 6,
+                    bottom: 6,
+                    child: CircleAvatar(
+                      radius: 13,
+                      backgroundColor: AppColors.surface,
+                      child: Icon(
+                        Icons.verified,
+                        size: 22,
+                        color: AppColors.positive,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: ActionChip(
+              avatar: const Icon(Icons.palette_outlined, size: 18),
+              label: const Text('Cambiar avatar'),
+              onPressed: () => context.push('/perfil/editar'),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            profile.alias.isEmpty ? 'Pasajero' : profile.alias,
+            style: text.headlineSmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.actionSoft,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.circle, size: 8, color: AppColors.brand),
+                  const SizedBox(width: 6),
+                  Text(
+                    'MODO PASAJERO ACTIVO',
+                    style: text.labelMedium?.copyWith(
+                      color: AppColors.brand,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _Stat(
+                  value: rating == null ? 'Nuevo' : '★ $rating',
+                  label: 'Reputación',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _Stat(value: '$done', label: 'Viajes hechos'),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _Stat(
+                  value: punctual,
+                  label: 'Puntual',
+                  color: AppColors.positive,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _DriverBanner(onTap: () => context.push('/conductor/registro')),
+          const _Section('Datos personales'),
+          _Group(
+            children: [
+              _Tile(
+                icon: Icons.phone_iphone,
+                label: 'Número celular',
+                value: phone == null
+                    ? 'Sin verificar'
+                    : '+51 ${formatPhone(phone)}',
+                trailing: profile.phoneVerified
+                    ? const _Pill(
+                        icon: Icons.verified_outlined,
+                        text: 'Verificado por SMS',
+                        color: AppColors.positive,
+                      )
+                    : null,
+              ),
+              _Tile(
+                icon: Icons.contact_emergency_outlined,
+                iconColor: AppColors.sos,
+                label: 'Contacto de emergencia SOS',
+                value: contact == null
+                    ? 'Sin contactos'
+                    : '${contact.name} (+51 ${formatPhone(contact.phone)})',
+                trailing: _Pill(
+                  text: contact == null ? 'Agregar' : 'Configurado',
+                  color: contact == null
+                      ? AppColors.action
+                      : AppColors.textMuted,
+                ),
+                onTap: () => context.push('/pasajero/contactos'),
+              ),
+            ],
+          ),
+          const _Section('Viaje y pagos'),
+          _Group(
+            children: [
+              _Tile(
+                icon: Icons.account_balance_wallet_outlined,
+                label: 'Método preferido',
+                value: home.payment.label,
+                detail: 'El pago se hace directo al conductor, fuera de la app',
+                trailing: Text(
+                  'Cambiar',
+                  style: text.labelLarge?.copyWith(color: AppColors.action),
+                ),
+                onTap: () async {
+                  final method = await _pickPayment(context, home.payment);
+                  if (method != null) homeController.setPayment(method);
+                },
+              ),
+              _Tile(
+                icon: Icons.shield_outlined,
+                iconColor: AppColors.positive,
+                label: 'Preferencia',
+                value: 'Prefiero conductora',
+                detail:
+                    'Tu solicitud llega primero a conductoras cercanas; si '
+                    'ninguna responde en 20 s, a todos',
+                trailing: Switch(
+                  value: home.preferFemale,
+                  activeThumbColor: AppColors.surface,
+                  activeTrackColor: AppColors.positive,
+                  onChanged: homeController.setPreferFemale,
+                ),
+                onTap: () => homeController.setPreferFemale(!home.preferFemale),
+              ),
+            ],
+          ),
+          const _Section('Actividad'),
+          _Group(
+            children: [
+              _Tile(
+                icon: Icons.receipt_long_outlined,
+                label: 'Historial',
+                value: 'Mis viajes',
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/pasajero/viajes'),
+              ),
+              _Tile(
+                icon: Icons.lightbulb_outline,
+                label: 'Ayúdanos a mejorar',
+                value: 'Enviar una sugerencia',
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/sugerencias'),
+              ),
+            ],
+          ),
+          const _Section('Preferencias del sistema'),
+          _Group(
+            children: [
+              _Tile(
+                icon: Icons.notifications_active_outlined,
+                label: 'Notificaciones y alertas',
+                value: 'Ofertas, llegada del conductor y SOS',
+                trailing: const Icon(Icons.chevron_right),
+                // Android and iOS manage the permission in their settings.
+                onTap: Geolocator.openAppSettings,
+              ),
+              const _Tile(
+                icon: Icons.translate,
+                label: 'Idioma de la app',
+                value: 'Español (Perú)',
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Material(
+            color: AppColors.border.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    backgroundColor: AppColors.surface,
+                    child: Icon(Icons.support_agent, color: AppColors.brand),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '¿Problemas con un viaje?',
+                          style: text.titleMedium,
+                        ),
+                        Text('Soporte MotoYa', style: text.bodySmall),
+                      ],
+                    ),
+                  ),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.text,
+                      minimumSize: const Size(0, 44),
+                    ),
+                    onPressed: () => context.push('/soporte'),
+                    child: const Text('Contactar'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.text,
+              side: const BorderSide(color: AppColors.border),
+              backgroundColor: AppColors.surface,
+            ),
+            onPressed: () => confirmSignOut(context, ref),
+            icon: const Icon(Icons.logout),
+            label: const Text('Cerrar sesión'),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.sos),
+            onPressed: () => confirmDeleteAccount(context, ref),
+            child: const Text('Eliminar mi cuenta'),
+          ),
+          Text(
+            'Versión 1.0.0 · Huamanga, PE',
+            style: text.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<PaymentMethod?> _pickPayment(
+  BuildContext context,
+  PaymentMethod current,
+) {
+  return showModalBottomSheet<PaymentMethod>(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: AppColors.surface,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Método preferido',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
+          for (final m in PaymentMethod.values)
+            ListTile(
+              leading: Icon(
+                m == current
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                color: m == current ? AppColors.action : AppColors.textMuted,
+              ),
+              title: Text(m.label),
+              onTap: () => Navigator.pop(context, m),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
+}
+
+class _DriverBanner extends StatelessWidget {
+  const _DriverBanner({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Material(
+      color: AppColors.action,
+      borderRadius: BorderRadius.circular(16),
+      elevation: 2,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.surface.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.two_wheeler, color: AppColors.surface),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Cambiar a modo conductor',
+                            style: text.titleMedium?.copyWith(
+                              color: AppColors.surface,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'GANA HOY',
+                            style: text.labelSmall?.copyWith(
+                              color: AppColors.surface,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      'Acepta carreras y genera ingresos en Huamanga',
+                      style: text.bodySmall?.copyWith(color: AppColors.surface),
+                      maxLines: 2,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: AppColors.surface),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.value, required this.label, this.color});
+
+  final String value;
+  final String label;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          FittedBox(
+            child: Text(
+              value,
+              style: text.headlineSmall?.copyWith(color: color),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(label, style: text.bodySmall, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 22, 4, 8),
+    child: Text(
+      title.toUpperCase(),
+      style: Theme.of(context).textTheme.labelMedium
+          ?.copyWith(color: AppColors.textMuted, letterSpacing: 1),
+    ),
+  );
+}
+
+class _Group extends StatelessWidget {
+  const _Group({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.surface,
+    borderRadius: BorderRadius.circular(16),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) const Divider(height: 1, indent: 68),
+          child,
+        ],
+      ],
+    ),
+  );
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.iconColor = AppColors.text,
+    this.detail,
+    this.trailing,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final String value;
+  final String? detail;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: iconColor, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: text.bodySmall),
+                  Text(value, style: text.bodyLarge),
+                  if (detail != null) Text(detail!, style: text.bodySmall),
+                ],
+              ),
+            ),
+            if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.text, required this.color, this.icon});
+
+  final String text;
+  final Color color;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: AppColors.surfaceAlt,
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 4),
+        ],
+        Text(
+          text,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
+        ),
+      ],
+    ),
+  );
+}

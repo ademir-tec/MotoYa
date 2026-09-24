@@ -17,9 +17,30 @@ String tripShareMessage(TripStart trip, DateTime acceptedAt) {
       'Te comparto mi ubicación en tiempo real por WhatsApp.';
 }
 
-Future<void> shareOnWhatsApp(BuildContext context, String message) => _open(
+/// Text for whoever rides when the passenger asked for someone else
+/// (RN-65). Carries the PIN, so it only goes to that person's chat.
+String riderShareMessage(TripStart trip) {
+  final d = trip.offer.driver;
+  return 'Hola ${trip.draft.rider!.firstName}, te pedí una MotoYa.\n'
+      'Conductor: ${d.name} (★ ${d.rating})\n'
+      'Moto: ${d.motorbike} ${d.color.toLowerCase()} · Placa ${d.plate}\n'
+      'PIN: ${trip.pin} (díselo al conductor al subir)\n'
+      'Comparte tu ubicación en tiempo real de WhatsApp conmigo mientras '
+      'viajas.';
+}
+
+/// WhatsApp link with [message]; straight to [phone]'s chat (a Peruvian
+/// mobile) when given, otherwise the passenger picks the contact.
+Uri whatsAppUri(String message, {String? phone}) =>
+    Uri.https('wa.me', phone == null ? '/' : '/51$phone', {'text': message});
+
+Future<void> shareOnWhatsApp(
+  BuildContext context,
+  String message, {
+  String? phone,
+}) => _open(
   context,
-  Uri.https('wa.me', '/', {'text': message}),
+  whatsAppUri(message, phone: phone),
   'No se pudo abrir WhatsApp',
 );
 

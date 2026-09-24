@@ -69,4 +69,14 @@ void main() {
       expect(FareRules.offerError(2.9, 3.4), 'Elige entre S/ 3.00 y S/ 6.80');
     });
   });
+
+  test('commission is S/ 1.00 per started 3 km (section 4.3)', () {
+    expect(DriverRules.commission(0.8), 1.0);
+    expect(DriverRules.commission(3.0), 1.0);
+    expect(DriverRules.commission(3.04), 1.0);
+    expect(DriverRules.commission(3.1), 2.0);
+    expect(DriverRules.commission(6.0), 2.0);
+    expect(DriverRules.commission(6.1), 3.0);
+    expect(DriverRules.commission(12.0), 4.0);
+  });
 }

@@ -5,10 +5,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'driver_summary.dart';
 
 class RideRequest {
-  const RideRequest({required this.recommended, required this.offer});
+  const RideRequest({
+    required this.recommended,
+    required this.offer,
+    this.femaleFirst = false,
+  });
 
   final double recommended;
   final double offer;
+
+  /// Only female drivers get it until [OfferService.openToAll] (RN-64).
+  final bool femaleFirst;
 }
 
 class DriverOffer {
@@ -34,16 +41,26 @@ abstract interface class OfferService {
   /// The passenger raised or lowered the offer and sent it again (RN-07).
   void updatePassengerOffer(double offer);
 
-  void cancel();
+  /// No female driver answered in time: the request goes to everyone
+  /// (RN-64).
+  void openToAll();
+
+  /// Stops the request; [reason] when the passenger cancels it (RF-P12).
+  void cancel({String? reason});
 }
 
+/// A simulated driver: who, how much above the recommendation they want,
+/// and minutes to the pickup.
+typedef FakeDriver = (DriverSummary, double, int);
+
 class FakeOfferService implements OfferService {
-  FakeOfferService({this.speed = 1});
+  FakeOfferService({this.speed = 1, this.drivers = defaultDrivers});
 
   /// Lets tests run the simulation faster.
   final double speed;
+  final List<FakeDriver> drivers;
 
-  static const _drivers = [
+  static const defaultDrivers = <FakeDriver>[
     (
       DriverSummary(
         id: 'd1',
@@ -68,6 +85,7 @@ class FakeOfferService implements OfferService {
         motorbike: 'Bajaj Pulsar NS200',
         color: 'Negra',
         plate: '7702-5A',
+        female: true,
       ),
       1.10,
       3,
@@ -124,8 +142,21 @@ class FakeOfferService implements OfferService {
     cancel();
     _request = request;
     _offer = request.offer;
-    final controller = _controller = StreamController<DriverOffer>();
-    for (final (i, (driver, factor, eta)) in _drivers.indexed) {
+    _controller = StreamController<DriverOffer>();
+    final first = request.femaleFirst
+        ? drivers.where((d) => d.$1.female).toList()
+        : drivers;
+    _waiting = drivers.where((d) => !first.contains(d)).toList();
+    _answerLater(first);
+    return _controller!.stream;
+  }
+
+  /// Drivers who have not received the request yet (RN-64).
+  List<FakeDriver> _waiting = const [];
+
+  void _answerLater(List<FakeDriver> group) {
+    final controller = _controller!;
+    for (final (i, (driver, factor, eta)) in group.indexed) {
       _timers.add(
         Timer(Duration(milliseconds: ((1500 + i * 1700) / speed).round()), () {
           if (controller.isClosed) return;
@@ -137,7 +168,15 @@ class FakeOfferService implements OfferService {
         }),
       );
     }
-    return controller.stream;
+  }
+
+  @override
+  void openToAll() {
+    final controller = _controller;
+    if (controller == null || controller.isClosed) return;
+    final waiting = _waiting;
+    _waiting = const [];
+    _answerLater(waiting);
   }
 
   @override
@@ -156,12 +195,13 @@ class FakeOfferService implements OfferService {
   }
 
   @override
-  void cancel() {
+  void cancel({String? reason}) {
     for (final t in _timers) {
       t.cancel();
     }
     _timers.clear();
     _answered.clear();
+    _waiting = const [];
     _controller?.close();
     _controller = null;
   }

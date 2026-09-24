@@ -1,9 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/demo.dart';
 import '../../core/theme/app_colors.dart';
+import '../../shared/widgets/cancel_reason_sheet.dart';
 import '../account/emergency_contacts.dart';
 import '../fare/fare_rules.dart';
 import '../passenger/huamanga_map.dart';
@@ -186,6 +187,7 @@ class _TripSheet extends ConsumerWidget {
 
   String get _status {
     final name = state.trip!.offer.driver.firstName;
+    final rider = state.trip!.draft.rider?.firstName;
     return switch (state.phase) {
       TripPhase.enRoute => '$name llega en ${state.minutesLeft} min',
       TripPhase.waiting when state.boarded =>
@@ -193,7 +195,11 @@ class _TripSheet extends ConsumerWidget {
       TripPhase.waiting =>
         state.freeWaitLeft > Duration.zero
             ? '$name llegó'
-            : '$name te está esperando',
+            : rider == null
+            ? '$name te está esperando'
+            : '$name espera a $rider',
+      _ when rider != null =>
+        'En viaje · $rider llega en ${state.minutesLeft} min',
       _ => 'En viaje · llegas en ${state.minutesLeft} min',
     };
   }
@@ -205,39 +211,29 @@ class _TripSheet extends ConsumerWidget {
   Future<void> _confirmCancel(BuildContext context, WidgetRef ref) async {
     final controller = ref.read(tripProvider.notifier);
     final name = state.trip!.offer.driver.firstName;
-    if (state.phase == TripPhase.enRoute) {
-      controller.cancel();
-      onLeave(message: 'Viaje cancelado sin penalidad');
-      return;
-    }
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('¿Cancelar el viaje?'),
-        content: Text(
-          '$name ya llegó. Tendrás una penalidad de '
-          '${formatSoles(WaitRules.cancelPenalty)} que le pagarás directo '
-          'por Yape o Plin.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('No, sigo esperando'),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: AppColors.sos),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sí, cancelar'),
-          ),
-        ],
-      ),
+    final arrived = state.phase == TripPhase.waiting;
+    final reason = await showCancelReasonSheet(
+      context,
+      title: '¿Por qué cancelas el viaje?',
+      reasons: tripCancelReasons,
+      // RN-34: the passenger sees the penalty before confirming.
+      warning: arrived
+          ? '$name ya llegó. Tendrás una penalidad de '
+                '${formatSoles(WaitRules.cancelPenalty)} que le pagarás '
+                'directo por Yape o Plin.'
+          : null,
+      confirmLabel: arrived
+          ? 'Cancelar y pagar ${formatSoles(WaitRules.cancelPenalty)}'
+          : 'Cancelar viaje',
+      keepLabel: arrived ? 'No, sigo esperando' : 'No, seguir con el viaje',
     );
-    if (confirmed != true || !context.mounted) return;
-    final penalty = controller.cancel();
+    if (reason == null || !context.mounted) return;
+    final penalty = controller.cancel(reason: reason);
     onLeave(
-      message:
-          'Viaje cancelado. Págale ${formatSoles(penalty)} a $name '
-          'por Yape o Plin.',
+      message: penalty > 0
+          ? 'Viaje cancelado. Págale ${formatSoles(penalty)} a $name '
+                'por Yape o Plin.'
+          : 'Viaje cancelado sin penalidad',
     );
   }
 
@@ -268,7 +264,7 @@ class _TripSheet extends ConsumerWidget {
         _DriverRow(driver: driver),
         if (s.phase != TripPhase.onTrip) ...[
           const SizedBox(height: 12),
-          _PinBox(pin: trip.pin),
+          _PinBox(pin: trip.pin, rider: trip.draft.rider?.firstName),
         ],
         if (s.phase == TripPhase.waiting) ...[
           const SizedBox(height: 12),
@@ -279,7 +275,10 @@ class _TripSheet extends ConsumerWidget {
             child: Text(
               s.boarded
                   ? 'Esperando el PIN…'
-                  : 'Ya subí: ${driver.firstName} ingresa el PIN',
+                  : trip.draft.rider == null
+                  ? 'Ya subí: ${driver.firstName} ingresa el PIN'
+                  : '${trip.draft.rider!.firstName} ya subió: '
+                        '${driver.firstName} ingresa el PIN',
             ),
           ),
         ],
@@ -301,12 +300,23 @@ class _TripSheet extends ConsumerWidget {
             const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () => shareOnWhatsApp(
-                  context,
-                  tripShareMessage(trip, s.acceptedAt ?? DateTime.now()),
-                ),
+                onPressed: () => trip.draft.rider == null
+                    ? shareOnWhatsApp(
+                        context,
+                        tripShareMessage(trip, s.acceptedAt ?? DateTime.now()),
+                      )
+                    : shareOnWhatsApp(
+                        context,
+                        riderShareMessage(trip),
+                        phone: trip.draft.rider!.phone,
+                      ),
                 icon: const Icon(Icons.share_outlined),
-                label: const Text('Compartir'),
+                label: Text(
+                  trip.draft.rider == null
+                      ? 'Compartir'
+                      : 'Enviar a ${trip.draft.rider!.firstName}',
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ],
@@ -332,7 +342,7 @@ class _TripSheet extends ConsumerWidget {
             ),
           ),
         ],
-        if (kDebugMode &&
+        if (demoMode &&
             s.phase == TripPhase.onTrip &&
             service is FakeTripService)
           TextButton(
@@ -386,9 +396,12 @@ class _DriverRow extends StatelessWidget {
 }
 
 class _PinBox extends StatelessWidget {
-  const _PinBox({required this.pin});
+  const _PinBox({required this.pin, this.rider});
 
   final String pin;
+
+  /// First name of whoever rides, when it is not the passenger.
+  final String? rider;
 
   @override
   Widget build(BuildContext context) {
@@ -406,7 +419,12 @@ class _PinBox extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('PIN del viaje', style: text.labelMedium),
-                Text('Díselo al conductor al subir', style: text.bodySmall),
+                Text(
+                  rider == null
+                      ? 'Díselo al conductor al subir'
+                      : 'Envíaselo a $rider; lo dice al subir',
+                  style: text.bodySmall,
+                ),
               ],
             ),
           ),
@@ -428,12 +446,14 @@ class _WaitNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = state.trip!.offer.driver.firstName;
+    final rider = state.trip!.draft.rider?.firstName;
     final free = state.freeWaitLeft;
     final nearNoShow =
         state.waited >= WaitRules.noShowAfter - const Duration(minutes: 2);
     final lines = [
       free > Duration.zero
-          ? '$name te espera. Espera gratis: ${_mmss(free)}'
+          ? '$name ${rider == null ? 'te espera' : 'espera a $rider'}. '
+                'Espera gratis: ${_mmss(free)}'
           : 'Pasaron los ${WaitRules.freeWait.inMinutes} minutos gratis. '
                 'Se suma ${formatSoles(WaitRules.ratePerMinute)} por minuto.',
       if (state.surcharge > 0)

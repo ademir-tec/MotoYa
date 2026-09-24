@@ -113,9 +113,9 @@ abstract interface class TripService {
   /// Alerts support with the live location, driver and route (RF-P15).
   void sendSos({required bool automatic});
 
-  /// Cancels the trip. After the driver arrived the server applies
-  /// [WaitRules.cancelPenalty] (RN-34).
-  void cancel();
+  /// Cancels the trip with the passenger's [reason] (RF-P12). After the
+  /// driver arrived the server applies [WaitRules.cancelPenalty] (RN-34).
+  void cancel({String? reason});
 
   void submitReview({required int stars, required String comment});
 }
@@ -282,7 +282,7 @@ class FakeTripService implements TripService {
   void submitReview({required int stars, required String comment}) {}
 
   @override
-  void cancel() {
+  void cancel({String? reason}) {
     _finish();
     _events?.close();
     _events = null;

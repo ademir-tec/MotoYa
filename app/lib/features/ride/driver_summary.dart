@@ -29,6 +29,7 @@ class DriverSummary {
     required this.motorbike,
     required this.color,
     required this.plate,
+    this.female = false,
   });
 
   final String id;
@@ -39,6 +40,10 @@ class DriverSummary {
   final String motorbike;
   final String color;
   final String plate;
+
+  /// Taken from the DNI at registration; used for "Prefiero conductora"
+  /// (RN-64).
+  final bool female;
 
   String get firstName => name.split(' ').first;
   String get initials => name.split(' ').take(2).map((w) => w[0]).join();
@@ -68,10 +73,18 @@ class RankBadge extends StatelessWidget {
 
 /// Driver photo placeholder: initials until the verified selfie loads.
 class DriverAvatar extends StatelessWidget {
-  const DriverAvatar({super.key, required this.driver, this.size = 48});
+  const DriverAvatar({
+    super.key,
+    required this.driver,
+    this.size = 48,
+    this.color = AppColors.surfaceAlt,
+  });
 
   final DriverSummary driver;
   final double size;
+
+  /// Background behind the initials; white on grey screens.
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -79,9 +92,12 @@ class DriverAvatar extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceAlt,
+      decoration: BoxDecoration(
+        color: color,
         shape: BoxShape.circle,
+        boxShadow: color == AppColors.surface
+            ? const [BoxShadow(color: Color(0x22000000), blurRadius: 10)]
+            : null,
       ),
       child: Text(
         driver.initials,

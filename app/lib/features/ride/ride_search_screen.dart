@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../fare/fare_rules.dart';
 import '../fare/offer_stepper.dart';
 import '../passenger/passenger_home_controller.dart';
+import '../../shared/widgets/cancel_reason_sheet.dart';
 import '../trip/trip_controller.dart';
 import '../trip/trip_service.dart';
 import 'driver_summary.dart';
@@ -32,8 +33,21 @@ class RideSearchScreen extends ConsumerWidget {
     final draft = s.draft;
     final text = Theme.of(context).textTheme;
 
-    void cancelAndLeave() {
+    void leave() {
       controller.cancel();
+      context.go('/pasajero');
+    }
+
+    Future<void> askCancel() async {
+      final reason = await showCancelReasonSheet(
+        context,
+        title: '¿Por qué cancelas la búsqueda?',
+        reasons: searchCancelReasons,
+        confirmLabel: 'Cancelar búsqueda',
+        keepLabel: 'Seguir buscando',
+      );
+      if (reason == null || !context.mounted) return;
+      controller.cancel(reason: reason);
       context.go('/pasajero');
     }
 
@@ -41,7 +55,7 @@ class RideSearchScreen extends ConsumerWidget {
       return Scaffold(
         body: Center(
           child: TextButton(
-            onPressed: cancelAndLeave,
+            onPressed: leave,
             child: const Text('Volver al inicio'),
           ),
         ),
@@ -54,7 +68,7 @@ class RideSearchScreen extends ConsumerWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) cancelAndLeave();
+        if (!didPop) askCancel();
       },
       child: Scaffold(
         appBar: AppBar(
@@ -64,7 +78,7 @@ class RideSearchScreen extends ConsumerWidget {
             IconButton(
               icon: const Icon(Icons.close),
               tooltip: 'Cancelar búsqueda',
-              onPressed: cancelAndLeave,
+              onPressed: askCancel,
             ),
           ],
         ),
@@ -75,11 +89,14 @@ class RideSearchScreen extends ConsumerWidget {
               radiusKm: s.radiusKm,
               widened: s.radiusIndex > 0,
               noDrivers: s.noDrivers,
+              femaleFirst: s.femaleFirst,
+              femaleFallback: s.femaleFallback,
             ),
             const SizedBox(height: 12),
             Text(
               '${draft.pickupName} → ${draft.destinationName} · '
-              '${draft.distanceKm.toStringAsFixed(1)} km · ${draft.payment.label}',
+              '${draft.distanceKm.toStringAsFixed(1)} km · ${draft.payment.label}'
+              '${draft.rider == null ? '' : ' · viaja ${draft.rider!.firstName}'}',
               style: text.bodySmall,
               textAlign: TextAlign.center,
             ),
@@ -151,11 +168,15 @@ class _SearchingBanner extends StatelessWidget {
     required this.radiusKm,
     required this.widened,
     required this.noDrivers,
+    required this.femaleFirst,
+    required this.femaleFallback,
   });
 
   final double radiusKm;
   final bool widened;
   final bool noDrivers;
+  final bool femaleFirst;
+  final bool femaleFallback;
 
   @override
   Widget build(BuildContext context) {
@@ -180,11 +201,18 @@ class _SearchingBanner extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Text(
-              'Buscando motos a ${radiusKm.toStringAsFixed(1)} km o menos',
+              'Buscando ${femaleFirst ? 'conductoras' : 'motos'} a '
+              '${radiusKm.toStringAsFixed(1)} km o menos',
               style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
           ],
         ),
+        if (femaleFallback) ...[
+          const SizedBox(height: 10),
+          const _Notice(
+            text: 'No hay conductoras cerca; te mostramos las motos más cercanas.',
+          ),
+        ],
         if (widened) ...[
           const SizedBox(height: 10),
           _Notice(

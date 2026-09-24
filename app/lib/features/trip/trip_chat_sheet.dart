@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../../core/theme/app_colors.dart';
 import 'trip_controller.dart';
@@ -12,23 +13,75 @@ const passengerQuickReplies = [
   'Estoy en la puerta',
 ];
 
-Future<void> showTripChat(BuildContext context, WidgetRef ref) async {
+/// Quick replies for the driver (RF-C17).
+const driverQuickReplies = [
+  'En camino',
+  'Estoy cerca',
+  'Ya llegué',
+  'Estoy afuera',
+];
+
+/// What a chat sheet shows: the messages, whether it still accepts new
+/// ones, and the other person's name.
+typedef ChatView = ({List<ChatMessage> messages, bool open, String peer});
+
+Future<void> showTripChat(BuildContext context, WidgetRef ref) {
   final controller = ref.read(tripProvider.notifier);
-  controller.markChatRead();
+  return showChatSheet(
+    context,
+    source: tripProvider.select(
+      (s) => (
+        messages: s.messages,
+        open: s.isLive,
+        peer: s.trip?.offer.driver.firstName ?? 'tu conductor',
+      ),
+    ),
+    me: ChatAuthor.passenger,
+    quickReplies: passengerQuickReplies,
+    onSend: controller.sendMessage,
+    onRead: controller.markChatRead,
+  );
+}
+
+/// The trip chat as a bottom sheet (RN-39), for either side of the ride.
+Future<void> showChatSheet(
+  BuildContext context, {
+  required ProviderListenable<ChatView> source,
+  required ChatAuthor me,
+  required List<String> quickReplies,
+  required ValueChanged<String> onSend,
+  required VoidCallback onRead,
+}) async {
+  onRead();
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    // White, so the driver's grey bubbles stand out.
+    // White, so the other person's grey bubbles stand out.
     backgroundColor: AppColors.surface,
-    builder: (_) => const _TripChat(),
+    builder: (_) => _TripChat(
+      source: source,
+      me: me,
+      quickReplies: quickReplies,
+      onSend: onSend,
+    ),
   );
-  controller.markChatRead();
+  onRead();
 }
 
 class _TripChat extends ConsumerStatefulWidget {
-  const _TripChat();
+  const _TripChat({
+    required this.source,
+    required this.me,
+    required this.quickReplies,
+    required this.onSend,
+  });
+
+  final ProviderListenable<ChatView> source;
+  final ChatAuthor me;
+  final List<String> quickReplies;
+  final ValueChanged<String> onSend;
 
   @override
   ConsumerState<_TripChat> createState() => _TripChatState();
@@ -44,17 +97,17 @@ class _TripChatState extends ConsumerState<_TripChat> {
   }
 
   void _send(String text) {
-    ref.read(tripProvider.notifier).sendMessage(text);
+    widget.onSend(text);
     _input.clear();
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(tripProvider);
+    final chat = ref.watch(widget.source);
     final text = Theme.of(context).textTheme;
-    final name = s.trip?.offer.driver.firstName ?? 'tu conductor';
-    final open = s.isLive;
-    final messages = s.messages.reversed.toList();
+    final name = chat.peer;
+    final open = chat.open;
+    final messages = chat.messages.reversed.toList();
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -84,7 +137,7 @@ class _TripChatState extends ConsumerState<_TripChat> {
                   reverse: true,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: messages.length,
-                  itemBuilder: (_, i) => _Bubble(messages[i]),
+                  itemBuilder: (_, i) => _Bubble(messages[i], me: widget.me),
                 ),
               ),
               if (open) ...[
@@ -97,7 +150,7 @@ class _TripChatState extends ConsumerState<_TripChat> {
                       vertical: 6,
                     ),
                     children: [
-                      for (final reply in passengerQuickReplies)
+                      for (final reply in widget.quickReplies)
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ActionChip(
@@ -145,9 +198,10 @@ class _TripChatState extends ConsumerState<_TripChat> {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble(this.message);
+  const _Bubble(this.message, {required this.me});
 
   final ChatMessage message;
+  final ChatAuthor me;
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +216,7 @@ class _Bubble extends StatelessWidget {
         ),
       );
     }
-    final mine = message.author == ChatAuthor.passenger;
+    final mine = message.author == me;
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(

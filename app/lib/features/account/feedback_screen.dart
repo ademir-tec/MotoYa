@@ -5,19 +5,21 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import 'account_service.dart';
 
-/// RN-66: suggestions go to support's inbox with a topic.
-class SuggestionScreen extends ConsumerStatefulWidget {
-  const SuggestionScreen({super.key});
+/// A suggestion (RN-66) or a problem report (RF-P20) for support.
+class FeedbackScreen extends ConsumerStatefulWidget {
+  const FeedbackScreen({super.key, this.kind = FeedbackKind.suggestion});
+
+  final FeedbackKind kind;
 
   @override
-  ConsumerState<SuggestionScreen> createState() => _SuggestionScreenState();
+  ConsumerState<FeedbackScreen> createState() => _FeedbackScreenState();
 }
 
-class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
+class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
   static const _minLength = 10;
 
   final _text = TextEditingController();
-  var _topic = SuggestionTopic.app;
+  late var _topic = widget.kind.topics.first;
   var _sending = false;
 
   @override
@@ -32,7 +34,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     try {
       await ref
           .read(accountServiceProvider)
-          .sendSuggestion(_topic, _text.text.trim());
+          .sendFeedback(widget.kind, _topic, _text.text.trim());
     } on Exception {
       if (mounted) setState(() => _sending = false);
       messenger.showSnackBar(
@@ -42,22 +44,20 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     }
     if (!mounted) return;
     context.pop();
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Gracias. Soporte leerá tu sugerencia.')),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(widget.kind.thanks)));
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Enviar una sugerencia')),
+      appBar: AppBar(title: Text(widget.kind.title)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             Text(
-              '¿Qué mejorarías de MotoYa? Leemos todas las sugerencias.',
+              widget.kind.intro,
               style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
             ),
             const SizedBox(height: 16),
@@ -67,9 +67,9 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final topic in SuggestionTopic.values)
+                for (final topic in widget.kind.topics)
                   ChoiceChip(
-                    label: Text(topic.label),
+                    label: Text(topic),
                     selected: topic == _topic,
                     onSelected: (_) => setState(() => _topic = topic),
                   ),
@@ -81,9 +81,11 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
               maxLines: 5,
               maxLength: 500,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Tu sugerencia',
-                hintText: 'Cuéntanos tu idea',
+              decoration: InputDecoration(
+                labelText: widget.kind == FeedbackKind.problem
+                    ? 'Qué pasó'
+                    : 'Tu sugerencia',
+                hintText: widget.kind.hint,
                 alignLabelWithHint: true,
               ),
               onChanged: (_) => setState(() {}),

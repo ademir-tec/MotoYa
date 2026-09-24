@@ -28,3 +28,22 @@ String formatDayTime(DateTime time) =>
 String formatPhone(String digits) => digits.length == 9
     ? '${digits.substring(0, 3)} ${digits.substring(3, 6)} ${digits.substring(6)}'
     : digits;
+
+const _monthNames = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'setiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/// "17 de octubre", for dates people plan around.
+String formatDayMonth(DateTime date) =>
+    '${date.day} de ${_monthNames[date.month - 1]}';

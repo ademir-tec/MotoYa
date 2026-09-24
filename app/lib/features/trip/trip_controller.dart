@@ -284,12 +284,12 @@ class TripController extends Notifier<TripState> {
 
   /// Cancels the trip and returns the penalty the passenger now owes the
   /// driver: none before "Llegué" (RN-34), [WaitRules.cancelPenalty] after.
-  double cancel() {
+  double cancel({String? reason}) {
     final penalty = state.phase == TripPhase.waiting
         ? WaitRules.cancelPenalty
         : 0.0;
     if (state.isLive) _record(TripOutcome.cancelled, penalty);
-    _service.cancel();
+    _service.cancel(reason: reason);
     _stop();
     state = const TripState();
     return penalty;

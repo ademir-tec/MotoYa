@@ -63,6 +63,24 @@ abstract final class FareRules {
   static double _roundToTenth(double value) => (value * 10).round() / 10;
 }
 
+/// What MotoYa charges the driver and how drivers answer (sections 4.2 and
+/// 4.3). The server charges it; the app only shows it.
+abstract final class DriverRules {
+  /// RN-06: a counter-offer adds up to S/ 3.00 in steps of S/ 0.50.
+  static const maxCounterExtra = 3.00;
+  static const counterStep = 0.50;
+
+  /// RN-13: below this balance the driver sees a low-balance notice.
+  static const lowBalance = 5.00;
+
+  /// S/ 1.00 per started 3 km of the planned route, with km rounded to
+  /// the tenth: 3.0 km pays S/ 1.00, 3.1 km pays S/ 2.00 (RN-11).
+  static double commission(double km) {
+    final tenths = (km * 10).round();
+    return tenths <= 0 ? 1.0 : ((tenths + 29) ~/ 30).toDouble();
+  }
+}
+
 /// Waiting and cancelling at the pickup point (section 4.4). The server
 /// charges these; the app only shows what is coming.
 abstract final class WaitRules {

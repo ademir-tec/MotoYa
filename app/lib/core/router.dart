@@ -1,8 +1,13 @@
 import 'package:go_router/go_router.dart';
 
 import '../features/account/emergency_contacts_screen.dart';
-import '../features/account/suggestion_screen.dart';
+import '../features/account/account_service.dart';
+import '../features/account/feedback_screen.dart';
+import '../features/account/passenger_profile_screen.dart';
 import '../features/account/trip_history_screen.dart';
+import '../features/driver/driver_home_screen.dart';
+import '../features/driver/driver_profile_screen.dart';
+import '../features/driver/driver_trip_screen.dart';
 import '../features/onboarding/avatar_screen.dart';
 import '../features/onboarding/choose_mode_screen.dart';
 import '../features/onboarding/driver_registration_intro_screen.dart';
@@ -23,6 +28,15 @@ GoRouter buildRouter() => GoRouter(
     GoRoute(path: '/modo', builder: (_, _) => const ChooseModeScreen()),
     GoRoute(path: '/celular', builder: (_, _) => const PhoneScreen()),
     GoRoute(path: '/avatar', builder: (_, _) => const AvatarScreen()),
+    GoRoute(path: '/conductor', builder: (_, _) => const DriverHomeScreen()),
+    GoRoute(
+      path: '/conductor/perfil',
+      builder: (_, _) => const DriverProfileScreen(),
+    ),
+    GoRoute(
+      path: '/conductor/viaje',
+      builder: (_, _) => const DriverTripScreen(),
+    ),
     GoRoute(
       path: '/conductor/registro',
       builder: (_, _) => const DriverRegistrationIntroScreen(),
@@ -45,6 +59,14 @@ GoRouter buildRouter() => GoRouter(
       path: '/perfil/editar',
       builder: (_, _) => const AvatarScreen(editing: true),
     ),
-    GoRoute(path: '/sugerencias', builder: (_, _) => const SuggestionScreen()),
+    GoRoute(path: '/sugerencias', builder: (_, _) => const FeedbackScreen()),
+    GoRoute(
+      path: '/soporte',
+      builder: (_, _) => const FeedbackScreen(kind: FeedbackKind.problem),
+    ),
+    GoRoute(
+      path: '/pasajero/perfil',
+      builder: (_, _) => const PassengerProfileScreen(),
+    ),
   ],
 );

@@ -6,16 +6,55 @@ import 'package:http/http.dart' as http;
 
 import 'place.dart';
 
+enum Maneuver {
+  depart,
+  straight,
+  slightLeft,
+  left,
+  sharpLeft,
+  slightRight,
+  right,
+  sharpRight,
+  uTurn,
+  roundabout,
+  arrive,
+}
+
+/// One instruction of in-app navigation for the driver (RF-C12).
+class RouteStep {
+  const RouteStep({
+    required this.maneuver,
+    required this.text,
+    required this.at,
+    required this.meters,
+  });
+
+  final Maneuver maneuver;
+
+  /// "Gira a la derecha en Jirón Cusco".
+  final String text;
+
+  /// Where the maneuver happens.
+  final GeoPoint at;
+
+  /// Length of the stretch that follows, up to the next maneuver.
+  final double meters;
+}
+
 class RouteResult {
   const RouteResult({
     required this.points,
     required this.distanceKm,
     required this.minutes,
+    this.steps = const [],
   });
 
   final List<GeoPoint> points;
   final double distanceKm;
   final int minutes;
+
+  /// Turn-by-turn instructions; empty when the router gave none.
+  final List<RouteStep> steps;
 }
 
 /// Computes the route between two points (RN-24).
@@ -65,7 +104,8 @@ class GraphHopperRoutingService implements RoutingService {
         'points_encoded': 'false',
         'algorithm': 'alternative_route',
         'alternative_route.max_paths': '3',
-        'instructions': 'false',
+        'instructions': 'true',
+        'locale': 'es',
       },
     );
     final body = await _getJson(client, uri);
@@ -75,6 +115,7 @@ class GraphHopperRoutingService implements RoutingService {
         (
           meters: (p['distance'] as num).toDouble(),
           coordinates: (p['points'] as Map<String, dynamic>)['coordinates'],
+          steps: (List<GeoPoint> points) => _graphHopperSteps(p, points),
         ),
     ]);
   }
@@ -93,7 +134,12 @@ class OsrmRoutingService implements RoutingService {
     final uri = Uri.https(
       'router.project-osrm.org',
       '/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}',
-      {'overview': 'full', 'geometries': 'geojson', 'alternatives': 'true'},
+      {
+        'overview': 'full',
+        'geometries': 'geojson',
+        'alternatives': 'true',
+        'steps': 'true',
+      },
     );
     final body = await _getJson(client, uri);
     if (body['code'] != 'Ok') throw StateError('OSRM: ${body['code']}');
@@ -103,6 +149,7 @@ class OsrmRoutingService implements RoutingService {
         (
           meters: (r['distance'] as num).toDouble(),
           coordinates: (r['geometry'] as Map<String, dynamic>)['coordinates'],
+          steps: (List<GeoPoint> _) => _osrmSteps(r),
         ),
     ]);
   }
@@ -134,9 +181,105 @@ Future<Map<String, dynamic>> _getJson(http.Client client, Uri uri) async {
   return jsonDecode(response.body) as Map<String, dynamic>;
 }
 
+typedef _Path = ({
+  double meters,
+  Object? coordinates,
+  List<RouteStep> Function(List<GeoPoint> points) steps,
+});
+
+List<RouteStep> _graphHopperSteps(
+  Map<String, dynamic> path,
+  List<GeoPoint> points,
+) {
+  final instructions = (path['instructions'] as List? ?? const [])
+      .cast<Map<String, dynamic>>();
+  return [
+    for (final (index, i) in instructions.indexed)
+      RouteStep(
+        maneuver: index == 0
+            ? Maneuver.depart
+            : _graphHopperSign((i['sign'] as num).toInt()),
+        text: i['text'] as String,
+        at: points[((i['interval'] as List).first as num).toInt()],
+        meters: (i['distance'] as num).toDouble(),
+      ),
+  ];
+}
+
+/// GraphHopper instruction signs, from its API documentation.
+Maneuver _graphHopperSign(int sign) => switch (sign) {
+  -3 => Maneuver.sharpLeft,
+  -2 => Maneuver.left,
+  -1 || -7 => Maneuver.slightLeft,
+  1 || 7 => Maneuver.slightRight,
+  2 => Maneuver.right,
+  3 => Maneuver.sharpRight,
+  4 || 5 => Maneuver.arrive,
+  6 || -6 => Maneuver.roundabout,
+  -98 || -8 || 8 => Maneuver.uTurn,
+  _ => Maneuver.straight,
+};
+
+List<RouteStep> _osrmSteps(Map<String, dynamic> route) => [
+  for (final leg in (route['legs'] as List? ?? const []))
+    for (final step
+        in ((leg as Map<String, dynamic>)['steps'] as List? ?? const [])
+            .cast<Map<String, dynamic>>())
+      _osrmStep(step),
+];
+
+RouteStep _osrmStep(Map<String, dynamic> s) {
+  final m = s['maneuver'] as Map<String, dynamic>;
+  final location = (m['location'] as List).cast<num>();
+  final type = m['type'] as String;
+  final modifier = m['modifier'] as String?;
+  final name = (s['name'] as String?)?.trim() ?? '';
+  final maneuver = switch ((type, modifier)) {
+    ('depart', _) => Maneuver.depart,
+    ('arrive', _) => Maneuver.arrive,
+    ('roundabout' || 'rotary' || 'roundabout turn', _) => Maneuver.roundabout,
+    (_, 'uturn') => Maneuver.uTurn,
+    (_, 'sharp left') => Maneuver.sharpLeft,
+    (_, 'left') => Maneuver.left,
+    (_, 'slight left') => Maneuver.slightLeft,
+    (_, 'sharp right') => Maneuver.sharpRight,
+    (_, 'right') => Maneuver.right,
+    (_, 'slight right') => Maneuver.slightRight,
+    _ => Maneuver.straight,
+  };
+  return RouteStep(
+    maneuver: maneuver,
+    text: osrmInstruction(maneuver, name, exit: (m['exit'] as num?)?.toInt()),
+    at: GeoPoint(location[1].toDouble(), location[0].toDouble()),
+    meters: (s['distance'] as num).toDouble(),
+  );
+}
+
+/// Spanish text for an OSRM maneuver; OSRM only gives its type.
+String osrmInstruction(Maneuver maneuver, String street, {int? exit}) {
+  final on = street.isEmpty ? '' : ' en $street';
+  final by = street.isEmpty ? '' : ' por $street';
+  return switch (maneuver) {
+    Maneuver.depart => 'Sal$by',
+    Maneuver.arrive => 'Llegaste al punto',
+    Maneuver.straight => 'Sigue recto$by',
+    Maneuver.slightLeft => 'Mantente a la izquierda$by',
+    Maneuver.left => 'Gira a la izquierda$on',
+    Maneuver.sharpLeft => 'Gira bien a la izquierda$on',
+    Maneuver.slightRight => 'Mantente a la derecha$by',
+    Maneuver.right => 'Gira a la derecha$on',
+    Maneuver.sharpRight => 'Gira bien a la derecha$on',
+    Maneuver.uTurn => 'Da la vuelta en U$on',
+    Maneuver.roundabout =>
+      exit == null
+          ? 'Entra a la rotonda'
+          : 'En la rotonda, toma la salida $exit$by',
+  };
+}
+
 /// Picks the shortest of the router's paths. Coordinates come as GeoJSON
 /// `[lng, lat]` pairs.
-RouteResult _shortest(List<({double meters, Object? coordinates})> paths) {
+RouteResult _shortest(List<_Path> paths) {
   if (paths.isEmpty) throw StateError('No route');
   final best = paths.reduce((a, b) => a.meters <= b.meters ? a : b);
   final points = [
@@ -149,6 +292,7 @@ RouteResult _shortest(List<({double meters, Object? coordinates})> paths) {
     points: points,
     distanceKm: _roundKm(km),
     minutes: minutesForKm(km),
+    steps: best.steps(points),
   );
 }
 
