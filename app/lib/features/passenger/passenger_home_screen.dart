@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../shared/models/avatar.dart';
 import '../../shared/widgets/brand_logo.dart';
 import '../fare/fare_rules.dart';
+import '../fare/offer_stepper.dart';
 import '../onboarding/onboarding_controller.dart';
+import '../ride/ride_search_controller.dart';
 import 'huamanga_map.dart';
 import 'passenger_home_controller.dart';
 import 'place_picker_sheet.dart';
@@ -165,7 +168,12 @@ class _Sheet extends ConsumerWidget {
                   ),
                 )
               else if (s.offer != null)
-                _FareSelector(state: s, onChange: controller.changeOffer)
+                OfferStepper(
+                  offer: s.offer!,
+                  recommended: s.recommended!,
+                  isNight: s.isNight,
+                  onChange: controller.changeOffer,
+                )
               else
                 Text(
                   'Elige tu destino para ver la tarifa recomendada.',
@@ -208,13 +216,22 @@ class _Sheet extends ConsumerWidget {
                       : 'Buscar moto por ${formatSoles(s.offer!)}',
                 ),
                 onPressed: s.canSearch
-                    ? () => ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'La búsqueda de conductores llega en el siguiente paso',
-                          ),
-                        ),
-                      )
+                    ? () {
+                        ref
+                            .read(rideSearchProvider.notifier)
+                            .start(
+                              RideDraft(
+                                pickupName: s.pickup.name,
+                                destinationName: s.destination!.name,
+                                distanceKm: s.route!.distanceKm,
+                                minutes: s.route!.minutes,
+                                recommended: s.recommended!,
+                                offer: s.offer!,
+                                payment: s.payment,
+                              ),
+                            );
+                        context.go('/pasajero/buscando');
+                      }
                     : null,
               ),
               const SizedBox(height: 8),
@@ -330,100 +347,6 @@ class _RouteCard extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _FareSelector extends StatelessWidget {
-  const _FareSelector({required this.state, required this.onChange});
-
-  final PassengerHomeState state;
-  final ValueChanged<double> onChange;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final offer = state.offer!;
-    final recommended = state.recommended!;
-    final bounds = FareRules.bounds(recommended);
-    final diff = offer - recommended;
-
-    final (String hint, Color color) = diff.abs() < 0.05
-        ? ('tarifa recomendada', AppColors.positive)
-        : diff < 0
-        ? ('menos conductores aceptarán', AppColors.sos)
-        : ('encontrarás moto más rápido', AppColors.action);
-
-    Widget stepButton(
-      IconData icon,
-      String tooltip,
-      double delta,
-      bool enabled,
-    ) => IconButton.filledTonal(
-      tooltip: tooltip,
-      iconSize: 28,
-      style: IconButton.styleFrom(
-        fixedSize: const Size(52, 52),
-        backgroundColor: AppColors.surfaceAlt,
-        foregroundColor: AppColors.text,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.border),
-        ),
-      ),
-      onPressed: enabled ? () => onChange(delta) : null,
-      icon: Icon(icon),
-    );
-
-    return Column(
-      children: [
-        Text(
-          'TU OFERTA',
-          style: text.labelMedium?.copyWith(
-            color: AppColors.textMuted,
-            letterSpacing: 1,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            stepButton(
-              Icons.remove,
-              'Bajar 50 céntimos',
-              -FareRules.step,
-              offer - FareRules.step >= bounds.min - 1e-9,
-            ),
-            const SizedBox(width: 20),
-            Text(
-              formatSoles(offer),
-              style: text.displaySmall?.copyWith(
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-            const SizedBox(width: 20),
-            stepButton(
-              Icons.add,
-              'Subir 50 céntimos',
-              FareRules.step,
-              offer + FareRules.step <= bounds.max + 1e-9,
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: color),
-          ),
-          child: Text(hint, style: text.labelMedium?.copyWith(color: color)),
-        ),
-        if (state.isNight) ...[
-          const SizedBox(height: 8),
-          Text('Incluye S/ 2.00 de tarifa nocturna', style: text.bodySmall),
-        ],
-      ],
     );
   }
 }

@@ -6,6 +6,8 @@ import '../features/onboarding/driver_registration_intro_screen.dart';
 import '../features/onboarding/phone_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/passenger/passenger_home_screen.dart';
+import '../features/ride/ride_search_screen.dart';
+import '../features/ride/trip_assigned_screen.dart';
 
 /// Development shortcut: `flutter run --dart-define=START_ROUTE=/pasajero`
 /// opens the app on that screen. Without the flag the app starts at '/'.
@@ -23,5 +25,13 @@ GoRouter buildRouter() => GoRouter(
       builder: (_, _) => const DriverRegistrationIntroScreen(),
     ),
     GoRoute(path: '/pasajero', builder: (_, _) => const PassengerHomeScreen()),
+    GoRoute(
+      path: '/pasajero/buscando',
+      builder: (_, _) => const RideSearchScreen(),
+    ),
+    GoRoute(
+      path: '/pasajero/viaje',
+      builder: (_, _) => const TripAssignedScreen(),
+    ),
   ],
 );
