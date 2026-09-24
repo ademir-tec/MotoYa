@@ -39,6 +39,27 @@ abstract final class FareRules {
     );
   }
 
+  /// Reads a price the passenger typed ("8", "8.5", "8,50", "S/ 8.50")
+  /// rounded to the tenth of a sol. Null when it is not a price.
+  static double? parseTyped(String raw) {
+    final clean = raw
+        .replaceAll(RegExp(r'[sS]/'), '')
+        .replaceAll(',', '.')
+        .trim();
+    if (!RegExp(r'^\d{1,3}(\.\d{0,2})?$').hasMatch(clean)) return null;
+    return _roundToTenth(double.parse(clean));
+  }
+
+  /// Why [offer] cannot be sent, or null when it can (RN-03, RN-04). Typed
+  /// prices need not follow the S/ 0.50 steps of the buttons (RN-02).
+  static String? offerError(double offer, double recommended) {
+    final b = bounds(recommended);
+    if (offer < b.min - 1e-9 || offer > b.max + 1e-9) {
+      return 'Elige entre ${formatSoles(b.min)} y ${formatSoles(b.max)}';
+    }
+    return null;
+  }
+
   static double _roundToTenth(double value) => (value * 10).round() / 10;
 }
 

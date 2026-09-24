@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../account/trip_history.dart';
 import '../fare/fare_rules.dart';
 import '../places/place.dart';
 import 'trip_service.dart';
@@ -179,6 +180,7 @@ class TripController extends Notifier<TripState> {
         );
       case TripFinished(:final total):
         _closeSafetyCheck();
+        _record(TripOutcome.completed, total);
         state = state.copyWith(
           phase: TripPhase.finished,
           total: total,
@@ -187,12 +189,31 @@ class TripController extends Notifier<TripState> {
           sosPanelOpen: false,
         );
       case DriverCancelledNoShow(:final penalty):
+        _record(TripOutcome.noShow, penalty);
         state = state.copyWith(phase: TripPhase.noShow, penalty: penalty);
       case MessageReceived(:final message):
         state = state.copyWith(messages: [...state.messages, message]);
       case SafetyCheckRequested():
         _openSafetyCheck();
     }
+  }
+
+  void _record(TripOutcome outcome, double amount) {
+    final trip = state.trip!;
+    ref
+        .read(tripHistoryProvider.notifier)
+        .add(
+          TripRecord(
+            at: state.acceptedAt ?? DateTime.now(),
+            pickupName: trip.draft.pickupName,
+            destinationName: trip.draft.destinationName,
+            driverName: trip.offer.driver.name,
+            plate: trip.offer.driver.plate,
+            amount: amount,
+            payment: trip.draft.payment,
+            outcome: outcome,
+          ),
+        );
   }
 
   List<ChatMessage> _with(ChatAuthor author, String text) => [
@@ -267,6 +288,7 @@ class TripController extends Notifier<TripState> {
     final penalty = state.phase == TripPhase.waiting
         ? WaitRules.cancelPenalty
         : 0.0;
+    if (state.isLive) _record(TripOutcome.cancelled, penalty);
     _service.cancel();
     _stop();
     state = const TripState();
@@ -276,6 +298,7 @@ class TripController extends Notifier<TripState> {
   void submitReview({required int stars, required String comment}) {
     if (state.phase != TripPhase.finished) return;
     _service.submitReview(stars: stars, comment: comment.trim());
+    ref.read(tripHistoryProvider.notifier).rateLatest(stars);
     reset();
   }
 

@@ -175,6 +175,14 @@ class RideSearchController extends Notifier<RideSearchState> {
     state = state.copyWith(offer: next);
   }
 
+  /// A price the passenger typed by hand; still has to be sent again.
+  void setOffer(double value) {
+    final draft = state.draft;
+    if (draft == null) return;
+    if (FareRules.offerError(value, draft.recommended) != null) return;
+    state = state.copyWith(offer: value);
+  }
+
   void resendOffer() {
     state = state.copyWith(sentOffer: state.offer);
     _service.updatePassengerOffer(state.offer);

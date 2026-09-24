@@ -101,10 +101,23 @@ class PassengerHomeController extends Notifier<PassengerHomeState> {
     state = state.copyWith(offer: next);
   }
 
+  /// A price the passenger typed by hand.
+  void setOffer(double value) {
+    final recommended = state.recommended;
+    if (recommended == null) return;
+    if (FareRules.offerError(value, recommended) != null) return;
+    state = state.copyWith(offer: value);
+  }
+
   void setPayment(PaymentMethod method) =>
       state = state.copyWith(payment: method);
 
+  /// Increases with every route request, so a slow answer for an old
+  /// destination cannot replace the current one.
+  int _routeRequest = 0;
+
   Future<void> _updateRoute() async {
+    final request = ++_routeRequest;
     final destination = state.destination;
     if (destination == null || destination.id == state.pickup.id) {
       state = state.copyWith(
@@ -118,6 +131,7 @@ class PassengerHomeController extends Notifier<PassengerHomeState> {
     final route = await ref
         .read(routingServiceProvider)
         .route(state.pickup.point, destination.point);
+    if (request != _routeRequest) return;
     final withRoute = state.copyWith(route: route, loadingRoute: false);
     state = withRoute.copyWith(offer: withRoute.recommended);
   }

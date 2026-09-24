@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../account/emergency_contacts.dart';
 import '../fare/fare_rules.dart';
 import '../passenger/huamanga_map.dart';
 import '../passenger/passenger_home_controller.dart';
@@ -164,6 +165,7 @@ class _LiveTrip extends ConsumerWidget {
                     child: SosPanel(
                       automatic: s.sosAutomatic,
                       driver: driver,
+                      contacts: ref.watch(emergencyContactsProvider),
                       onClose: controller.closeSosPanel,
                     ),
                   ),

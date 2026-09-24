@@ -9,6 +9,7 @@ import 'package:motoya/features/ride/offer_service.dart';
 import 'package:motoya/features/ride/ride_search_controller.dart';
 import 'package:motoya/features/trip/trip_controller.dart';
 import 'package:motoya/features/trip/trip_links.dart';
+import 'package:motoya/shared/format.dart';
 import 'package:motoya/features/trip/trip_service.dart';
 
 const _pickup = GeoPoint(-13.16055, -74.22567);

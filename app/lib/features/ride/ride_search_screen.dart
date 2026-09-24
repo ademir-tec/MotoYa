@@ -89,6 +89,7 @@ class RideSearchScreen extends ConsumerWidget {
               recommended: draft.recommended,
               isNight: FareRules.isNight(DateTime.now()),
               onChange: controller.changeOffer,
+              onSet: controller.setOffer,
             ),
             if (s.offerChanged) ...[
               const SizedBox(height: 12),

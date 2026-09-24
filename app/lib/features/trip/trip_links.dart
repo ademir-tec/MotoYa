@@ -1,14 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../shared/format.dart';
 import 'trip_service.dart';
-
-/// "3:15 p. m.", the way clocks read in Peru.
-String formatClock(DateTime time) {
-  final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
-  final minute = time.minute.toString().padLeft(2, '0');
-  return '$hour:$minute ${time.hour < 12 ? 'a. m.' : 'p. m.'}';
-}
 
 /// Text shared through WhatsApp so a relative knows who is driving
 /// (RF-P14). Live location goes through WhatsApp's own sharing; a web link

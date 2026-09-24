@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:motoya/features/onboarding/onboarding_controller.dart';
 import 'package:motoya/main.dart';
+import 'package:motoya/features/places/routing_service.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -28,7 +29,14 @@ void main() {
   });
 
   testWidgets('welcome screen leads to mode selection', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MotoYaApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          routingServiceProvider.overrideWithValue(EstimatedRoutingService()),
+        ],
+        child: const MotoYaApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Tu moto, al precio que acuerdes'), findsOneWidget);

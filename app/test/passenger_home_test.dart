@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:motoya/core/theme/app_theme.dart';
 import 'package:motoya/features/passenger/huamanga_map.dart';
 import 'package:motoya/features/passenger/passenger_home_screen.dart';
+import 'package:motoya/features/places/routing_service.dart';
 
 void main() {
   setUpAll(() {
@@ -21,6 +22,9 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          routingServiceProvider.overrideWithValue(EstimatedRoutingService()),
+        ],
         child: MaterialApp(
           theme: AppTheme.light(),
           home: const PassengerHomeScreen(),

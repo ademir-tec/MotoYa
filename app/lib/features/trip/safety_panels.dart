@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../shared/format.dart';
+import '../account/emergency_contacts.dart';
 import '../ride/driver_summary.dart';
 import 'trip_links.dart';
 
@@ -93,11 +95,13 @@ class SosPanel extends StatelessWidget {
     super.key,
     required this.automatic,
     required this.driver,
+    required this.contacts,
     required this.onClose,
   });
 
   final bool automatic;
   final DriverSummary driver;
+  final List<EmergencyContact> contacts;
   final VoidCallback onClose;
 
   @override
@@ -115,11 +119,15 @@ class SosPanel extends StatelessWidget {
         Text(
           '${automatic ? 'No respondiste al aviso "¿Todo bien?". ' : ''}'
           'Soporte de MotoYa recibió tu ubicación en vivo, la ruta y los '
-          'datos del conductor (${driver.name}, placa ${driver.plate}).',
+          'datos del conductor (${driver.name}, placa ${driver.plate}).'
+          '${contacts.isEmpty ? '' : ' También les avisamos por SMS a tus contactos de emergencia.'}',
           style: text.bodyMedium,
         ),
         const SizedBox(height: 16),
-        for (final (name, number) in emergencyNumbers) ...[
+        for (final (name, number) in [
+          ...emergencyNumbers,
+          for (final c in contacts) ('Mi contacto: ${c.name}', c.phone),
+        ]) ...[
           Container(
             padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
             decoration: BoxDecoration(
@@ -138,7 +146,7 @@ class SosPanel extends StatelessWidget {
                           color: AppColors.textMuted,
                         ),
                       ),
-                      Text(number, style: text.titleLarge),
+                      Text(formatPhone(number), style: text.titleLarge),
                     ],
                   ),
                 ),

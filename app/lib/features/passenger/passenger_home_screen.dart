@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/models/avatar.dart';
 import '../../shared/widgets/brand_logo.dart';
+import '../account/passenger_menu.dart';
 import '../fare/fare_rules.dart';
 import '../fare/offer_stepper.dart';
 import '../onboarding/onboarding_controller.dart';
@@ -30,6 +31,7 @@ class PassengerHomeScreen extends ConsumerWidget {
       // No text field lives on this screen (the place picker is a modal
       // sheet), so the layout should not shrink when a keyboard opens.
       resizeToAvoidBottomInset: false,
+      endDrawer: const PassengerMenu(),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final mapHeight = constraints.maxHeight * 0.42;
@@ -63,20 +65,22 @@ class PassengerHomeScreen extends ConsumerWidget {
                       children: [
                         const BrandLogo(size: 40),
                         const Spacer(),
-                        Material(
-                          color: AppColors.surface,
-                          shape: const CircleBorder(
-                            side: BorderSide(color: AppColors.border),
-                          ),
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            // TODO: open the profile screen (RF-A02 to RF-A10).
-                            onTap: () {},
-                            child: Padding(
-                              padding: const EdgeInsets.all(3),
-                              child: AvatarCircle(
-                                avatar: avatarById(avatarId),
-                                size: 40,
+                        Tooltip(
+                          message: 'Menú',
+                          child: Material(
+                            color: AppColors.surface,
+                            shape: const CircleBorder(
+                              side: BorderSide(color: AppColors.border),
+                            ),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: Scaffold.of(context).openEndDrawer,
+                              child: Padding(
+                                padding: const EdgeInsets.all(3),
+                                child: AvatarCircle(
+                                  avatar: avatarById(avatarId),
+                                  size: 40,
+                                ),
                               ),
                             ),
                           ),
@@ -173,6 +177,7 @@ class _Sheet extends ConsumerWidget {
                   recommended: s.recommended!,
                   isNight: s.isNight,
                   onChange: controller.changeOffer,
+                  onSet: controller.setOffer,
                 )
               else
                 Text(

@@ -1,5 +1,8 @@
 import 'package:go_router/go_router.dart';
 
+import '../features/account/emergency_contacts_screen.dart';
+import '../features/account/suggestion_screen.dart';
+import '../features/account/trip_history_screen.dart';
 import '../features/onboarding/avatar_screen.dart';
 import '../features/onboarding/choose_mode_screen.dart';
 import '../features/onboarding/driver_registration_intro_screen.dart';
@@ -30,5 +33,18 @@ GoRouter buildRouter() => GoRouter(
       builder: (_, _) => const RideSearchScreen(),
     ),
     GoRoute(path: '/pasajero/viaje', builder: (_, _) => const TripScreen()),
+    GoRoute(
+      path: '/pasajero/viajes',
+      builder: (_, _) => const TripHistoryScreen(),
+    ),
+    GoRoute(
+      path: '/pasajero/contactos',
+      builder: (_, _) => const EmergencyContactsScreen(),
+    ),
+    GoRoute(
+      path: '/perfil/editar',
+      builder: (_, _) => const AvatarScreen(editing: true),
+    ),
+    GoRoute(path: '/sugerencias', builder: (_, _) => const SuggestionScreen()),
   ],
 );

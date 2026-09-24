@@ -190,9 +190,10 @@ class _HuamangaMapState extends State<HuamangaMap> {
             points.map((p) => p.lng).reduce(math.max),
           ),
         ),
+        // The header buttons (logo, avatar, SOS) cover the top of the map.
         left: 48,
         right: 48,
-        top: 96,
+        top: 128,
         bottom: 56,
       ),
     );

@@ -48,4 +48,25 @@ void main() {
   });
 
   test('formatSoles', () => expect(formatSoles(7.8), 'S/ 7.80'));
+
+  group('price typed by hand', () {
+    test('reads the usual ways of writing soles', () {
+      expect(FareRules.parseTyped('8'), 8.0);
+      expect(FareRules.parseTyped('8,5'), 8.5);
+      expect(FareRules.parseTyped('S/ 8.50'), 8.5);
+      expect(FareRules.parseTyped('8.46'), 8.5);
+      expect(FareRules.parseTyped('ocho'), isNull);
+      expect(FareRules.parseTyped(''), isNull);
+    });
+
+    test('allows any amount within 70% and 200% (RN-02, RN-03)', () {
+      expect(FareRules.offerError(8.3, 10), isNull);
+      expect(FareRules.offerError(6.9, 10), 'Elige entre S/ 7.00 y S/ 20.00');
+      expect(FareRules.offerError(20.1, 10), isNotNull);
+    });
+
+    test('never below S/ 3.00 (RN-04)', () {
+      expect(FareRules.offerError(2.9, 3.4), 'Elige entre S/ 3.00 y S/ 6.80');
+    });
+  });
 }

@@ -124,9 +124,14 @@ enum _Leg { toPickup, waiting, boarding, toDestination, done }
 
 class FakeTripService implements TripService {
   FakeTripService({
+    this.routing,
     this.timeScale = 10,
     this.tick = const Duration(milliseconds: 200),
   });
+
+  /// Draws the driver's way to the pickup along streets; straight line
+  /// when null.
+  final RoutingService? routing;
 
   /// Simulated seconds per real second: at 10 the free wait lasts 30 s and
   /// the driver gives up after 60 s, enough time to try the screens.
@@ -145,6 +150,7 @@ class FakeTripService implements TripService {
   TripStart? _trip;
   var _leg = _Leg.done;
   late GeoPoint _driverStart;
+  List<GeoPoint> _approach = const [];
   double _seconds = 0;
   double _surcharge = 0;
   bool _saidNear = false;
@@ -160,6 +166,10 @@ class FakeTripService implements TripService {
     _saidNear = false;
     _stopped = false;
     _driverStart = _startFor(trip);
+    _approach = [_driverStart, trip.draft.pickup];
+    routing?.route(_driverStart, trip.draft.pickup).then((route) {
+      if (identical(_trip, trip)) _approach = route.points;
+    }, onError: (_) {});
     final events = _events = StreamController<TripEvent>();
     _later(const Duration(milliseconds: 700), () => _say('En camino'));
     _ticker = Timer.periodic(tick, (_) => _onTick());
@@ -172,7 +182,7 @@ class FakeTripService implements TripService {
     final km =
         trip.offer.etaMinutes /
         60 *
-        EstimatedRoutingService.averageKmh /
+        averageMotoKmh /
         EstimatedRoutingService.detourFactor;
     final bearing = trip.offer.driver.id.codeUnits.fold(0, (a, b) => a + b);
     return trip.draft.pickup.offsetKm(km, bearing.toDouble());
@@ -188,7 +198,7 @@ class FakeTripService implements TripService {
         final f = math.min(1.0, _seconds / (eta * 60));
         _emit(
           DriverMoved(
-            _driverStart.lerpTo(trip.draft.pickup, f),
+            pointAlong(_approach, f),
             f,
             math.max(1, ((1 - f) * eta).ceil()),
           ),
@@ -302,7 +312,7 @@ class FakeTripService implements TripService {
 }
 
 final tripServiceProvider = Provider<TripService>((ref) {
-  final service = FakeTripService();
+  final service = FakeTripService(routing: ref.read(routingServiceProvider));
   ref.onDispose(service.cancel);
   return service;
 });

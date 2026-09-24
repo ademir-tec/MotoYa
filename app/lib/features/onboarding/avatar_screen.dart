@@ -8,8 +8,12 @@ import '../../shared/widgets/onboarding_scaffold.dart';
 import 'onboarding_controller.dart';
 
 /// RF-A03 / RF-A04: passengers pick a predefined avatar and an alias.
+/// With [editing] it is "Editar perfil" from the menu instead of the last
+/// onboarding step.
 class AvatarScreen extends ConsumerStatefulWidget {
-  const AvatarScreen({super.key});
+  const AvatarScreen({super.key, this.editing = false});
+
+  final bool editing;
 
   @override
   ConsumerState<AvatarScreen> createState() => _AvatarScreenState();
@@ -19,6 +23,9 @@ class _AvatarScreenState extends ConsumerState<AvatarScreen> {
   late final _alias = TextEditingController(
     text: ref.read(onboardingProvider).alias,
   );
+
+  /// While editing, the avatar changes only when the passenger saves.
+  late String _avatarId = ref.read(onboardingProvider).avatarId;
   String? _aliasError;
 
   @override
@@ -31,24 +38,36 @@ class _AvatarScreenState extends ConsumerState<AvatarScreen> {
     final error = validateAlias(_alias.text);
     setState(() => _aliasError = error);
     if (error != null) return;
-    ref.read(onboardingProvider.notifier).setAlias(_alias.text);
-    context.go('/pasajero');
+    final profile = ref.read(onboardingProvider.notifier);
+    profile.chooseAvatar(_avatarId);
+    profile.setAlias(_alias.text);
+    if (widget.editing) {
+      context.pop();
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Perfil actualizado')));
+    } else {
+      context.go('/pasajero');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final selectedId = ref.watch(onboardingProvider.select((s) => s.avatarId));
+    final selectedId = _avatarId;
     final selected = avatarById(selectedId);
 
     return OnboardingScaffold(
-      step: 3,
+      step: widget.editing ? null : 3,
+      showLogo: !widget.editing,
       action: FilledButton(
         onPressed: _continue,
-        child: const Text('Continuar'),
+        child: Text(widget.editing ? 'Guardar' : 'Continuar'),
       ),
       children: [
-        Text('Elige tu avatar', style: text.headlineLarge),
+        Text(
+          widget.editing ? 'Editar perfil' : 'Elige tu avatar',
+          style: text.headlineLarge,
+        ),
         const SizedBox(height: 8),
         Text(
           'Así te verán los conductores. Por tu privacidad, en MotoYa no se suben fotos de pasajeros.',
@@ -66,9 +85,7 @@ class _AvatarScreenState extends ConsumerState<AvatarScreen> {
               _AvatarTile(
                 avatar: avatar,
                 selected: avatar.id == selectedId,
-                onTap: () => ref
-                    .read(onboardingProvider.notifier)
-                    .chooseAvatar(avatar.id),
+                onTap: () => setState(() => _avatarId = avatar.id),
               ),
           ],
         ),
