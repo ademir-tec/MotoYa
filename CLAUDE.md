@@ -1,0 +1,42 @@
+# MotoYa
+
+Mototaxi en moto lineal para Huamanga, Ayacucho (Perú), al estilo inDrive. Dominio: motoya.pe.
+
+- Documento de requerimientos (fuente de verdad): https://claude.ai/code/artifact/c34a3541-32ea-47fa-b9a6-c83ccc3a65cb
+- Prototipo interactivo: https://claude.ai/artifact/2gZokpaxo3aH1EUm65mwQe
+
+Cuando una regla de negocio no esté clara, se consulta el documento (las reglas tienen ID: RN-xx, RF-xx, RNF-xx) antes de inventar un valor.
+
+## Estructura
+
+| Carpeta | Qué es |
+| --- | --- |
+| `app/` | App móvil Flutter (Android e iOS), una sola app con modo pasajero y modo conductor |
+| `admin/` | Panel web Flutter de soporte y administración (`admin.motoya.pe`) |
+| `functions/` | Cloud Functions de Firebase: toda la lógica de dinero, tarifas, comisiones, sanciones y estados |
+| `docs/` | Documentación y material de referencia |
+
+## Stack
+
+- Flutter + Firebase (Auth con SMS, Firestore, Storage, Cloud Functions, Cloud Messaging, App Check, Crashlytics).
+- Mapa: MapLibre + tiles de OpenFreeMap. Rutas: GraphHopper en servidor propio. Búsqueda de lugares: Photon.
+- Sin Google Maps para rutas (da rutas en sentido contrario en Huamanga).
+
+## Reglas que no se rompen
+
+- La app nunca escribe tarifas, comisiones, saldo, penalidades, sanciones, rangos ni aprobaciones: solo Cloud Functions (sección 11 del documento).
+- Reglas de Firestore y Storage con "negar por defecto".
+- Ninguna clave secreta en el código ni en Git.
+- Pagos fuera de la app (efectivo, Yape, Plin). Recargas de saldo por Yape al 965 479 649, confirmadas por soporte.
+- Pasajero: solo avatares predefinidos, nunca fotos propias. Conductor: siempre su selfie verificada.
+
+## Estilo visual
+
+- Botones y acciones: naranja `#D9480F`. Logo y marca: rojo `#D92D20`. SOS: rojo `#DC2626`. Positivo: verde `#0E7A62`. Avisos: `#FFF1C2`. Texto `#15171C`, fondos `#FFFFFF` y `#F3F5F7`.
+- Moderno, minimalista, fácil de usar: una acción principal por pantalla, botones de 48 dp o más.
+
+## Convenciones
+
+- Texto de la interfaz en español de Perú; precios con el formato `S/ 7.80`.
+- Código, nombres de variables y comentarios en inglés.
+- Android primero; iOS después (requiere Mac o Codemagic).

@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<meta content="mobile_blank" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#a93200",
+            "primary-container": "#d14307",
+            "primary-fixed": "#ffdbd0",
+            "primary-fixed-dim": "#ffb59e",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#fffbff",
+            "secondary": "#b9100b",
+            "secondary-container": "#dd3022",
+            "tertiary": "#006953",
+            "tertiary-container": "#1f836b",
+            "surface": "#f9f9ff",
+            "surface-container": "#ededf4",
+            "surface-container-low": "#f3f3fa",
+            "surface-container-high": "#e8e7ef",
+            "surface-container-highest": "#e2e2e9",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "surface-dim": "#d9d9e0",
+            "on-surface": "#1a1b21",
+            "on-surface-variant": "#5a4139",
+            "outline": "#8e7067",
+            "outline-variant": "#e3bfb4",
+            "background": "#f9f9ff",
+            "on-background": "#1a1b21",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem",
+            "space-xl": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1rem"
+          },
+          fontFamily: {
+            "headline-xl": ["Plus Jakarta Sans"],
+            "headline-xl-mobile": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "price-display": ["Plus Jakarta Sans"],
+            "price-display-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          fontSize: {
+            "headline-xl": ["36px", { lineHeight: "44px", fontWeight: "800" }],
+            "headline-xl-mobile": ["28px", { lineHeight: "36px", fontWeight: "800" }],
+            "headline-lg": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+            "headline-md": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+            "price-display": ["32px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "price-display-sm": ["22px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.03em", fontWeight: "600" }]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body { width: 100%; margin: 0; padding: 0; }
+      body { overscroll-behavior-y: none; }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    body { min-height: max(884px, 100dvh); }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen">
+<header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/80 backdrop-blur-xl">
+<div class="h-14 px-gutter flex items-center justify-between gap-space-sm">
+
+<div class="flex items-center justify-center flex-1">
+<img alt="Logo MotoYa" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1WdXFrwxITG6ASOU16QzuJtMuy0auSHDM8P3UHRfh7nxujnS9iIKr_J-DfGKwli8AfnykumcjEiE2bqhI1QLd6sH_bycn2osQLMbrP5XmLqmB3m1yfdG48V913jY48XRy_SSdk55QsvW7mMo_21012rhwBScVn6M_ab-TRfSXPrZiK7nfRtd3wY4dDf9bKc-995zw9X4QU8Z4QTqPmcCIDcSMda_37pPvuUZK1bNx3KqRahf9H5AKDfbsA">
+</div>
+</div>
+</header>
+<main class="flex flex-col relative w-full pt-14 bg-surface flex-1">
+<div class="flex flex-col w-full px-margin pb-safe justify-between flex-1">
+<div class="flex flex-col items-center text-center mt-4">
+<!-- Local context tag -->
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm mb-6">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">location_on</span>
+<span class="">Huamanga · Ayacucho</span>
+</div>
+<!-- Official Brand Logo -->
+<div class="relative mb-5 flex items-center justify-center">
+<div class="absolute -inset-2 rounded-2xl bg-primary-fixed/30 filter blur-sm"></div>
+<img alt="MotoYa Logo" class="relative w-24 h-24 sm:w-26 sm:h-26 rounded-[22px] shadow-sm object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1URuDmK672RR0bdf1BT5wwlxFX-HlnkBUyeil3Rc_uK54Tzrq7tkEfHlCRSn8ewr8K0TokKWYv4kG0pd3yCGKBGtNzaXTGRpIIsLkc7_BFGe4pyyxOMZUFZGuabbMY6amCl9oNjjXNAsu_YWwxgUARQjE2YXpQshZllnfbpsyCXOQJjx5JbOnqKYnVHVW5PUzRUyCd_NCkhWiR7OBOWLmeqpoAPJJ6pYIwQXjNosmzr7DIQaF_F7gN_HUk">
+</div>
+<!-- Brand Typography Header -->
+<h1 class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface tracking-tight">MotoYa</h1>
+<p class="font-label-md text-label-md text-on-surface-variant mt-0.5 tracking-wider uppercase font-semibold">Transporte urbano ágil</p>
+<!-- Value Proposition -->
+<div class="mt-8 max-w-xs mx-auto">
+<h2 class="font-headline-lg text-headline-lg text-on-surface leading-tight font-bold">
+        Tu moto, al precio que acuerdes
+      </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-3 leading-relaxed">
+        Viajes rápidos en moto lineal. Tú propones la tarifa y pagas directo al conductor con Yape, Plin o efectivo.
+      </p>
+</div>
+<!-- City Skyline & Transport Minimal Vector Art -->
+<div class="w-full max-w-sm my-6 px-2 flex flex-col items-center justify-center opacity-85">
+<svg class="w-full h-24 text-outline-variant" fill="none" viewBox="0 0 340 96" xmlns="http://www.w3.org/2000/svg">
+<!-- Mountain silhouette & colonial arches typical of Huamanga -->
+<path d="M0 78L45 52L82 68L140 40L195 72L255 46L305 66L340 50V96H0V78Z" fill="currentColor" fill-opacity="0.12"></path>
+<path d="M120 78V62C120 57.5817 123.582 54 128 54C132.418 54 136 57.5817 136 62V78" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+<path d="M142 78V58C142 53.5817 145.582 50 150 50C154.418 50 158 53.5817 158 58V78" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+<path d="M164 78V62C164 57.5817 167.582 54 172 54C176.418 54 180 57.5817 180 62V78" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+<!-- Ground Line -->
+<line stroke="currentColor" stroke-width="1.5" x1="0" x2="340" y1="84" y2="84"></line>
+<line stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.5" x1="20" x2="80" y1="88" y2="88"></line>
+<line stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.5" x1="120" x2="220" y1="88" y2="88"></line>
+<line stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.5" x1="260" x2="320" y1="88" y2="88"></line>
+<!-- Stylized Motorcycle Line Art moving through street -->
+<g class="text-primary" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">
+<!-- Back wheel -->
+<circle cx="210" cy="74" r="9" stroke-width="2"></circle>
+<circle cx="210" cy="74" fill="currentColor" r="2.5"></circle>
+<!-- Front wheel -->
+<circle cx="244" cy="74" r="9" stroke-width="2"></circle>
+<circle cx="244" cy="74" fill="currentColor" r="2.5"></circle>
+<!-- Chassis & Fork -->
+<path d="M210 74L222 71L228 62L240 60L244 74"></path>
+<!-- Fuel tank & seat line -->
+<path d="M216 64C221 64 225 61 232 61L236 65"></path>
+<!-- Handlebars -->
+<path d="M237 56L239 60"></path>
+<!-- Wind trail effect -->
+<line stroke-dasharray="2 3" stroke-width="1.5" x1="184" x2="198" y1="67" y2="67"></line>
+<line stroke-dasharray="3 3" stroke-width="1.5" x1="176" x2="194" y1="73" y2="73"></line>
+</g>
+</svg>
+</div>
+<!-- Quick highlights pill group -->
+<div class="grid grid-cols-3 gap-2 w-full max-w-xs mb-4">
+<div class="flex flex-col items-center p-2 rounded-xl bg-surface-container-low text-center">
+<span class="material-symbols-outlined text-[20px] text-tertiary mb-0.5">handshake</span>
+<span class="font-label-sm text-label-sm text-on-surface">Sin comisiones altas</span>
+</div>
+<div class="flex flex-col items-center p-2 rounded-xl bg-surface-container-low text-center"><span class="material-symbols-outlined text-[20px] text-primary mb-0.5">timer</span>
+<span class="font-label-sm text-label-sm text-on-surface">Motos cerca de ti</span></div>
+<div class="flex flex-col items-center p-2 rounded-xl bg-surface-container-low text-center">
+<span class="material-symbols-outlined text-[20px] text-secondary mb-0.5">verified_user</span>
+<span class="font-label-sm text-label-sm text-on-surface">Conductores verif.</span>
+</div>
+</div>
+</div>
+<!-- Bottom Interactive CTA Panel -->
+<div class="flex flex-col gap-3 mt-4 mb-3 max-w-sm mx-auto w-full">
+<button class="w-full h-[52px] rounded-[14px] text-on-primary font-headline-md text-body-lg font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-sm hover:opacity-95 bg-[#D9480F]" id="btn-empezar" type="button">
+<span class="">Empezar</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center px-4 leading-snug">
+      Al continuar aceptas los <a class="underline text-on-surface font-medium hover:text-primary" href="#">Términos</a> y la <a class="underline text-on-surface font-medium hover:text-primary" href="#">Política de Privacidad</a> de MotoYa Perú
+    </p>
+</div>
+</div>
+<script>
+  // Micro-interaction for primary button
+  const startBtn = document.getElementById('btn-empezar');
+  if (startBtn) {
+    startBtn.addEventListener('click', () => {
+      startBtn.classList.add('opacity-90');
+      // Visual feedback ripple effect
+      const originalText = startBtn.innerHTML;
+      startBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>';
+      setTimeout(() => {
+        startBtn.innerHTML = originalText;
+      }, 700);
+    });
+  }
+</script>
+</main>
+
+
+</body></html>

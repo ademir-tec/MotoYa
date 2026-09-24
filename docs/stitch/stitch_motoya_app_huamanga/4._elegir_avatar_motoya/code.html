@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<meta content="mobile_stack" name="shell-type"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#a93200",
+            "primary-container": "#d14307",
+            "primary-fixed": "#ffdbd0",
+            "primary-fixed-dim": "#ffb59e",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#fffbff",
+            "secondary": "#b9100b",
+            "secondary-container": "#dd3022",
+            "tertiary": "#006953",
+            "tertiary-container": "#1f836b",
+            "surface": "#f9f9ff",
+            "surface-container": "#ededf4",
+            "surface-container-low": "#f3f3fa",
+            "surface-container-high": "#e8e7ef",
+            "surface-container-highest": "#e2e2e9",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "surface-dim": "#d9d9e0",
+            "on-surface": "#1a1b21",
+            "on-surface-variant": "#5a4139",
+            "outline": "#8e7067",
+            "outline-variant": "#e3bfb4",
+            "background": "#f9f9ff",
+            "on-background": "#1a1b21",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem",
+            "space-xl": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1rem"
+          },
+          fontFamily: {
+            "headline-xl": ["Plus Jakarta Sans"],
+            "headline-xl-mobile": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "price-display": ["Plus Jakarta Sans"],
+            "price-display-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          fontSize: {
+            "headline-xl": ["36px", { lineHeight: "44px", fontWeight: "800" }],
+            "headline-xl-mobile": ["28px", { lineHeight: "36px", fontWeight: "800" }],
+            "headline-lg": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+            "headline-md": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+            "price-display": ["32px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "price-display-sm": ["22px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.03em", fontWeight: "600" }]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body { width: 100%; margin: 0; padding: 0; }
+      body { overscroll-behavior-y: none; }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    body { min-height: max(884px, 100dvh); }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen">
+<header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/90 backdrop-blur-xl border-b border-surface-container-high shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+<div class="h-16 px-gutter flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0 flex-1">
+<button aria-label="Volver" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-on-surface rounded-full hover:bg-surface-container transition-colors shrink-0" onclick="history.back()">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-on-surface truncate">Selección De Avatar</h1>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<button aria-label="Centro de Ayuda" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-on-surface-variant hover:bg-surface-container rounded-full transition-colors">
+<span class="material-symbols-outlined text-[22px]">help_outline</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex flex-col relative w-full pt-16 bg-surface flex-1">
+<div class="flex flex-col w-full pb-safe">
+<div class="px-gutter pt-space-lg pb-space-md flex flex-col gap-space-xs">
+<div class="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">security</span>
+<span class="font-label-sm text-label-sm font-semibold">100% Privado y Seguro</span>
+</div>
+<h2 class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface">Elige tu avatar</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Personaliza cómo te verán los conductores en Huamanga.</p>
+</div>
+<div class="px-gutter pb-space-lg">
+<div class="bg-surface-container-low rounded-2xl p-space-md shadow-sm">
+<div class="grid grid-cols-4 gap-2.5 sm:gap-3" id="avatarGrid">
+<!-- 1. Llama con chullo andino -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="llama" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#FFF3ED" r="28"></circle>
+<!-- Neck & Head -->
+<path d="M25 54V32C25 26.477 29.477 22 35 22H39V32L35 34V54H25Z" fill="#F8F3EA"></path>
+<path d="M37 25C37 25 44 26 44 30C44 33 39 34 37 34V25Z" fill="#F8F3EA"></path>
+<!-- Snout -->
+<circle cx="41" cy="29" fill="#390B00" r="1.5"></circle>
+<circle cx="33" cy="27" fill="#1A1B21" r="2"></circle>
+<!-- Chullo -->
+<path d="M28 23L34 11L40 23H28Z" fill="#B9100B"></path>
+<path d="M28 20H40V24H28V20Z" fill="#FFA500"></path>
+<path d="M28 24V31L25 29V24H28Z" fill="#B9100B"></path>
+<circle cx="34" cy="10" fill="#FFE5D9" r="3"></circle>
+<!-- Scarf -->
+<path d="M23 44C23 40 43 40 43 44C43 47 23 47 23 44Z" fill="#006953"></path>
+<line stroke="#006953" stroke-linecap="round" stroke-width="2" x1="28" x2="28" y1="46" y2="52"></line>
+</svg>
+</button>
+<!-- 2. Cóndor andino con gafas de sol -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="condor" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#E8EEF5" r="28"></circle>
+<!-- Wings / Body base -->
+<path d="M16 54C16 38 48 38 48 54H16Z" fill="#1A1B21"></path>
+<!-- White ruff / collar -->
+<ellipse cx="32" cy="40" fill="#FFFFFF" rx="14" ry="5"></ellipse>
+<!-- Head & Crest -->
+<circle cx="32" cy="27" fill="#B9100B" r="10"></circle>
+<path d="M28 17C30 15 34 15 36 17L32 20L28 17Z" fill="#842500"></path>
+<!-- Beak -->
+<path d="M37 28L46 31L37 34V28Z" fill="#FFC107"></path>
+<!-- Sunglasses -->
+<rect fill="#1A1B21" height="6" rx="2" width="8" x="25" y="24"></rect>
+<rect fill="#1A1B21" height="6" rx="2" width="8" x="34" y="24"></rect>
+<line stroke="#1A1B21" stroke-width="1.5" x1="33" x2="35" y1="27" y2="27"></line>
+<line stroke="#FFFFFF" stroke-linecap="round" stroke-width="1" x1="26" x2="31" y1="26" y2="28"></line>
+</svg>
+</button>
+<!-- 3. Vicuña simpática -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="vicuna" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#FFF2DF" r="28"></circle>
+<!-- Slender neck -->
+<path d="M27 54L30 31C30 25 35 21 40 21C42 21 44 23 44 26C44 31 38 36 34 38L32 54H27Z" fill="#C97A32"></path>
+<path d="M31 38C34 38 38 43 38 54H29L31 38Z" fill="#FFF6EA"></path>
+<!-- Ear -->
+<path d="M33 12C33 12 37 14 36 21L32 20L33 12Z" fill="#A45817"></path>
+<!-- Eye & smile -->
+<circle cx="36" cy="24" fill="#1A1B21" r="2"></circle>
+<path d="M43 27C42 29 40 29 39 28" stroke="#390B00" stroke-linecap="round" stroke-width="1.5"></path>
+</svg>
+</button>
+<!-- 4. Casco verde MotoYa (SELECTED DEFAULT) -->
+<button class="avatar-option is-selected group relative aspect-square rounded-2xl bg-surface-container-lowest p-1 flex flex-col items-center justify-center transition-all duration-200 shadow-sm ring-[3px] ring-primary bg-primary-fixed/20 active:scale-95" data-avatar="casco-verde" type="button">
+<span class="selection-check absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<img alt="Casco verde MotoYa" class="w-full h-full object-contain rounded-xl" src="https://lh3.googleusercontent.com/aida/AEtjO1WsZjVkvXcd8pRWb5KCgpKWaVy_vxOhDidCyXkW8J_0rmbGRR2YG1FyUeScTq3S1X2PRueQoD7o-UQFU_h3QK7OttWem-NkcdB0d4PeAc6RNb6OwuF71ScdMy1fLg2-6l1o2S1meMWdcwJYOw5uQrEO9Q-TbwLcIVxshd8RrJ-j-aFXEzXNfhz-j5buv1TmJp51NPTNuSyp9l8sTDr51PcHgLC3Ntke9XyJHsTMDc-pilPRG2uhtH4Js7c"/>
+</button>
+<!-- 5. Casco naranja dinámico -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="casco-naranja" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#FFEDE6" r="28"></circle>
+<!-- Helmet shell -->
+<path d="M14 34C14 21.85 22.06 12 32 12C41.94 12 50 21.85 50 34C50 39.5 47 48 44 50C41 52 23 52 20 50C17 48 14 39.5 14 34Z" fill="#D14307"></path>
+<path d="M19 22C23 15 32 14 38 15L34 20C28 20 23 22 19 22Z" fill="#FFA372"></path>
+<!-- Visor -->
+<path d="M22 28H42C44 28 45 30 44.5 32L43 38C42 41 39 43 36 43H28C25 43 22 41 21 38L19.5 32C19 30 20 28 22 28Z" fill="#1A1B21"></path>
+<path d="M23 31L39 31" stroke="#5AC8FA" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+</button>
+<!-- 6. Casco negro urbano -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="casco-negro" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#E2E2E9" r="28"></circle>
+<path d="M14 34C14 21.85 22.06 12 32 12C41.94 12 50 21.85 50 34C50 39.5 47 48 44 50C41 52 23 52 20 50C17 48 14 39.5 14 34Z" fill="#2E3036"></path>
+<!-- Gold accents -->
+<path d="M18 36L46 36" stroke="#FFC107" stroke-width="2"></path>
+<!-- Visor Dark Tint -->
+<path d="M21 27H43C44.5 27 45.5 28.5 45 30L43.5 35C42.5 38 39.5 40 36 40H28C24.5 40 21.5 38 20.5 35L19 30C18.5 28.5 19.5 27 21 27Z" fill="#111216"></path>
+<circle cx="32" cy="18" fill="#D14307" r="3"></circle>
+</svg>
+</button>
+<!-- 7. Moto lineal clásica roja -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="moto-roja" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#FDECEC" r="28"></circle>
+<!-- Wheels -->
+<circle cx="20" cy="42" fill="#2E3036" r="8"></circle>
+<circle cx="20" cy="42" fill="#FFFFFF" r="4"></circle>
+<circle cx="44" cy="42" fill="#2E3036" r="8"></circle>
+<circle cx="44" cy="42" fill="#FFFFFF" r="4"></circle>
+<!-- Frame & Tank -->
+<path d="M20 42L28 32H38L44 42" stroke="#1A1B21" stroke-linecap="round" stroke-width="3"></path>
+<path d="M26 30C26 27 29 25 35 25C40 25 41 28 39 32H27L26 30Z" fill="#B9100B"></path>
+<rect fill="#1A1B21" height="3" rx="1.5" width="8" x="22" y="28"></rect>
+<!-- Handlebar -->
+<path d="M38 23L42 27" stroke="#1A1B21" stroke-linecap="round" stroke-width="3"></path>
+<circle cx="44" cy="27" fill="#FFC107" r="2"></circle>
+</svg>
+</button>
+<!-- 8. Moto lineal scooter azul -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="scooter-azul" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#EBF3FB" r="28"></circle>
+<circle cx="19" cy="43" fill="#2E3036" r="7"></circle>
+<circle cx="19" cy="43" fill="#FFFFFF" r="3"></circle>
+<circle cx="45" cy="43" fill="#2E3036" r="7"></circle>
+<circle cx="45" cy="43" fill="#FFFFFF" r="3"></circle>
+<!-- Body -->
+<path d="M19 41C19 34 25 32 31 34L35 43H24L19 41Z" fill="#0284C7"></path>
+<path d="M35 42L41 25H45L45 42H35Z" fill="#0284C7"></path>
+<rect fill="#1A1B21" height="3" rx="1.5" width="10" x="21" y="31"></rect>
+<circle cx="45" cy="27" fill="#FFC107" r="2.5"></circle>
+</svg>
+</button>
+<!-- 9. Joven huamanguino con gorra -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="joven-gorra" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#FFF0E6" r="28"></circle>
+<path d="M18 54C18 45 24 43 32 43C40 43 46 45 46 54H18Z" fill="#D14307"></path>
+<!-- Face -->
+<circle cx="32" cy="32" fill="#E29D72" r="11"></circle>
+<!-- Cap -->
+<path d="M21 29C21 21 26 18 33 18C39 18 43 22 43 29H21Z" fill="#1A1B21"></path>
+<path d="M30 25H46C47.5 25 48 26.5 47 28L43 29H30V25Z" fill="#1A1B21"></path>
+<!-- Face features -->
+<circle cx="30" cy="32" fill="#1A1B21" r="1.5"></circle>
+<circle cx="36" cy="32" fill="#1A1B21" r="1.5"></circle>
+<path d="M31 37C32 38 34 38 35 37" stroke="#1A1B21" stroke-linecap="round" stroke-width="1.5"></path>
+</svg>
+</button>
+<!-- 10. Estudiante UNSCH con bufanda -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="estudiante-unsch" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#EFF7F4" r="28"></circle>
+<!-- Body -->
+<path d="M18 54C18 46 24 44 32 44C40 44 46 46 46 54H18Z" fill="#2E3036"></path>
+<circle cx="32" cy="27" fill="#E6A882" r="10"></circle>
+<!-- Hair -->
+<path d="M22 26C22 18 27 16 32 16C38 16 42 19 42 26C39 22 36 21 32 21C27 21 24 23 22 26Z" fill="#1A1B21"></path>
+<!-- Glasses -->
+<circle cx="28.5" cy="27.5" fill="none" r="3.5" stroke="#B9100B" stroke-width="1.5"></circle>
+<circle cx="35.5" cy="27.5" fill="none" r="3.5" stroke="#B9100B" stroke-width="1.5"></circle>
+<line stroke="#B9100B" stroke-width="1.5" x1="32" x2="32" y1="27.5" y2="27.5"></line>
+<!-- Scarf UNSCH -->
+<path d="M22 38C24 35 40 35 42 38L40 44L32 41L24 44L22 38Z" fill="#B9100B"></path>
+<line stroke="#FFFFFF" stroke-dasharray="2 2" stroke-width="1.5" x1="26" x2="38" y1="41" y2="41"></line>
+</svg>
+</button>
+<!-- 11. Mujer andina con sombrero ayacuchano -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="mujer-ayacuchana" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#FFF2F0" r="28"></circle>
+<!-- Traditional poncho / lliclla -->
+<path d="M17 54C17 44 24 42 32 42C40 42 47 44 47 54H17Z" fill="#B9100B"></path>
+<path d="M26 42L32 54L38 42H26Z" fill="#006953"></path>
+<circle cx="32" cy="32" fill="#E29D72" r="10"></circle>
+<!-- Braids -->
+<path d="M22 34V46" stroke="#1A1B21" stroke-linecap="round" stroke-width="3"></path>
+<path d="M42 34V46" stroke="#1A1B21" stroke-linecap="round" stroke-width="3"></path>
+<!-- Sombrero blanco ayacuchano -->
+<ellipse cx="32" cy="24" fill="#FFFFFF" rx="16" ry="4"></ellipse>
+<path d="M23 23C23 16 26 13 32 13C38 13 41 16 41 23H23Z" fill="#FFFFFF"></path>
+<rect fill="#B9100B" height="2.5" width="18" x="23" y="21"></rect>
+<circle cx="32" cy="20" fill="#FFC107" r="1.5"></circle>
+<circle cx="29" cy="32" fill="#1A1B21" r="1.5"></circle>
+<circle cx="35" cy="32" fill="#1A1B21" r="1.5"></circle>
+<path d="M30 36C31 37 33 37 34 36" stroke="#1A1B21" stroke-linecap="round" stroke-width="1.5"></path>
+</svg>
+</button>
+<!-- 12. Personaje con audífonos urbanos -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="audifonos-urbanos" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#F0F1F7" r="28"></circle>
+<path d="M18 54C18 45 24 43 32 43C40 43 46 45 46 54H18Z" fill="#006953"></path>
+<circle cx="32" cy="31" fill="#E8B291" r="10"></circle>
+<!-- Hair -->
+<path d="M22 28C22 19 26 17 32 17C38 17 42 19 42 28C39 23 37 23 32 23C27 23 24 24 22 28Z" fill="#4B382A"></path>
+<!-- Headphones headband -->
+<path d="M20 31C20 20 44 20 44 31" fill="none" stroke="#D14307" stroke-linecap="round" stroke-width="3"></path>
+<!-- Earcups -->
+<rect fill="#1A1B21" height="9" rx="2" width="4.5" x="18" y="28"></rect>
+<rect fill="#1A1B21" height="9" rx="2" width="4.5" x="41.5" y="28"></rect>
+<circle cx="29" cy="32" fill="#1A1B21" r="1.5"></circle>
+<circle cx="35" cy="32" fill="#1A1B21" r="1.5"></circle>
+</svg>
+</button>
+<!-- 13. Retablo ayacuchano mini -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="retablo-ayacuchano" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#FFF5EB" r="28"></circle>
+<!-- Gable box house -->
+<path d="M18 28L32 16L46 28V50H18V28Z" fill="#FFFFFF"></path>
+<!-- Red border roof frame -->
+<path d="M16 28L32 14L48 28" stroke="#B9100B" stroke-linecap="round" stroke-width="3"></path>
+<!-- Inner open doors -->
+<rect fill="#006953" height="19" width="10" x="21" y="28"></rect>
+<rect fill="#D14307" height="19" width="10" x="33" y="28"></rect>
+<!-- Folk floral rosettes -->
+<circle cx="26" cy="35" fill="#FFC107" r="2.5"></circle>
+<circle cx="38" cy="35" fill="#FFF3ED" r="2.5"></circle>
+<circle cx="32" cy="23" fill="#B9100B" r="3"></circle>
+<circle cx="32" cy="23" fill="#FFC107" r="1.5"></circle>
+</svg>
+</button>
+<!-- 14. Zorro andino simpático -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="zorro-andino" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#FDF3EB" r="28"></circle>
+<!-- Big Ears -->
+<path d="M19 32L21 15L31 27L19 32Z" fill="#D14307"></path>
+<path d="M45 32L43 15L33 27L45 32Z" fill="#D14307"></path>
+<path d="M22 26L23 18L29 25L22 26Z" fill="#FFF2DF"></path>
+<path d="M42 26L41 18L35 25L42 26Z" fill="#FFF2DF"></path>
+<!-- Face shape -->
+<path d="M18 32C18 42 32 51 32 51C32 51 46 42 46 32C46 25 40 23 32 23C24 23 18 25 18 32Z" fill="#D14307"></path>
+<!-- White cheeks -->
+<path d="M18 33C24 35 29 41 32 48C35 41 40 35 46 33C46 40 38 48 32 50C26 48 18 40 18 33Z" fill="#FFFFFF"></path>
+<!-- Nose & Eyes -->
+<circle cx="32" cy="46" fill="#1A1B21" r="2"></circle>
+<ellipse cx="26" cy="33" fill="#1A1B21" rx="1.5" ry="2.5"></ellipse>
+<ellipse cx="38" cy="33" fill="#1A1B21" rx="1.5" ry="2.5"></ellipse>
+</svg>
+</button>
+<!-- 15. Flor de cantuta / Sol andino -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="sol-cantuta" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#FFF8E7" r="28"></circle>
+<!-- Stepped Sun rays (Inti / Cantuta geometry) -->
+<path d="M32 10L36 18H28L32 10Z" fill="#D14307"></path>
+<path d="M32 54L28 46H36L32 54Z" fill="#D14307"></path>
+<path d="M10 32L18 28V36L10 32Z" fill="#D14307"></path>
+<path d="M54 32L46 36V28L54 32Z" fill="#D14307"></path>
+<path d="M17 17L24 20L20 24L17 17Z" fill="#FFA500"></path>
+<path d="M47 17L44 24L40 20L47 17Z" fill="#FFA500"></path>
+<path d="M47 47L40 44L44 40L47 47Z" fill="#FFA500"></path>
+<path d="M17 47L20 40L24 44L17 47Z" fill="#FFA500"></path>
+<!-- Sun Face Disk -->
+<circle cx="32" cy="32" fill="#FFC107" r="14"></circle>
+<circle cx="28" cy="30" fill="#390B00" r="2"></circle>
+<circle cx="36" cy="30" fill="#390B00" r="2"></circle>
+<path d="M29 36C30.5 38 33.5 38 35 36" stroke="#390B00" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+</button>
+<!-- 16. Puma andino con casco -->
+<button class="avatar-option group relative aspect-square rounded-2xl bg-surface-container-lowest p-1.5 flex flex-col items-center justify-center transition-all duration-200 shadow-sm active:scale-95" data-avatar="puma-casco" type="button">
+<span class="selection-check hidden absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</span>
+<svg class="w-full h-full max-w-[48px] max-h-[48px]" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#F4EFEA" r="28"></circle>
+<!-- Puma Ears -->
+<path d="M19 28C17 21 21 16 25 18L26 26" fill="#A87A4F"></path>
+<path d="M45 28C47 21 43 16 39 18L38 26" fill="#A87A4F"></path>
+<!-- Head -->
+<circle cx="32" cy="34" fill="#C49364" r="13"></circle>
+<!-- Muzzle -->
+<ellipse cx="32" cy="39" fill="#FDF7EE" rx="6" ry="4"></ellipse>
+<path d="M30.5 37H33.5L32 39L30.5 37Z" fill="#2E3036"></path>
+<!-- Eyes -->
+<ellipse cx="27.5" cy="32.5" fill="#006953" rx="1.5" ry="2"></ellipse>
+<ellipse cx="36.5" cy="32.5" fill="#006953" rx="1.5" ry="2"></ellipse>
+<!-- MotoYa Green Half-Helmet -->
+<path d="M19 28C19 18 25 15 32 15C39 15 45 18 45 28H19Z" fill="#0E7A62"></path>
+<path d="M20 28H44" stroke="#4ADE80" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<div class="mt-3 flex items-center justify-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-tertiary">tune</span>
+<p class="font-label-sm text-label-sm">Toca un avatar para previsualizar tu identidad</p>
+</div>
+</div>
+</div>
+<div class="px-gutter pb-space-xl flex flex-col gap-space-lg">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface flex items-center gap-1.5" for="aliasInput">
+<span class="material-symbols-outlined text-[18px] text-primary">badge</span>
+        Alias o apodo para viajar
+      </label>
+<div class="relative flex items-center">
+<input class="w-full h-[52px] px-4 rounded-xl bg-surface-container-lowest text-on-surface font-body-lg text-body-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all placeholder:text-outline" id="aliasInput" maxlength="24" placeholder="Ej. Carlos M." type="text" value="Juan_Huamanga"/>
+<button aria-label="Borrar alias" class="absolute right-3.5 w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors" id="clearAliasBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+</button>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant pl-1">
+<span class="material-symbols-outlined text-[14px]">info</span>
+<p class="font-body-sm text-body-sm">Este nombre verán los conductores al negociar</p>
+</div>
+</div>
+<!-- Active Preview Pill -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-primary-fixed flex items-center justify-center overflow-hidden" id="previewAvatarContainer">
+<img alt="Avatar seleccionado" class="w-full h-full object-contain p-1" id="previewAvatarImg" src="https://lh3.googleusercontent.com/aida/AEtjO1WsZjVkvXcd8pRWb5KCgpKWaVy_vxOhDidCyXkW8J_0rmbGRR2YG1FyUeScTq3S1X2PRueQoD7o-UQFU_h3QK7OttWem-NkcdB0d4PeAc6RNb6OwuF71ScdMy1fLg2-6l1o2S1meMWdcwJYOw5uQrEO9Q-TbwLcIVxshd8RrJ-j-aFXEzXNfhz-j5buv1TmJp51NPTNuSyp9l8sTDr51PcHgLC3Ntke9XyJHsTMDc-pilPRG2uhtH4Js7c"/>
+</div>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Vista del conductor:</span>
+<span class="font-label-lg text-label-lg text-on-surface" id="previewAliasText">Juan_Huamanga</span>
+</div>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-high px-2.5 py-1 rounded-full text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm font-semibold">Nuevo</span>
+</div>
+</div>
+<button class="w-full h-[52px] rounded-[14px] bg-[#D9480F] text-on-primary font-label-lg text-body-lg font-semibold flex items-center justify-center gap-2 shadow-md hover:opacity-95 active:scale-[0.99] transition-all" id="submitAvatarBtn" type="button">
+<span>Continuar</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<script>
+  (function() {
+    const avatarButtons = document.querySelectorAll('.avatar-option');
+    const aliasInput = document.getElementById('aliasInput');
+    const clearBtn = document.getElementById('clearAliasBtn');
+    const previewAliasText = document.getElementById('previewAliasText');
+    const previewContainer = document.getElementById('previewAvatarContainer');
+
+    function updateSelection(btn) {
+      avatarButtons.forEach(b => {
+        b.classList.remove('is-selected', 'ring-[3px]', 'ring-primary', 'bg-primary-fixed/20');
+        const chk = b.querySelector('.selection-check');
+        if (chk) chk.classList.add('hidden');
+      });
+
+      btn.classList.add('is-selected', 'ring-[3px]', 'ring-primary', 'bg-primary-fixed/20');
+      const check = btn.querySelector('.selection-check');
+      if (check) check.classList.remove('hidden');
+
+      // Update pill preview
+      const svg = btn.querySelector('svg');
+      const img = btn.querySelector('img');
+      previewContainer.innerHTML = '';
+      if (img) {
+        const cloneImg = img.cloneNode(true);
+        cloneImg.className = 'w-full h-full object-contain p-1';
+        previewContainer.appendChild(cloneImg);
+      } else if (svg) {
+        const cloneSvg = svg.cloneNode(true);
+        cloneSvg.className = 'w-full h-full p-1';
+        previewContainer.appendChild(cloneSvg);
+      }
+    }
+
+    avatarButtons.forEach(btn => {
+      btn.addEventListener('click', () => updateSelection(btn));
+    });
+
+    if (aliasInput) {
+      aliasInput.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        previewAliasText.textContent = val.length > 0 ? val : 'Pasajero';
+      });
+    }
+
+    if (clearBtn && aliasInput) {
+      clearBtn.addEventListener('click', () => {
+        aliasInput.value = '';
+        aliasInput.focus();
+        previewAliasText.textContent = 'Pasajero';
+      });
+    }
+  })();
+</script>
+</main>
+</body></html>

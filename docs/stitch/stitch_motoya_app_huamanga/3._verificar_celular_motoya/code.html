@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<meta content="mobile_blank" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#a93200",
+            "primary-container": "#d14307",
+            "primary-fixed": "#ffdbd0",
+            "primary-fixed-dim": "#ffb59e",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#fffbff",
+            "secondary": "#b9100b",
+            "secondary-container": "#dd3022",
+            "tertiary": "#006953",
+            "tertiary-container": "#1f836b",
+            "surface": "#f9f9ff",
+            "surface-container": "#ededf4",
+            "surface-container-low": "#f3f3fa",
+            "surface-container-high": "#e8e7ef",
+            "surface-container-highest": "#e2e2e9",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "surface-dim": "#d9d9e0",
+            "on-surface": "#1a1b21",
+            "on-surface-variant": "#5a4139",
+            "outline": "#8e7067",
+            "outline-variant": "#e3bfb4",
+            "background": "#f9f9ff",
+            "on-background": "#1a1b21",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem",
+            "space-xl": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1rem"
+          },
+          fontFamily: {
+            "headline-xl": ["Plus Jakarta Sans"],
+            "headline-xl-mobile": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "price-display": ["Plus Jakarta Sans"],
+            "price-display-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          fontSize: {
+            "headline-xl": ["36px", { lineHeight: "44px", fontWeight: "800" }],
+            "headline-xl-mobile": ["28px", { lineHeight: "36px", fontWeight: "800" }],
+            "headline-lg": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+            "headline-md": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+            "price-display": ["32px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "price-display-sm": ["22px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.03em", fontWeight: "600" }]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body { width: 100%; margin: 0; padding: 0; }
+      body { overscroll-behavior-y: none; }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    body { min-height: max(884px, 100dvh); }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen">
+<header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/80 backdrop-blur-xl">
+<div class="h-14 px-gutter flex items-center justify-between gap-space-sm">
+<button aria-label="Volver" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-on-surface rounded-full hover:bg-surface-container transition-colors" onclick="history.back()">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<div class="flex items-center justify-center flex-1 pr-[44px]">
+<img alt="Logo MotoYa" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1WdXFrwxITG6ASOU16QzuJtMuy0auSHDM8P3UHRfh7nxujnS9iIKr_J-DfGKwli8AfnykumcjEiE2bqhI1QLd6sH_bycn2osQLMbrP5XmLqmB3m1yfdG48V913jY48XRy_SSdk55QsvW7mMo_21012rhwBScVn6M_ab-TRfSXPrZiK7nfRtd3wY4dDf9bKc-995zw9X4QU8Z4QTqPmcCIDcSMda_37pPvuUZK1bNx3KqRahf9H5AKDfbsA">
+</div>
+</div>
+</header>
+<main class="flex flex-col relative w-full pt-14 bg-surface flex-1">
+<div class="flex flex-col w-full px-gutter pb-safe">
+<!-- Progress Header Indicator -->
+<div class="flex items-center justify-between pt-space-md pb-space-lg">
+<div class="flex items-center gap-space-xs">
+<span class="h-2 w-8 rounded-full bg-primary"></span>
+<span class="h-2 w-8 rounded-full bg-primary"></span>
+<span class="h-2 w-2 rounded-full bg-surface-container-highest"></span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Paso 2 de 3</span>
+</div>
+<!-- Title & Context -->
+<div class="flex flex-col gap-space-xs mb-space-xl">
+<h1 class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface tracking-tight">
+      Ingresa tu número de celular
+    </h1>
+<p class="font-body-md text-body-md text-on-surface-variant">
+      Te enviaremos un código de seguridad por SMS para verificar tu cuenta en Huamanga.
+    </p>
+</div>
+<!-- Main Card Container -->
+<div class="flex flex-col gap-space-xl bg-surface-container-lowest rounded-[20px] p-space-lg shadow-sm">
+<!-- Step 1: Phone Input Area -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-primary">smartphone</span>
+          Número de teléfono
+        </label>
+<!-- Validation Status Badge -->
+<div class="flex items-center gap-space-xs bg-tertiary-fixed text-on-tertiary-fixed-variant px-space-sm py-[2px] rounded-full">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm font-semibold">Listo</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-low rounded-[14px] p-space-xs">
+<!-- Peru Country Code Fixed Tag -->
+<div class="flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm select-none">
+<!-- Flag Peru SVG -->
+<svg class="w-5 h-3.5 rounded-[2px] shrink-0" viewBox="0 0 640 480">
+<g fill-rule="evenodd" stroke-width="1pt">
+<path d="M0 0h213.3v480H0z" fill="#d91023"></path>
+<path d="M213.3 0h213.4v480H213.3z" fill="#fff"></path>
+<path d="M426.7 0H640v480H426.7z" fill="#d91023"></path>
+</g>
+</svg>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">+51</span>
+</div>
+<!-- Phone Number Field Display -->
+<div class="flex items-center justify-between flex-1 px-space-sm">
+<span class="font-headline-md text-headline-md text-on-surface tracking-wider">
+            966 123 456
+          </span>
+<button aria-label="Cambiar número" class="text-on-surface-variant hover:text-primary transition-colors p-space-xs rounded-full" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Visual Subtle Transition Line -->
+<div class="relative flex py-1 items-center">
+<div class="flex-grow bg-surface-container-highest h-[1px]"></div>
+<span class="flex-shrink mx-3 bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm px-2.5 py-0.5 rounded-full">Código de verificación</span>
+<div class="flex-grow bg-surface-container-highest h-[1px]"></div>
+</div>
+<!-- Step 2: SMS OTP Code Cells -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface">
+          Código de 6 dígitos enviado por SMS
+        </span>
+<span class="flex items-center gap-1 font-label-sm text-label-sm text-tertiary">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-ping"></span>
+          Enviado
+        </span>
+</div>
+<!-- 6 Box Grid for OTP -->
+<div class="grid grid-cols-6 gap-2 w-full">
+<!-- Cell 1 - Filled -->
+<div class="h-13 aspect-square bg-surface-container-low rounded-xl flex items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-on-surface">5</span>
+</div>
+<!-- Cell 2 - Filled -->
+<div class="h-13 aspect-square bg-surface-container-low rounded-xl flex items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-on-surface">8</span>
+</div>
+<!-- Cell 3 - Filled -->
+<div class="h-13 aspect-square bg-surface-container-low rounded-xl flex items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-on-surface">2</span>
+</div>
+<!-- Cell 4 - Active Focused Cell -->
+<div class="h-13 aspect-square bg-surface-container-lowest rounded-xl flex items-center justify-center shadow-md bg-primary-fixed/20 relative">
+<span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+<div class="absolute bottom-2 w-4 h-0.5 bg-primary rounded-full"></div>
+</div>
+<!-- Cell 5 - Empty -->
+<div class="h-13 aspect-square bg-surface-container-low rounded-xl flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-surface-container-highest"></span>
+</div>
+<!-- Cell 6 - Empty -->
+<div class="h-13 aspect-square bg-surface-container-low rounded-xl flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-surface-container-highest"></span>
+</div>
+</div>
+<!-- Resend & WhatsApp Fallback -->
+<div class="flex flex-col items-center gap-space-xs pt-space-xs text-center"><div class="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">timer</span>
+<span class="">¿No recibiste el código? <button type="button" class="text-primary hover:underline font-semibold">Reenviar código por SMS</button> en <strong class="text-on-surface font-semibold" id="countdown-timer">00:45</strong></span>
+</div></div>
+</div>
+</div>
+<!-- Security Advisory Notice -->
+<div class="flex items-start gap-space-sm bg-[#FFF1C2] text-on-surface rounded-xl p-space-md mt-space-lg">
+<span class="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">
+      verified_user
+    </span>
+<p class="font-body-sm text-body-sm leading-relaxed text-on-surface">
+      Tu número solo se usa para confirmar tus viajes en Huamanga y nunca será público ni compartido con terceros.
+    </p>
+</div>
+<!-- Human & Warm Huamanga Transport Note -->
+<div class="flex items-center justify-center gap-space-xs text-on-surface-variant mt-space-xl mb-space-md">
+<span class="material-symbols-outlined text-[18px] text-primary">two_wheeler</span>
+<span class="font-body-sm text-body-sm text-center">Rápido, seguro y con la tarifa justa en Ayacucho</span>
+</div>
+<!-- Primary CTA Action Button -->
+<div class="mt-auto pt-space-sm pb-space-lg">
+<button class="w-full h-[52px] bg-[#D9480F] text-on-primary font-label-lg text-label-lg rounded-[14px] shadow-sm hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-space-sm font-semibold" type="button">
+<span class="">Verificar y continuar</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<script>
+  // Simple playful countdown micro-interaction
+  let seconds = 45;
+  const timerElement = document.getElementById('countdown-timer');
+  if (timerElement) {
+    const interval = setInterval(() => {
+      seconds--;
+      if (seconds <= 0) {
+        clearInterval(interval);
+        timerElement.textContent = "00:00";
+      } else {
+        timerElement.textContent = `00:${seconds < 10 ? '0' : ''}${seconds}`;
+      }
+    }, 1000);
+  }
+</script>
+</main>
+
+
+</body></html>

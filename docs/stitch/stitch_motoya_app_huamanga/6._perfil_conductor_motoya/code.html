@@ -1,0 +1,371 @@
+<!DOCTYPE html><html lang="es"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<meta content="mobile_stack" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#a93200",
+            "primary-container": "#d14307",
+            "primary-fixed": "#ffdbd0",
+            "primary-fixed-dim": "#ffb59e",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#fffbff",
+            "secondary": "#b9100b",
+            "secondary-container": "#dd3022",
+            "tertiary": "#006953",
+            "tertiary-container": "#1f836b",
+            "surface": "#f9f9ff",
+            "surface-container": "#ededf4",
+            "surface-container-low": "#f3f3fa",
+            "surface-container-high": "#e8e7ef",
+            "surface-container-highest": "#e2e2e9",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "surface-dim": "#d9d9e0",
+            "on-surface": "#1a1b21",
+            "on-surface-variant": "#5a4139",
+            "outline": "#8e7067",
+            "outline-variant": "#e3bfb4",
+            "background": "#f9f9ff",
+            "on-background": "#1a1b21",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem",
+            "space-xl": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1rem"
+          },
+          fontFamily: {
+            "headline-xl": ["Plus Jakarta Sans"],
+            "headline-xl-mobile": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "price-display": ["Plus Jakarta Sans"],
+            "price-display-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          fontSize: {
+            "headline-xl": ["36px", { lineHeight: "44px", fontWeight: "800" }],
+            "headline-xl-mobile": ["28px", { lineHeight: "36px", fontWeight: "800" }],
+            "headline-lg": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+            "headline-md": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+            "price-display": ["32px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "price-display-sm": ["22px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.03em", fontWeight: "600" }]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body { width: 100%; margin: 0; padding: 0; }
+      body { overscroll-behavior-y: none; }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    body { min-height: max(884px, 100dvh); }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen">
+<header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/90 backdrop-blur-xl border-b border-surface-container-high shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+<div class="h-16 px-gutter flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0 flex-1">
+<button aria-label="Volver" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-on-surface rounded-full hover:bg-surface-container transition-colors shrink-0" onclick="history.back()">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-on-surface truncate">Perfil Conductor</h1>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<button aria-label="Centro de Ayuda" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-on-surface-variant hover:bg-surface-container rounded-full transition-colors">
+<span class="material-symbols-outlined text-[22px]">help_outline</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex flex-col relative w-full pt-16 bg-surface flex-1">
+<div class="flex flex-col w-full pb-safe">
+<!-- Driver Identity Hero Block -->
+<section class="px-gutter pt-space-md pb-space-lg flex flex-col items-center text-center">
+<!-- Verified Photo Container -->
+<div class="relative mb-space-sm">
+<div class="w-24 h-24 rounded-full overflow-hidden shadow-md bg-surface-container">
+<img alt="Foto de Marcos Alanya R." class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDuv8dCzLy5kmbjDe05xqj4wJBCfZyRITnxVxmZ2sEBguFpmXLO6qIdZ7Ol6iPJ00RHQnGJa5UYpMHMPOsG4o_RmK8Tm3wMEa1JczcHDeA0oqleEvS0Ij5vfdfp4sQLqs_kvN6dNF59dZiThpUvFnqfmnRKhGlq9R7p7fpGRQkaE8BuuO8VXhxYeq9lwn5GPqGheP9ngC1R52kw-Tq9kED7Frej0Y66dt2KG7baXPBYeNNN53ZfDm-I">
+</div>
+<!-- Verified Badge Pin -->
+<div class="absolute -bottom-1 -right-1 bg-tertiary text-on-tertiary p-1 rounded-full shadow-sm flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+<!-- Mandatory Verification Tag -->
+<div class="inline-flex items-center gap-space-xs bg-tertiary-fixed text-on-tertiary-fixed px-space-md py-1 rounded-full mb-space-sm">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="font-label-sm text-label-sm">Foto verificada</span>
+</div>
+<!-- Name & Origin -->
+<h2 class="font-headline-md text-headline-md text-on-surface">Marcos Alanya R.</h2>
+<!-- Rating & Trip Count -->
+<div class="flex items-center gap-space-xs mt-0.5 text-on-surface-variant">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-lg text-label-lg font-bold">4.9</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">· 428 viajes en Huamanga</span>
+</div>
+<!-- Vehicle Quick Spec -->
+<div class="mt-space-xs flex items-center gap-space-xs bg-surface-container-high px-space-md py-1 rounded-lg">
+<span class="material-symbols-outlined text-primary text-[18px]">two_wheeler</span>
+<span class="font-label-md text-label-md text-on-surface">Placa: 4821-7Y (Honda CB125F Roja)</span>
+</div>
+</section>
+<!-- Driver Tier Progression Banner -->
+<section class="px-gutter mb-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+</div>
+<div>
+<div class="flex items-center gap-1">
+<span class="font-label-lg text-label-lg text-on-surface">Nivel Conductor</span>
+<span class="bg-surface-container-highest text-on-surface font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold">Plata</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Te falta bajar tus cancelaciones de 7% a 5% para Oro</p>
+</div>
+</div>
+<span class="font-label-md text-label-md text-primary font-bold">85%</span>
+</div>
+<!-- Progress Bar Track -->
+<div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 85%; background-color: rgb(217, 72, 15);"></div>
+</div>
+</div>
+</section>
+<!-- Online / Dispatch Active Status -->
+<section class="px-gutter mb-space-lg">
+<div class="bg-tertiary-container text-on-tertiary-container rounded-xl p-space-md flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-md">
+<div class="relative flex items-center justify-center">
+<span class="w-3 h-3 rounded-full bg-on-tertiary-container animate-ping absolute"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-on-tertiary-container relative"></span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg font-bold">En línea y recibiendo ofertas</p>
+<p class="font-body-sm text-body-sm opacity-90">Zona activa: Centro Histórico Huamanga</p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" id="driver-status-toggle" type="checkbox">
+<div class="w-12 h-7 bg-tertiary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-container-lowest after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-6 after:w-6 after:transition-all"></div>
+</label>
+</div>
+</section>
+<!-- Shift to Passenger Mode (High Priority Highlight) -->
+<section class="px-gutter mb-space-lg">
+<button class="w-full bg-surface-container-lowest hover:bg-surface-container-low transition-colors rounded-xl p-space-md shadow-sm flex items-center justify-between text-left">
+<div class="flex items-center gap-space-md">
+<div class="w-11 h-11 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">swap_horiz</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Cambiar a modo pasajero</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pide motos como usuario particular</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[22px]">chevron_right</span>
+</button>
+</section>
+<!-- Operations & Metrics Bento Cards -->
+<section class="px-gutter space-y-space-md mb-space-xl">
+<!-- Today's Earnings -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px] text-tertiary">payments</span>
+<span class="font-label-md text-label-md">Ganancias de hoy</span>
+</div>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed text-label-sm font-label-sm px-2 py-0.5 rounded-full">8 viajes completados</span>
+</div>
+<div class="flex items-baseline justify-between">
+<div>
+<span class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface tracking-tight">S/ 64.50</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Pagos recibidos en efectivo y Yape</p>
+</div>
+<button class="bg-surface-container-high hover:bg-surface-container-highest px-space-md py-2 rounded-lg font-label-md text-label-md text-on-surface transition-colors">
+          Billetera
+        </button>
+</div>
+<!-- Quick split indicator -->
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<div class="bg-surface-container-low rounded-lg p-space-sm">
+<p class="font-body-sm text-body-sm text-on-surface-variant">Efectivo recibido</p>
+<p class="font-label-lg text-label-lg text-on-surface mt-0.5">S/ 42.00</p>
+</div>
+<div class="bg-surface-container-low rounded-lg p-space-sm">
+<p class="font-body-sm text-body-sm text-on-surface-variant">Yape / Plin directo</p>
+<p class="font-label-lg text-label-lg text-on-surface mt-0.5">S/ 22.50</p>
+</div>
+</div>
+</div>
+<!-- Verified Documentation Tile -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[20px] text-primary">verified_user</span>
+<h3 class="font-label-lg text-label-lg text-on-surface">Mis datos y documentos</h3>
+</div>
+<span class="material-symbols-outlined text-[18px] text-tertiary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between py-1 bg-surface-container-low px-space-md rounded-lg">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">assignment</span>
+<span class="font-body-md text-body-md text-on-surface">SOAT Urbano</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary bg-tertiary-fixed px-2 py-0.5 rounded-full font-bold">SOAT vence 15/01/2027</span>
+</div>
+<div class="flex items-center justify-between py-1 bg-surface-container-low px-space-md rounded-lg">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">badge</span>
+<span class="font-body-md text-body-md text-on-surface">Licencia Especial</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary bg-tertiary-fixed px-2 py-0.5 rounded-full font-bold">Licencia B-IIb</span>
+</div>
+<div class="flex items-center justify-between py-1 bg-surface-container-low px-space-md rounded-lg">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">gavel</span>
+<span class="font-body-md text-body-md text-on-surface">Récord de Tránsito</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary bg-tertiary-fixed px-2 py-0.5 rounded-full font-bold">Sin observaciones</span>
+</div>
+</div>
+</div>
+<!-- Registered Motorcycle Spec -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[20px] text-primary">moped</span>
+<h3 class="font-label-lg text-label-lg text-on-surface">Vehículo registrado</h3>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold">Activo</span>
+</div>
+<div class="flex items-start gap-space-md mt-1">
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[26px]">two_wheeler</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-label-lg text-label-lg text-on-surface truncate">Honda CB125F · Modelo 2022</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Color: Rojo deportivo · Cilindrada: 124.8cc</p>
+<div class="flex items-center gap-1 text-tertiary mt-2">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">sports_score</span>
+<span class="font-label-sm text-label-sm">Casco homologado para pasajero verificado</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Safety & Emergency SOS -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-11 h-11 rounded-xl bg-error-container text-error flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">fmd_bad</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Contactos de auxilio y SOS</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">2 contactos activos · Central Serenazgo</p>
+</div>
+</div>
+<button class="bg-surface-container-high hover:bg-surface-container-highest px-3 py-1.5 rounded-lg text-on-surface font-label-md text-label-md transition-colors">
+        Editar
+      </button>
+</div>
+</section>
+<!-- Driver Support & Operational Footer -->
+<section class="px-gutter pb-space-xl flex flex-col gap-space-md">
+<!-- Local Dispatch Helpline Card -->
+<div class="bg-surface-container rounded-xl p-space-md flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[22px]">support_agent</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-label-md text-label-md text-on-surface">Base MotoYa Huamanga</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Soporte directo para conductores por WhatsApp y llamada</p>
+</div>
+<button class="min-h-[40px] px-space-md bg-surface-container-lowest hover:bg-surface-container-low text-primary rounded-lg font-label-md text-label-md shadow-sm transition-colors">
+        Ayuda
+      </button>
+</div>
+<!-- Sign Out Trigger -->
+<button class="w-full py-space-md rounded-xl text-error hover:bg-error-container/20 font-label-lg text-label-lg flex items-center justify-center gap-space-xs transition-colors">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<span class="">Cerrar sesión</span>
+</button>
+<div class="text-center">
+<p class="font-body-sm text-body-sm text-on-surface-variant">MotoYa v1.0</p>
+</div>
+</section>
+</div>
+<script>
+  (function() {
+    const toggle = document.getElementById('driver-status-toggle');
+    if (toggle) {
+      toggle.addEventListener('change', (e) => {
+        const isOnline = e.target.checked;
+        const banner = toggle.closest('.rounded-xl');
+        const pingIndicator = banner.querySelector('.animate-ping');
+        const statusText = banner.querySelector('.text-label-lg');
+        
+        if (isOnline) {
+          banner.classList.remove('bg-surface-container-highest', 'text-on-surface');
+          banner.classList.add('bg-tertiary-container', 'text-on-tertiary-container');
+          if (pingIndicator) pingIndicator.classList.remove('hidden');
+          if (statusText) statusText.textContent = 'En línea y recibiendo ofertas';
+        } else {
+          banner.classList.remove('bg-tertiary-container', 'text-on-tertiary-container');
+          banner.classList.add('bg-surface-container-highest', 'text-on-surface');
+          if (pingIndicator) pingIndicator.classList.add('hidden');
+          if (statusText) statusText.textContent = 'Desconectado - Sin recibir carreras';
+        }
+      });
+    }
+  })();
+</script>
+</main>
+
+
+</body></html>

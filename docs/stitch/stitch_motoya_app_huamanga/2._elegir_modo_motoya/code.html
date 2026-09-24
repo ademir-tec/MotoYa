@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<meta content="mobile_blank" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#a93200",
+            "primary-container": "#d14307",
+            "primary-fixed": "#ffdbd0",
+            "primary-fixed-dim": "#ffb59e",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#fffbff",
+            "secondary": "#b9100b",
+            "secondary-container": "#dd3022",
+            "tertiary": "#006953",
+            "tertiary-container": "#1f836b",
+            "surface": "#f9f9ff",
+            "surface-container": "#ededf4",
+            "surface-container-low": "#f3f3fa",
+            "surface-container-high": "#e8e7ef",
+            "surface-container-highest": "#e2e2e9",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "surface-dim": "#d9d9e0",
+            "on-surface": "#1a1b21",
+            "on-surface-variant": "#5a4139",
+            "outline": "#8e7067",
+            "outline-variant": "#e3bfb4",
+            "background": "#f9f9ff",
+            "on-background": "#1a1b21",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem",
+            "space-xl": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1rem"
+          },
+          fontFamily: {
+            "headline-xl": ["Plus Jakarta Sans"],
+            "headline-xl-mobile": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "price-display": ["Plus Jakarta Sans"],
+            "price-display-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          fontSize: {
+            "headline-xl": ["36px", { lineHeight: "44px", fontWeight: "800" }],
+            "headline-xl-mobile": ["28px", { lineHeight: "36px", fontWeight: "800" }],
+            "headline-lg": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+            "headline-md": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+            "price-display": ["32px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "price-display-sm": ["22px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.03em", fontWeight: "600" }]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body { width: 100%; margin: 0; padding: 0; }
+      body { overscroll-behavior-y: none; }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    body { min-height: max(884px, 100dvh); }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen">
+<header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/80 backdrop-blur-xl">
+<div class="h-14 px-gutter flex items-center justify-between gap-space-sm">
+<button aria-label="Volver" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-on-surface rounded-full hover:bg-surface-container transition-colors" onclick="history.back()">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<div class="flex items-center justify-center flex-1 pr-[44px]">
+<img alt="Logo MotoYa" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1WdXFrwxITG6ASOU16QzuJtMuy0auSHDM8P3UHRfh7nxujnS9iIKr_J-DfGKwli8AfnykumcjEiE2bqhI1QLd6sH_bycn2osQLMbrP5XmLqmB3m1yfdG48V913jY48XRy_SSdk55QsvW7mMo_21012rhwBScVn6M_ab-TRfSXPrZiK7nfRtd3wY4dDf9bKc-995zw9X4QU8Z4QTqPmcCIDcSMda_37pPvuUZK1bNx3KqRahf9H5AKDfbsA">
+</div>
+</div>
+</header>
+<main class="flex flex-col relative w-full pt-14 bg-surface flex-1">
+<div class="flex flex-col w-full px-gutter pb-8 pt-2">
+<!-- Header Text Section -->
+<div class="flex flex-col gap-space-xs mb-space-xl">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant self-start">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-label-sm text-label-sm">Huamanga • Ayacucho</span>
+</div>
+<h1 class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface tracking-tight mt-1">
+      ¿Cómo deseas usar MotoYa hoy?
+    </h1>
+<p class="font-body-md text-body-md text-on-surface-variant">
+      Elige tu rol para comenzar en Huamanga.
+    </p>
+</div>
+<!-- Role Selection Cards -->
+<div class="flex flex-col gap-space-lg mb-space-xl" id="role-selector">
+<!-- Card 1: Pasajero (Default Selected) -->
+<div aria-pressed="true" class="group relative flex flex-col p-space-lg rounded-xl bg-surface-container-lowest transition-all duration-200 cursor-pointer shadow-sm shadow-primary/20 bg-gradient-to-br from-surface-container-lowest to-primary-fixed/20" id="card-passenger" onclick="selectRole('passenger')" role="button" tabindex="0">
+<!-- Top Row: Badge & Check -->
+<div class="flex items-center justify-between gap-space-sm mb-space-md">
+<span class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary-fixed text-primary font-semibold" id="badge-passenger">
+          Modo Pasajero
+        </span>
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center transition-transform scale-100" id="check-passenger">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+</div>
+<!-- Content Area -->
+<div class="flex items-start gap-space-md">
+<div class="flex-1 min-w-0">
+<h2 class="font-headline-md text-headline-md text-on-surface mb-1">
+            Quiero viajar
+          </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Propón tu tarifa, viaja en minutos y paga sin comisiones bancarias ni intermediarios.
+          </p>
+</div>
+<!-- Passenger Vector Icon -->
+<div class="w-14 h-14 rounded-xl bg-surface-container-low flex items-center justify-center shrink-0 text-primary">
+<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+<circle cx="9" cy="7" r="4"></circle>
+<path d="M19 8v6"></path>
+<path d="M22 11h-6"></path>
+<!-- Stylized helmet visor curve -->
+<path d="M6 5.5a3 3 0 0 1 6 0"></path>
+</svg>
+</div>
+</div>
+<!-- Quick perks chip -->
+<div class="mt-space-md pt-space-sm flex items-center gap-space-sm text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-tertiary">bolt</span>
+          Motos cerca de ti
+        </span>
+<span class="text-surface-dim">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">payments</span>
+          Tarifa libre
+        </span>
+</div>
+</div>
+<!-- Card 2: Conductor -->
+<div aria-pressed="false" class="group relative flex flex-col p-space-lg rounded-xl bg-surface-container-lowest transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md" id="card-driver" onclick="selectRole('driver')" role="button" tabindex="0">
+<!-- Top Row: Badge & Check -->
+<div class="flex items-center justify-between gap-space-sm mb-space-md">
+<span class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed-variant font-semibold" id="badge-driver">
+          0% comisión de lanzamiento
+        </span>
+<div class="w-6 h-6 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center transition-transform scale-90 opacity-40" id="check-driver">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+</div>
+<!-- Content Area -->
+<div class="flex items-start gap-space-md">
+<div class="flex-1 min-w-0">
+<h2 class="font-headline-md text-headline-md text-on-surface mb-1">
+            Quiero trabajar como conductor
+          </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Gana dinero con tu moto lineal. Acepta ofertas a tu medida y recibe pagos al instante.
+          </p>
+</div>
+<!-- Moto Vector Icon -->
+<div class="w-14 h-14 rounded-xl bg-surface-container-low flex items-center justify-center shrink-0 text-primary">
+<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24">
+<!-- Rear Wheel -->
+<circle cx="5" cy="17" r="3.5"></circle>
+<!-- Front Wheel -->
+<circle cx="19" cy="17" r="3.5"></circle>
+<!-- Frame and Body -->
+<path d="M5 17h3.5l3-6.5h3.5l2 6.5"></path>
+<path d="M12 10.5l1.5-4h2.5"></path>
+<!-- Helmet Badge Pip -->
+<circle cx="10" cy="5" r="2.5"></circle>
+</svg>
+</div>
+</div>
+<!-- Quick perks chip -->
+<div class="mt-space-md pt-space-sm flex items-center gap-space-sm text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">verified</span>
+          Ingreso directo
+        </span>
+<span class="text-surface-dim">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">schedule</span>
+          Tus propios horarios
+        </span>
+</div>
+</div>
+</div>
+<!-- Micro-hint below selection -->
+<p class="text-center font-body-sm text-body-sm text-on-surface-variant mb-space-xl flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-outline">swap_horiz</span>
+    Podrás cambiar de modo después desde tu perfil
+  </p>
+<!-- Persistent Full-width Action CTA -->
+<div class="w-full mt-auto">
+<button class="w-full h-[52px] rounded-[14px] bg-primary text-on-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 active:scale-[0.98] transition-transform duration-100" id="submit-btn" type="button" style="background-color: rgb(217, 72, 15);">
+<span class="">Continuar como Pasajero</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<script>
+  let activeRole = 'passenger';
+
+  function selectRole(role) {
+    activeRole = role;
+    const cardPass = document.getElementById('card-passenger');
+    const cardDriv = document.getElementById('card-driver');
+    const checkPass = document.getElementById('check-passenger');
+    const checkDriv = document.getElementById('check-driver');
+    const btn = document.getElementById('submit-btn');
+
+    if (role === 'passenger') {
+      cardPass.classList.add('shadow-primary/20', 'bg-gradient-to-br', 'from-surface-container-lowest', 'to-primary-fixed/20');
+      cardPass.setAttribute('aria-pressed', 'true');
+      checkPass.classList.remove('bg-surface-container', 'text-on-surface-variant', 'scale-90', 'opacity-40');
+      checkPass.classList.add('bg-primary', 'text-on-primary', 'scale-100');
+
+      cardDriv.classList.remove('shadow-primary/20', 'bg-gradient-to-br', 'from-surface-container-lowest', 'to-primary-fixed/20');
+      cardDriv.setAttribute('aria-pressed', 'false');
+      checkDriv.classList.add('bg-surface-container', 'text-on-surface-variant', 'scale-90', 'opacity-40');
+      checkDriv.classList.remove('bg-primary', 'text-on-primary', 'scale-100');
+
+      btn.innerHTML = `<span>Continuar como Pasajero</span><span class="material-symbols-outlined text-[20px]">arrow_forward</span>`;
+    } else {
+      cardDriv.classList.add('shadow-primary/20', 'bg-gradient-to-br', 'from-surface-container-lowest', 'to-primary-fixed/20');
+      cardDriv.setAttribute('aria-pressed', 'true');
+      checkDriv.classList.remove('bg-surface-container', 'text-on-surface-variant', 'scale-90', 'opacity-40');
+      checkDriv.classList.add('bg-primary', 'text-on-primary', 'scale-100');
+
+      cardPass.classList.remove('shadow-primary/20', 'bg-gradient-to-br', 'from-surface-container-lowest', 'to-primary-fixed/20');
+      cardPass.setAttribute('aria-pressed', 'false');
+      checkPass.classList.add('bg-surface-container', 'text-on-surface-variant', 'scale-90', 'opacity-40');
+      checkPass.classList.remove('bg-primary', 'text-on-primary', 'scale-100');
+
+      btn.innerHTML = `<span>Continuar como Conductor</span><span class="material-symbols-outlined text-[20px]">arrow_forward</span>`;
+    }
+  }
+</script>
+</main>
+
+
+</body></html>

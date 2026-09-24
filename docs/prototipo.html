@@ -1,0 +1,930 @@
+<title>MotoYa Ayacucho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#E6E9EC; --surface:#FFFFFF; --surface-2:#F3F5F7; --ink:#15171C; --muted:#5B636E; --line:#D3D9DF;
+  --accent:#D9480F; --accent-ink:#FFFFFF; --accent-soft:#FFEDD5; --brand:#D92D20; --warn-soft:#FFF1C2; --star:#F5B301;
+  --driver:#0E7A62; --driver-soft:#D7F0E8; --danger:#DC2626; --danger-soft:#FDE2E2;
+  --gold:#9A7000; --gold-soft:#FBEFC8; --silver:#56616E; --silver-soft:#E4E8EC; --bronze:#94531C; --bronze-soft:#F4E2D1;
+  --map-block:#ECEEE6; --map-street:#FFFFFF; --map-ave:#FFD86B; --map-hill:#DCE3CF; --map-water:#BFD9EA; --map-label:#4A515B; --route:#15171C;
+  --phone:#15171C; --bubble-me:#15171C; --bubble-me-ink:#FFFFFF;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Figtree", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0F1115; --surface:#1A1D24; --surface-2:#22262F; --ink:#ECEEF2; --muted:#9AA2AE; --line:#2E333D;
+    --accent:#FB7A3C; --accent-ink:#1F0A00; --accent-soft:#3D2210; --brand:#F2554B; --warn-soft:#3A2F0B; --star:#F7BD1E;
+    --driver:#3CC39F; --driver-soft:#123A30; --danger:#F87171; --danger-soft:#3F1515;
+    --gold:#F0C54A; --gold-soft:#3A2E0A; --silver:#C3CBD4; --silver-soft:#2C323B; --bronze:#E09A5E; --bronze-soft:#3A2415;
+    --map-block:#1F242B; --map-street:#2F3540; --map-ave:#7A5E12; --map-hill:#232C22; --map-water:#1C3445; --map-label:#AEB5BF; --route:#FB7A3C;
+    --phone:#050608; --bubble-me:#FB7A3C; --bubble-me-ink:#1F0A00;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F1115; --surface:#1A1D24; --surface-2:#22262F; --ink:#ECEEF2; --muted:#9AA2AE; --line:#2E333D;
+  --accent:#FB7A3C; --accent-ink:#1F0A00; --accent-soft:#3D2210; --brand:#F2554B; --warn-soft:#3A2F0B; --star:#F7BD1E;
+  --driver:#3CC39F; --driver-soft:#123A30; --danger:#F87171; --danger-soft:#3F1515;
+  --gold:#F0C54A; --gold-soft:#3A2E0A; --silver:#C3CBD4; --silver-soft:#2C323B; --bronze:#E09A5E; --bronze-soft:#3A2415;
+  --map-block:#1F242B; --map-street:#2F3540; --map-ave:#7A5E12; --map-hill:#232C22; --map-water:#1C3445; --map-label:#AEB5BF; --route:#FB7A3C;
+  --phone:#050608; --bubble-me:#FB7A3C; --bubble-me-ink:#1F0A00;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);padding:24px 16px 48px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+
+.top{max-width:1220px;margin:0 auto 14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--brand);display:grid;place-items:center;color:#fff;font:800 22px var(--display);flex:none}
+.brand h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.brand p{margin:0;color:var(--muted);font-size:14px;max-width:62ch}
+.tabs{display:none;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:600;font-size:14px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.demo{max-width:1220px;margin:0 auto 18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:8px 12px}
+.demo b{color:var(--ink)}
+
+.stage{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:380px 380px 1fr;gap:22px;align-items:start}
+.col-label{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px 6px}
+@media (max-width:1259px){
+  .tabs{display:flex}
+  .stage{grid-template-columns:minmax(0,440px);justify-content:center}
+  .panel:not(.active){display:none}
+}
+
+.phone{width:100%;max-width:380px;height:780px;border-radius:40px;background:var(--phone);padding:10px;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
+.screen{position:relative;height:100%;border-radius:31px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.sbar{display:flex;justify-content:space-between;padding:10px 22px 4px;font:600 12px var(--body)}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 16px 10px}
+.appbar .who{display:flex;align-items:center;gap:10px;min-width:0}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--surface-2);border:1px solid var(--line);flex:none}
+.appbar b{font-family:var(--display);font-size:17px}
+.appbar small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.map{display:block;width:100%;height:auto;background:var(--map-block)}
+.sheet{padding:14px 16px 20px;display:flex;flex-direction:column;gap:12px}
+
+.field{display:flex;flex-direction:column;gap:4px}
+.field label,.lbl{font-size:12px;font-weight:600;color:var(--muted)}
+.field select,.field input,.field textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.pts{display:grid;grid-template-columns:18px 1fr;gap:6px 8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;justify-self:center}
+.dot.a{background:var(--driver)} .dot.b{background:var(--danger);border-radius:2px}
+.routeinfo{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.routeinfo span{background:var(--surface-2);border-radius:6px;padding:2px 8px}
+
+.fare{border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.fare .row{display:flex;align-items:center;gap:14px}
+.fare .amt{font:800 36px var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-width:5.2ch}
+.stepper{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);font-size:22px;font-weight:700;line-height:1}
+.stepper:disabled{opacity:.35}
+.fare small{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.tag.good{background:var(--driver-soft);color:var(--driver)}
+.tag.warn{background:var(--warn-soft);color:var(--ink)}
+.tag.bad{background:var(--danger-soft);color:var(--danger)}
+.rk{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.rk::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.rk.oro{background:var(--gold-soft);color:var(--gold)}
+.rk.plata{background:var(--silver-soft);color:var(--silver)}
+.rk.bronce{background:var(--bronze-soft);color:var(--bronze)}
+.rk.nuevo{background:var(--driver-soft);color:var(--driver)}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600;background:var(--surface);text-align:left;width:100%}
+.toggle small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.toggle i{flex:none;width:38px;height:22px;border-radius:999px;background:var(--line);position:relative}
+.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:left .15s}
+.toggle.on i{background:var(--driver)} .toggle.on i::after{left:19px}
+
+.btn{border-radius:14px;padding:13px 16px;font-weight:700;font-size:15px;background:var(--surface-2);border:1px solid var(--line)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.drv{background:var(--driver);color:#fff;border-color:var(--driver)}
+.btn.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow .btn{flex:1}
+a.btn{text-decoration:none;text-align:center;color:inherit}
+.linkbtn{border:0;background:none;padding:0;color:var(--driver);font-weight:600;font-size:13px;text-decoration:underline;align-self:flex-start}
+
+.offer{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px}
+.offer .price{font:800 20px var(--display);font-variant-numeric:tabular-nums;text-align:right}
+.offer .meta{font-size:12px;color:var(--muted)}
+.offer .acts{grid-column:1/-1;display:flex;gap:6px}
+.offer .acts .btn{flex:1}
+.offer.new{animation:pop .35s ease-out}
+.acc-h{font:800 20px var(--display);color:var(--accent);letter-spacing:-.01em}
+.offer.big{border:2px solid var(--accent);background:var(--accent-soft);padding:14px;gap:6px 12px}
+.offer.big .av{width:46px;height:46px;font-size:15px;background:var(--surface)}
+.offer.big b{font-size:17px}
+.offer.big .price{font-size:28px;color:var(--accent)}
+.offer.big .acts .btn.primary{flex:2}
+@keyframes pop{from{transform:translateY(6px);opacity:.3}to{transform:none;opacity:1}}
+.pulse{display:flex;align-items:center;gap:10px;font-weight:600}
+.pulse i{width:12px;height:12px;border-radius:50%;background:var(--accent);animation:pl 1.2s infinite;flex:none}
+@keyframes pl{0%{box-shadow:0 0 0 0 var(--accent)}100%{box-shadow:0 0 0 12px transparent}}
+
+.drvcard{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:var(--surface-2);border-radius:16px;padding:12px}
+.plate{font:600 15px var(--mono);border:2px solid var(--ink);border-radius:6px;padding:1px 8px;display:inline-block;letter-spacing:.06em;background:var(--surface)}
+.progress{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);width:0}
+.pin{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px dashed var(--ink);border-radius:14px;padding:10px 14px}
+.pin b{font:800 30px var(--mono);letter-spacing:.25em}
+.stars{display:flex;gap:4px;justify-content:center}
+.stars button{border:0;background:none;font-size:32px;line-height:1;color:var(--line);padding:0 2px}
+.stars button.on{color:var(--star)}
+.note{font-size:12px;color:var(--muted);line-height:1.4;margin:0}
+.alert{border-radius:14px;padding:12px;font-size:14px;display:flex;flex-direction:column;gap:8px}
+.alert.bad{background:var(--danger-soft)} .alert.warn{background:var(--warn-soft)} .alert.good{background:var(--driver-soft)} .alert.info{background:var(--surface-2)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.kv .tot{font-size:16px;border-top:1px solid var(--line);padding-top:4px}
+.qr{display:flex;gap:12px;align-items:center}
+.qr svg{width:92px;height:92px;flex:none;background:#fff;border-radius:8px;padding:4px}
+
+.chat{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.chat .hd{display:flex;justify-content:space-between;padding:8px 12px;font-size:13px;font-weight:700;background:var(--surface-2)}
+.msgs{display:flex;flex-direction:column;gap:6px;padding:10px;max-height:150px;overflow-y:auto}
+.msg{max-width:80%;padding:6px 10px;border-radius:12px;font-size:13px;background:var(--surface-2);align-self:flex-start}
+.msg.me{background:var(--bubble-me);color:var(--bubble-me-ink);align-self:flex-end}
+.msg.sys{align-self:center;background:none;color:var(--muted);font-size:12px;padding:0}
+.msg small{display:block;font-size:10px;opacity:.7}
+.chat .chips{padding:0 10px 8px}
+.chat .chip{padding:4px 10px;font-size:12px}
+.chatin{display:flex;gap:6px;padding:0 10px 10px}
+.chatin input{flex:1;min-width:0;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+
+.overlay{position:absolute;inset:0;background:rgba(10,12,16,.5);display:flex;align-items:flex-end;z-index:5}
+.overlay .card{background:var(--surface);width:100%;border-radius:24px 24px 0 0;padding:18px 16px 22px;display:flex;flex-direction:column;gap:10px}
+.sosnum{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sosnum b{font:800 22px var(--display)}
+
+.switch{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;background:var(--surface-2);flex:none}
+.switch i{width:26px;height:26px;border-radius:50%;background:var(--muted)}
+.switch.on{background:var(--driver-soft);color:var(--driver);border-color:var(--driver)}
+.switch.on i{background:var(--driver)}
+.itabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+.itabs button{flex:1;border:0;background:none;padding:10px 2px;font-weight:600;font-size:13px;color:var(--muted);border-bottom:3px solid transparent}
+.itabs button.on{color:var(--ink);border-bottom-color:var(--driver)}
+.banner{margin:0 12px 8px;padding:8px 12px;border-radius:12px;background:var(--driver-soft);color:var(--driver);font-size:12px;font-weight:700}
+.req{border:2px solid var(--driver);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.bal{background:var(--ink);color:var(--surface);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.bal .n{font:800 34px var(--display);font-variant-numeric:tabular-nums}
+.mov{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+.docs{display:flex;flex-direction:column;gap:8px}
+.doc{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.doc input{grid-column:1/-1;font-size:12px;max-width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.reqs{width:100%;border-collapse:collapse;font-size:13px}
+.reqs td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.reqs td:last-child{text-align:right;font-weight:700}
+.ok{color:var(--driver)} .no{color:var(--danger)}
+
+.console{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.console h2{font-size:22px;font-weight:800}
+.console h3{font-size:15px;font-weight:700;font-family:var(--body);display:flex;gap:8px;align-items:center;margin:0}
+.roles{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.stabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.stabs button{border:0;background:none;padding:6px 10px;border-radius:8px;font-weight:600;font-size:13px;color:var(--muted)}
+.stabs button.on{background:var(--surface-2);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat{background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:800 22px var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.item.sos{border-color:var(--danger)}
+.item .head{display:flex;justify-content:space-between;gap:8px;align-items:start;flex-wrap:wrap}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px;font-size:13px}
+.checks span.ok::before{content:"✓ ";font-weight:700}
+.checks span.no::before{content:"✗ ";font-weight:700}
+.review{font-size:13px;border-left:3px solid var(--accent);padding:2px 0 2px 10px}
+.count{font:700 11px var(--body);background:var(--danger);color:#fff;border-radius:999px;padding:1px 7px}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;font-size:13px;min-width:460px}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form .full{grid-column:1/-1}
+@media (max-width:480px){ .form{grid-template-columns:1fr} }
+
+.toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:20;width:min(92vw,440px)}
+.toast{background:var(--ink);color:var(--surface);padding:10px 14px;border-radius:12px;font-size:14px;animation:pop .25s ease-out}
+.foot{max-width:80ch;margin:28px auto 0;color:var(--muted);font-size:13px}
+@media (max-width:440px){ .phone{height:740px;border-radius:30px;padding:6px} .screen{border-radius:25px} }
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">M</div>
+    <div>
+      <h1>MotoYa<span style="color:var(--brand)">.pe</span></h1>
+      <p>Prototipo de moto lineal para Huamanga, Ayacucho. Los dos teléfonos y el panel están conectados: lo que haces en uno llega a los demás. Luis es el conductor que manejas tú; los demás conductores son simulados.</p>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Vistas">
+    <button data-tab="p" class="on">Pasajero</button>
+    <button data-tab="d">Conductor</button>
+    <button data-tab="s">Soporte</button>
+  </nav>
+</header>
+<div class="demo" id="demo"></div>
+
+<main class="stage">
+  <section class="panel active" data-panel="p">
+    <p class="col-label">App del pasajero · Ana</p>
+    <div class="phone"><div class="screen" id="pScreen"></div></div>
+  </section>
+  <section class="panel" data-panel="d">
+    <p class="col-label">App del conductor · Luis</p>
+    <div class="phone"><div class="screen" id="dScreen"></div></div>
+  </section>
+  <section class="panel" data-panel="s">
+    <p class="col-label">Panel de soporte y administración</p>
+    <div class="console" id="sPanel"></div>
+  </section>
+</main>
+<p class="foot">Mapa ilustrativo de Huamanga, no a escala. En la app real, el mapa sale de OpenStreetMap (MapLibre + OpenFreeMap) y las rutas de GraphHopper. Los pagos (efectivo, Yape, Plin) se hacen fuera de la app. Los números de teléfono, DNI y códigos QR son de ejemplo.</p>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ================= reglas ================= */
+const KM_PRICE=2.40, MIN_FARE=3, NIGHT_EXTRA=2, WAIT_FREE=300, WAIT_RATE=0.5, PENALTY=3, NOSHOW=600, SPEED=30, OK_SPEED=10;
+const PX=60, STEP=0.25, NX=24, NY=20;
+const LAUNCH_END='23/10/2026';
+
+/* ================= datos ================= */
+const PLACES=[
+  {id:'plaza',n:'Plaza Mayor de Huamanga',s:'Plaza Mayor',x:3.0,y:2.5},
+  {id:'santaclara',n:'Mercado Santa Clara',s:'Sta. Clara',x:3.0,y:3.0},
+  {id:'unsch',n:'UNSCH · Ciudad Universitaria',s:'UNSCH',x:4.75,y:1.0},
+  {id:'terminal',n:'Terminal Terrestre',s:'Terminal',x:3.5,y:0.5},
+  {id:'aeropuerto',n:'Aeropuerto Alfredo Mendívil',s:'Aeropuerto',x:5.5,y:3.0},
+  {id:'acuchimay',n:'Mirador de Acuchimay',s:'Acuchimay',x:2.25,y:4.25},
+  {id:'santaana',n:'Barrio de Santa Ana',s:'Santa Ana',x:2.5,y:3.25},
+  {id:'hospital',n:'Hospital Regional',s:'Hospital',x:4.0,y:2.0},
+  {id:'magdalena',n:'Óvalo de la Magdalena',s:'Magdalena',x:3.75,y:3.5},
+  {id:'carmenalto',n:'Carmen Alto',s:'Carmen Alto',x:1.25,y:3.75},
+  {id:'sanjuan',n:'San Juan Bautista',s:'San Juan B.',x:3.25,y:4.5},
+  {id:'nazareno',n:'Jesús Nazareno',s:'Nazareno',x:4.25,y:0.75},
+];
+const AVES=[{n:'Av. Independencia',dir:'h',v:1.5},{n:'Av. Ramón Castilla',dir:'h',v:3.75},{n:'Av. Mariscal Cáceres',dir:'v',v:3.75},{n:'Av. Perú',dir:'v',v:2.0}];
+const SIM=[
+  {id:'d1',name:'Wilber Ccente',sex:'M',moto:'Honda CB190R',color:'Roja',plate:'4821-3W',rating:4.9,trips:812,rank:'oro',x:2.6,y:2.2,factor:1.00,phone:'951 204 118',dni:'41820317'},
+  {id:'d2',name:'Rosa Quispe',sex:'F',moto:'Bajaj Pulsar NS200',color:'Negra',plate:'7702-5A',rating:4.8,trips:430,rank:'plata',x:3.6,y:2.9,factor:1.10,phone:'966 530 771',dni:'45127709'},
+  {id:'d3',name:'Edwin Huamaní',sex:'M',moto:'Yamaha FZ 2.0',color:'Azul',plate:'1395-8B',rating:4.8,trips:1210,rank:'oro',x:3.9,y:1.4,factor:0.95,phone:'984 002 316',dni:'40081562'},
+  {id:'d4',name:'Jhon Palomino',sex:'M',moto:'Ronco Leopard 150',color:'Plateada',plate:'6618-1D',rating:4.6,trips:12,rank:'nuevo',x:2.2,y:3.1,factor:1.25,phone:'990 417 652',dni:'72331045'},
+  {id:'d5',name:'Maribel Huamán',sex:'F',moto:'Honda XR150L',color:'Roja',plate:'2290-4F',rating:4.5,trips:64,rank:'bronce',x:1.2,y:3.9,factor:1.05,phone:'958 771 203',dni:'46692180'},
+  {id:'d6',name:'Teodoro Cisneros',sex:'M',moto:'Suzuki Gixxer 150',color:'Gris',plate:'8830-7B',rating:4.7,trips:150,rank:'plata',x:5.3,y:3.4,factor:1.00,phone:'963 115 948',dni:'43301877'},
+];
+const ME={id:'me',name:'Luis Gutiérrez',sex:'M',moto:'Honda XR150L',marca:'Honda',modelo:'XR150L',color:'Blanca',plate:'5530-2C',anio:'2021',soat:'2027-01-15',casco:true,rating:4.9,trips:356,rank:'plata',cancel:7,x:3.25,y:2.2,phone:'955 318 440',dni:'44729361',approvedOn:'02/08/2026'};
+const ANA={id:'ana',name:'Ana Quispe',rating:4.8,phone:'987 220 415',dni:'70518834'};
+const RANK={oro:'Oro',plata:'Plata',bronce:'Bronce',nuevo:'Nuevo'};
+const byId=id=>id==='me'?ME:id==='ana'?ANA:SIM.find(d=>d.id===id);
+const place=id=>PLACES.find(p=>p.id===id);
+const initials=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
+const first=n=>n.split(' ')[0];
+
+/* ================= utilidades ================= */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const soles=n=>'S/ '+n.toFixed(2);
+const roundUp50=n=>Math.ceil(n*2)/2;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const etaMin=(d,p)=>Math.max(1,Math.round(dist(d,p)*1.3/20*60)+1);
+const commission=km=>Math.ceil(km/3);
+const rk=r=>`<span class="rk ${r}">${RANK[r]}</span>`;
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+
+/* ================= rutas (Dijkstra sobre la grilla) ================= */
+const onAve=(x,y,dir)=>AVES.find(a=>a.dir===dir&&Math.abs((dir==='h'?y:x)-a.v)<1e-6);
+function speed(x1,y1,x2,y2){const dir=y1===y2?'h':'v';if(onAve(x1,y1,dir)&&onAve(x2,y2,dir))return 32;const cx=(x1+x2)/2,cy=(y1+y2)/2;if(cx>2.5&&cx<3.5&&cy>2&&cy<3)return 11;return 18;}
+function route(aId,bId){
+  const A=place(aId),B=place(bId),key=(i,j)=>j*(NX+1)+i,N=(NX+1)*(NY+1);
+  const dist=new Array(N).fill(Infinity),prev=new Array(N).fill(-1),done=new Array(N).fill(false);
+  const s=key(Math.round(A.x/STEP),Math.round(A.y/STEP)),t=key(Math.round(B.x/STEP),Math.round(B.y/STEP));
+  dist[s]=0;
+  for(;;){let u=-1,best=Infinity;for(let k=0;k<N;k++)if(!done[k]&&dist[k]<best){best=dist[k];u=k;}
+    if(u<0||u===t)break;done[u]=true;const ui=u%(NX+1),uj=Math.floor(u/(NX+1));
+    for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const vi=ui+di,vj=uj+dj;if(vi<0||vj<0||vi>NX||vj>NY)continue;const v=key(vi,vj);const w=STEP/speed(ui*STEP,uj*STEP,vi*STEP,vj*STEP);if(dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u;}}}
+  const path=[];for(let k=t;k>=0;k=prev[k])path.unshift([(k%(NX+1))*STEP,Math.floor(k/(NX+1))*STEP]);
+  const via=new Set();for(let i=1;i<path.length;i++){const[x1,y1]=path[i-1],[x2,y2]=path[i];const d=y1===y2?'h':'v';const a=onAve(x1,y1,d);if(a&&onAve(x2,y2,d))via.add(a.n);}
+  return{path,km:(path.length-1)*STEP,min:Math.max(2,Math.round(dist[t]*60)+1),via:[...via]};
+}
+function along(path,f){const segs=[];let total=0;for(let i=1;i<path.length;i++){const l=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);segs.push(l);total+=l;}let d=f*total;for(let i=0;i<segs.length;i++){if(d<=segs[i]){const k=segs[i]?d/segs[i]:0;return[path[i][0]+(path[i+1][0]-path[i][0])*k,path[i][1]+(path[i+1][1]-path[i][1])*k];}d-=segs[i];}return path[path.length-1];}
+
+/* ================= estado ================= */
+const S={
+  tab:'p', clock:'day', launch:true, role:'dueno', sTab:'tablero',
+  from:'plaza', to:'unsch', r:null, fare:0, pay:'Yape', prefFem:false, forOther:false, other:{name:'',phone:''},
+  sugOpen:false, sug:{cat:'App',text:''},
+  phase:'idle', offers:[], radius:1.5, femPhase:false, round:0, searchNote:'',
+  driverId:null, finalFare:0, nightApplied:false, pin:'', arrived:false, waitStart:0, recargo:0, noShowReady:false, confirmCancel:false,
+  chat:[], draft:{p:'',d:''}, okCheck:null, sos:false, sosAuto:false, stars:0, comment:'', penalty:null,
+  me:{online:true, balance:1.50, tab:'req', myOffer:null, amount:20, op:'', pinIn:'', pinTries:0,
+      movs:[{t:'Comisión · Sta. Clara → Terminal',a:-1},{t:'Recarga Yape aprobada',a:10},{t:'Comisión · Plaza → Hospital',a:-1}]},
+  reg:{name:'',dni:'',cel:'',sex:'',marca:'',modelo:'',color:'',placa:'',anio:'',soat:'',casco:false},
+  regs:[
+    {id:1,name:'Marco Antonio Yupanqui',dni:'45872310',sex:'M',moto:'Honda CB125F',color:'Roja',placa:'3307-9C',anio:2022,soat:'2027-03-14',casco:true,docs:{dni:true,lic:true,soat:true,tarjeta:true,foto:true,qr:true},titular:true,status:'pendiente'},
+    {id:2,name:'Yeni Cárdenas Ñaupa',dni:'70214588',sex:'F',moto:'Suzuki Gixxer 150',color:'Azul',placa:'8140-2E',anio:2021,soat:'2026-08-30',casco:false,docs:{dni:true,lic:true,soat:true,tarjeta:true,foto:false,qr:true},titular:false,status:'pendiente'},
+  ],
+  recharges:[{id:1,who:'Jhon Palomino',amount:20,op:'YP-0931224',status:'pendiente'}],
+  reviews:[{who:'Carla M.',drv:'Rosa Quispe',stars:5,text:'Muy puntual y manejó con cuidado por el centro.'},{who:'Diego R.',drv:'Wilber Ccente',stars:4,text:'Buen servicio, el casco extra estaba limpio.'}],
+  suggestions:[{from:'Rosa Quispe (conductora)',cat:'App',text:'Que el mapa muestre las calles cerradas por la procesión en Semana Santa.'}],
+  cases:[{id:1,kind:'GPS falso',user:'d4',text:'Ubicación simulada detectada al conectarse a las 10:12 p. m. Se le desconectó automáticamente.',status:'abierto'}],
+  sosLog:[], sanctions:[], blacklist:[{tipo:'DNI',valor:'47103388',nombre:'Kevin R. T.',motivo:'Fraude en recargas con capturas falsas (agosto 2026)'}],
+  sf:{user:'d4',nivel:'moderada',dur:'1',motivo:'',ln:false},
+  stats:{trips:37,comm:0,commWould:71},
+};
+const newRoute=()=>{S.r=route(S.from,S.to);S.fare=recommended();};
+function recommended(){let v=Math.round(S.r.km*KM_PRICE*10)/10;if(S.clock==='night')v+=NIGHT_EXTRA;return Math.max(MIN_FARE,Math.round(v*10)/10);}
+function fareBounds(){const rec=recommended();return{lo:Math.max(MIN_FARE,Math.round(rec*0.7*10)/10),hi:Math.round(rec*2*10)/10};}
+newRoute();
+const isSusp=id=>S.sanctions.some(s=>s.userId===id&&s.status==='activa'&&s.dur!=='adv');
+const suspOf=id=>S.sanctions.find(s=>s.userId===id&&s.status==='activa'&&s.dur!=='adv');
+
+/* ================= mapa ================= */
+function motoIcon(fill,scale=1){return `<g transform="scale(${scale})"><circle r="9" fill="${fill}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="-3.6" cy="2.6" r="2.1" fill="none" stroke="var(--ink)" stroke-width="1.3"/><circle cx="3.6" cy="2.6" r="2.1" fill="none" stroke="var(--ink)" stroke-width="1.3"/><path d="M-3.6 2.6 L-0.8 -1.6 H2.4 L3.6 2.6 M1.4 -1.6 L2.4 -4" stroke="var(--ink)" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>`;}
+function mapSVG(prefix,o={}){
+  const W=NX*STEP*PX,H=NY*STEP*PX;
+  let g=`<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de Huamanga">`;
+  g+=`<rect width="${W}" height="${H}" fill="var(--map-block)"/>`;
+  g+=`<ellipse cx="${2.2*PX}" cy="${4.55*PX}" rx="${1.3*PX}" ry="${.5*PX}" fill="var(--map-hill)"/><ellipse cx="${.4*PX}" cy="${1.2*PX}" rx="${.8*PX}" ry="${1.4*PX}" fill="var(--map-hill)"/>`;
+  g+=`<path d="M0 ${4.85*PX} C ${1.5*PX} ${4.6*PX}, ${3*PX} ${5.1*PX}, ${W} ${4.8*PX}" stroke="var(--map-water)" stroke-width="7" fill="none"/>`;
+  for(let i=0;i<=NX;i++)g+=`<line x1="${i*STEP*PX}" y1="0" x2="${i*STEP*PX}" y2="${H}" stroke="var(--map-street)" stroke-width="2.5"/>`;
+  for(let j=0;j<=NY;j++)g+=`<line x1="0" y1="${j*STEP*PX}" x2="${W}" y2="${j*STEP*PX}" stroke="var(--map-street)" stroke-width="2.5"/>`;
+  for(const a of AVES){const v=a.v*PX;g+=a.dir==='h'?`<line x1="0" y1="${v}" x2="${W}" y2="${v}" stroke="var(--map-ave)" stroke-width="6"/>`:`<line x1="${v}" y1="0" x2="${v}" y2="${H}" stroke="var(--map-ave)" stroke-width="6"/>`;}
+  g+=`<rect x="${2.88*PX}" y="${2.38*PX}" width="${.24*PX}" height="${.24*PX}" fill="#6FB36A" rx="2"/>`;
+  for(const a of AVES){const t=a.dir==='h'?`x="6" y="${a.v*PX-6}"`:`x="${a.v*PX+6}" y="12"`;g+=`<text ${t} font-size="8.5" font-weight="600" fill="var(--map-label)" font-family="Figtree,sans-serif">${a.n}</text>`;}
+  for(const p of PLACES)g+=`<circle cx="${p.x*PX}" cy="${p.y*PX}" r="2.6" fill="var(--map-label)" opacity=".55"/>`;
+  const A=place(S.from),B=place(S.to);
+  if(o.radius){g+=`<circle cx="${A.x*PX}" cy="${A.y*PX}" r="${o.radius*PX}" fill="var(--accent)" fill-opacity=".10" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5"/>`;}
+  if(o.route){g+=`<polyline points="${S.r.path.map(([x,y])=>`${x*PX},${y*PX}`).join(' ')}" fill="none" stroke="var(--route)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;}
+  const lbl=(p,dy)=>`<text x="${p.x*PX}" y="${p.y*PX+dy}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)" stroke="var(--surface)" stroke-width="3" paint-order="stroke" font-family="Figtree,sans-serif">${esc(p.s)}</text>`;
+  g+=`<circle cx="${A.x*PX}" cy="${A.y*PX}" r="8" fill="var(--driver)" stroke="#fff" stroke-width="2.5"/>`+lbl(A,-12);
+  if(o.route)g+=`<rect x="${B.x*PX-7}" y="${B.y*PX-7}" width="14" height="14" rx="3" fill="var(--danger)" stroke="#fff" stroke-width="2.5"/>`+lbl(B,20);
+  if(o.drivers){for(const d of o.drivers){const mine=d.id==='me'&&o.self;g+=`<g transform="translate(${d.x*PX},${d.y*PX})">${motoIcon(mine?'var(--driver)':'var(--accent)')}</g>`;}}
+  g+=`<g id="${prefix}-mover" style="display:${o.mover?'inline':'none'}">${motoIcon('var(--accent)',1.35)}</g>`;
+  return g+'</svg>';
+}
+function qrSVG(seed){
+  let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;
+  const n=21;let g=`<svg viewBox="0 0 ${n} ${n}" aria-label="Código QR de ejemplo" shape-rendering="crispEdges">`;
+  const finder=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#111"/>`;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;h=(h*1103515245+12345)>>>0;if(h&0x10000)g+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`;}
+  return g+finder(0,0)+finder(14,0)+finder(0,14)+'</svg>';
+}
+
+/* ================= helpers de búsqueda ================= */
+function candidates(){
+  const A=place(S.from);
+  return [...SIM,ME].filter(d=>dist(d,A)<=S.radius&&!isSusp(d.id)&&(d.id!=='me'||S.me.online)&&(!S.femPhase||d.sex==='F')&&etaMin(d,A)<=10);
+}
+const nearbyShown=()=>{const A=place(S.from);return [...SIM,ME].filter(d=>dist(d,A)<=(S.phase==='searching'?S.radius:1.5)&&!isSusp(d.id)&&(d.id!=='me'||S.me.online));};
+const meBlocked=()=>!S.launch&&S.me.balance<commission(S.r.km);
+let timers=[];const later=(ms,fn)=>timers.push(setTimeout(fn,ms));const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];};
+
+function startSearch(){
+  S.phase='searching';S.offers=[];S.radius=1.5;S.femPhase=S.prefFem;S.searchNote='';S.driverId=null;S.me.myOffer=null;
+  notifyRound();
+  const c=candidates();
+  if(c.some(d=>d.id==='me'))toast(meBlocked()?'Luis: solicitud bloqueada por saldo insuficiente':'Luis recibió una nueva solicitud');
+}
+function notifyRound(){
+  const round=++S.round;
+  candidates().filter(d=>d.id!=='me').forEach((d,i)=>later(1200+i*1300,()=>{if(S.phase!=='searching'||S.round!==round)return;simOffer(d);}));
+  later(4500,()=>{
+    if(S.phase!=='searching'||S.round!==round||S.offers.length)return;
+    if(S.femPhase){S.femPhase=false;S.searchNote='No hay conductoras cerca; te mostramos las motos más cercanas.';notifyRound();return;}
+    if(S.radius<3){S.radius=S.radius<2.5?2.5:3;S.searchNote=`Nadie respondió en 20 s: ampliamos la búsqueda a ${S.radius} km.`;notifyRound();return;}
+    S.searchNote='No hay motos disponibles cerca. Sube tu oferta o vuelve a intentar en unos minutos.';render();
+  });
+  render();
+}
+function simOffer(d){
+  if(S.offers.some(o=>o.driverId===d.id))return;
+  const A=place(S.from),want=roundUp50(recommended()*d.factor-0.2);
+  S.offers.push({driverId:d.id,price:S.fare>=want?S.fare:want,eta:etaMin(d,A),fresh:true});renderP();
+}
+function reevaluate(){for(const o of S.offers){if(o.driverId==='me')continue;const d=byId(o.driverId),want=roundUp50(recommended()*d.factor-0.2);if(S.fare>=want&&o.price>S.fare){o.price=S.fare;o.fresh=true;}}}
+const sortedOffers=()=>{const ord={oro:0,plata:1,bronce:2,nuevo:3};return [...S.offers].sort((a,b)=>a.price-b.price||ord[byId(a.driverId).rank]-ord[byId(b.driverId).rank]);};
+
+/* ================= viaje ================= */
+let anim=null;
+function accept(id,price){
+  clearTimers();const d=byId(id);
+  S.driverId=id;S.finalFare=price;S.nightApplied=S.clock==='night';S.pin=String(1000+Math.floor(Math.random()*9000));
+  S.chat=[];S.recargo=0;S.arrived=false;S.noShowReady=false;S.confirmCancel=false;S.me.pinIn='';S.me.pinTries=0;
+  S.phase='enroute';anim={t0:performance.now(),dur:6000,from:[d.x,d.y]};
+  sysMsg('Chat abierto con '+first(d.name));
+  if(id!=='me'){later(700,()=>addMsg('d','En camino'));later(3600,()=>{if(S.phase==='enroute')addMsg('d','Estoy cerca');});}
+  toast(`${d.name} va por ti · placa ${d.plate}`);render();
+}
+function markArrived(){
+  S.phase='waiting';S.waitStart=performance.now();S.recargo=0;
+  sysMsg(first(byId(S.driverId).name)+' marcó "Llegué"');addMsg('d','Ya llegué',true);
+  toast('Tu conductor llegó. Tienes 5 minutos de espera gratis.');render();
+}
+function startTrip(){S.phase='trip';anim={t0:performance.now(),dur:11000};sysMsg('Viaje iniciado con el PIN correcto');toast('Viaje iniciado. ¡Buen viaje!');render();}
+function finishTrip(){
+  anim=null;S.phase='done';const c=commission(S.r.km);
+  S.stats.trips++;S.stats.commWould+=c;if(!S.launch)S.stats.comm+=c;
+  if(S.driverId==='me'&&!S.launch){S.me.balance-=c;S.me.movs.unshift({t:`Comisión · ${place(S.from).s} → ${place(S.to).s}`,a:-c});}
+  if(S.driverId==='me'&&S.launch){S.me.movs.unshift({t:`Comisión S/ 0.00 (mes de lanzamiento; habría sido ${soles(c)})`,a:0});}
+  sysMsg('Viaje terminado. El chat se cerró.');toast('Llegaste a tu destino');render();
+}
+function applyPenalty(reason){
+  S.penalty={amount:PENALTY,driverId:S.driverId,status:'pendiente',reason};
+  clearTimers();anim=null;S.phase='idle';S.driverId=null;S.okCheck=null;S.confirmCancel=false;newRoute();render();
+}
+function resetTrip(){S.phase='idle';S.driverId=null;S.offers=[];S.me.myOffer=null;S.stars=0;S.comment='';S.chat=[];S.sos=false;S.sosAuto=false;newRoute();}
+function logSOS(auto){
+  const d=byId(S.driverId);S.sosLog.unshift({id:Date.now(),auto,who:S.forOther&&S.other.name?S.other.name+' (pedido por Ana Quispe)':'Ana Quispe',driver:d?d.name:'—',plate:d?d.plate:'—',where:`${place(S.from).s} → ${place(S.to).s}`,status:'abierta'});
+}
+
+/* ================= chat ================= */
+const QUICK={p:['Ya salgo','Espérame 2 minutos','Estoy en la puerta'],d:['En camino','Estoy cerca','Ya llegué','Estoy afuera']};
+const REPLY={'Ya salgo':'Ok, aquí te espero','Espérame 2 minutos':'Está bien','Estoy en la puerta':'Ya te veo'};
+function sysMsg(t){S.chat.push({who:'sys',text:t});updateChats();}
+function addMsg(who,text,auto){
+  S.chat.push({who,text,auto});updateChats();
+  if(who==='p'&&S.driverId&&S.driverId!=='me'&&['enroute','waiting','trip'].includes(S.phase))later(1400,()=>addMsg('d',REPLY[text]||'Ok'));
+}
+function msgsHTML(side){return S.chat.map(m=>m.who==='sys'?`<div class="msg sys">${esc(m.text)}</div>`:`<div class="msg ${m.who===side?'me':''}">${esc(m.text)}${m.auto?'<small>automático</small>':''}</div>`).join('');}
+function updateChats(){for(const side of['p','d']){const el=document.getElementById(side+'Msgs');if(el){el.innerHTML=msgsHTML(side);el.scrollTop=el.scrollHeight;}}}
+function chatHTML(side,withName){
+  return `<div class="chat"><div class="hd"><span>Chat con ${esc(withName)}</span><span class="muted" style="font-weight:500">se cierra al terminar</span></div>
+  <div class="msgs" id="${side}Msgs">${msgsHTML(side)}</div>
+  <div class="chips">${QUICK[side].map(q=>`<button class="chip" data-a="quick" data-side="${side}" data-v="${q}">${q}</button>`).join('')}</div>
+  <div class="chatin"><input id="${side}ChatIn" placeholder="Escribe un mensaje" value="${esc(S.draft[side])}" aria-label="Mensaje"><button class="btn sm" data-a="send" data-side="${side}">Enviar</button></div></div>`;
+}
+
+/* ================= pasajero ================= */
+const clockTxt=()=>S.clock==='night'?'11:40 p. m.':'3:15 p. m.';
+const sbar=()=>`<div class="sbar"><span class="mono">${clockTxt()}</span><span>Huamanga · 4G</span></div>`;
+function renderP(){
+  const el=document.getElementById('pScreen');const r=S.r,rec=recommended();
+  let h=sbar()+`<div class="appbar"><div class="who"><div class="logo" style="width:34px;height:34px;font-size:16px;border-radius:10px">M</div><div><b>MotoYa</b><small>Hola, Ana · ★ ${ANA.rating}</small></div></div><div class="av">AQ</div></div><div class="scroll">`;
+  const onTrip=['enroute','waiting','trip'].includes(S.phase);
+  h+=mapSVG('pm',{route:true,radius:(S.phase==='idle'||S.phase==='searching')?(S.phase==='searching'?S.radius:1.5):0,drivers:(S.phase==='idle'||S.phase==='searching')?nearbyShown():null,mover:onTrip});
+  h+='<div class="sheet">';
+  if(S.phase==='idle')h+=pIdle(rec);
+  else if(S.phase==='searching')h+=pSearching(rec);
+  else if(onTrip)h+=pTrip();
+  else if(S.phase==='done')h+=pDone();
+  h+='</div></div>';
+  if(S.sos)h+=sosSheet();
+  if(S.okCheck)h+=okSheet();
+  el.innerHTML=h;
+  frameUpdate();
+  const m=document.getElementById('pMsgs');if(m)m.scrollTop=m.scrollHeight;
+}
+function pIdle(rec){
+  let h='';const r=S.r,susp=suspOf('ana');
+  if(susp)h+=`<div class="alert bad"><b>Tu cuenta está suspendida (${durLabel(susp.dur)})</b><span style="font-size:13px">Motivo: ${esc(susp.motivo)}. Puedes apelar dentro de 7 días.</span></div>`;
+  if(S.penalty){const d=byId(S.penalty.driverId);
+    h+=`<div class="alert bad"><b>Tienes una penalidad de ${soles(S.penalty.amount)} con ${esc(d.name)}</b><span style="font-size:13px">${esc(S.penalty.reason)}. Págale directo por Yape o Plin; no podrás pedir otra moto hasta que confirme.</span>
+    <div class="qr">${qrSVG(d.plate)}<div style="font-size:13px"><b>${esc(d.name)}</b><br>Yape: <span class="mono">${d.phone}</span><br><span class="muted">QR de ejemplo</span></div></div>
+    ${S.penalty.status==='pendiente'?`<button class="btn sm danger" data-a="penPaid">Ya pagué ${soles(S.penalty.amount)}</button>`:`<span class="tag warn">Esperando que ${esc(first(d.name))} confirme el pago</span>`}</div>`;}
+  const opts=sel=>PLACES.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.n)}</option>`).join('');
+  const near=nearbyShown().length;
+  h+=`<div class="pts"><span class="dot a"></span><div class="field"><label for="pFrom">Recojo</label><select id="pFrom">${opts(S.from)}</select></div><span class="dot b"></span><div class="field"><label for="pTo">Destino</label><select id="pTo">${opts(S.to)}</select></div></div>
+  <div class="routeinfo"><span class="mono">${r.km.toFixed(2)} km</span><span>~${r.min} min</span>${r.via.length?`<span>vía ${esc(r.via.join(', '))}</span>`:''}</div>
+  ${near?`<p class="note"><b style="color:var(--ink)">${near} ${near===1?'moto libre':'motos libres'}</b> a 1.5 km o menos. Solo te mostramos motos cercanas.</p>`:`<div class="alert info" style="font-size:13px">No hay motos cerca en este momento. Si pides, ampliaremos la búsqueda hasta 3 km.</div>`}`;
+  h+=fareBox(rec,'Tu oferta');
+  h+=`<button class="toggle ${S.prefFem?'on':''}" data-a="prefFem"><span>Prefiero conductora<small>Si no hay cerca, te mostramos las motos más cercanas</small></span><i></i></button>
+  <button class="toggle ${S.forOther?'on':''}" data-a="forOther"><span>Es para otra persona<small>Le compartes el conductor y el PIN por WhatsApp</small></span><i></i></button>
+  ${S.forOther?`<div class="grid2"><div class="field"><label for="oName">Nombre de quien viaja</label><input id="oName" placeholder="Ej. Mamá" value="${esc(S.other.name)}"></div><div class="field"><label for="oPhone">Su celular</label><input id="oPhone" placeholder="9xx xxx xxx" value="${esc(S.other.phone)}"></div></div>`:''}
+  <div class="field"><span class="lbl">Pagaré con</span><div class="chips">${['Efectivo','Yape','Plin'].map(m=>`<button class="chip ${S.pay===m?'on':''}" data-a="pay" data-v="${m}">${m}</button>`).join('')}</div></div>
+  <button class="btn primary" data-a="request" ${S.from===S.to||S.penalty||susp?'disabled':''}>Buscar moto por ${soles(S.fare)}</button>
+  <p class="note">El pago se hace directo al conductor, fuera de la app.</p>`;
+  h+=S.sugOpen?`<div class="alert info"><b>Envíanos una sugerencia</b><div class="field"><label for="sugCat">Tema</label><select id="sugCat">${['App','Precios','Conductores','Seguridad','Otro'].map(c=>`<option ${S.sug.cat===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field"><label for="sugText">Tu sugerencia</label><textarea id="sugText" rows="3" placeholder="¿Qué mejorarías?">${esc(S.sug.text)}</textarea></div><div class="btnrow"><button class="btn sm" data-a="sugToggle">Cancelar</button><button class="btn sm primary" data-a="sugSend">Enviar</button></div></div>`:`<button class="linkbtn" data-a="sugToggle">Enviar una sugerencia</button>`;
+  return h;
+}
+function fareBox(rec,label){
+  const {lo,hi}=fareBounds(),diff=S.fare-rec;
+  const t=Math.abs(diff)<0.05?'<span class="tag good">tarifa recomendada</span>':diff<0?'<span class="tag bad">menos conductores aceptarán</span>':'<span class="tag warn">más rápido encontrar moto</span>';
+  return `<div class="fare"><small>${label}</small><div class="row"><button class="stepper" data-a="fare" data-v="-0.5" aria-label="Bajar 50 céntimos" ${S.fare-0.5<lo-1e-9?'disabled':''}>−</button><span class="amt">${soles(S.fare)}</span><button class="stepper" data-a="fare" data-v="0.5" aria-label="Subir 50 céntimos" ${S.fare+0.5>hi+1e-9?'disabled':''}>+</button></div>
+  ${S.clock==='night'?'<span class="tag warn">Incluye S/ 2.00 de tarifa nocturna (11 p. m. a 4:30 a. m.)</span>':''}${t}
+  ${S.phase==='searching'?'<button class="btn sm" data-a="resend">Enviar nueva oferta</button>':''}</div>`;
+}
+function pSearching(rec){
+  let h=`<div class="pulse"><i></i>Buscando ${S.femPhase?'conductoras':'motos'} a ${S.radius} km o menos…</div>`;
+  if(S.searchNote)h+=`<div class="alert warn" style="font-size:13px">${esc(S.searchNote)}</div>`;
+  h+=fareBox(rec,'Puedes subir tu oferta para que más conductores acepten');
+  const all=sortedOffers(),acc=all.filter(o=>o.price<=S.fare),ctr=all.filter(o=>o.price>S.fare);
+  h+='<div class="list">';
+  if(!all.length)h+='<p class="note">Las ofertas aparecerán aquí. Primero verás a los conductores que acepten tu precio.</p>';
+  if(acc.length){
+    h+=`<div class="acc-h">${acc.length===1?'¡Un conductor aceptó tu oferta!':`¡${acc.length} conductores aceptaron tu oferta!`}</div>`;
+    for(const o of acc){const d=byId(o.driverId);
+      h+=`<div class="offer big ${o.fresh?'new':''}"><div class="av">${initials(d.name)}</div>
+      <div><b>${esc(d.name)}</b> ${rk(d.rank)}<div class="meta">★ ${d.rating} · ${d.trips} viajes</div><div class="meta">${esc(d.moto)} ${esc(d.color.toLowerCase())} · llega en ${o.eta} min</div></div>
+      <div class="price">${soles(o.price)}</div>
+      <div class="acts"><button class="btn sm" data-a="reject" data-v="${o.driverId}">Rechazar</button><button class="btn primary" data-a="accept" data-v="${o.driverId}">Aceptar a ${esc(first(d.name))}</button></div></div>`;o.fresh=false;}
+  }
+  if(ctr.length){
+    h+=`<div class="lbl" style="margin-top:4px">Contraofertas: piden más que tu oferta</div>`;
+    for(const o of ctr){const d=byId(o.driverId);
+      h+=`<div class="offer ${o.fresh?'new':''}"><div class="av">${initials(d.name)}</div>
+      <div><b>${esc(d.name)}</b> ${rk(d.rank)}<div class="meta">★ ${d.rating} · ${esc(d.moto)} · llega en ${o.eta} min</div></div>
+      <div><div class="price">${soles(o.price)}</div><div style="text-align:right"><span class="tag warn">+${soles(o.price-S.fare)}</span></div></div>
+      <div class="acts"><button class="btn sm" data-a="reject" data-v="${o.driverId}">Rechazar</button><button class="btn sm" data-a="accept" data-v="${o.driverId}">Aceptar ${soles(o.price)}</button></div></div>`;o.fresh=false;}
+  }
+  return h+'</div><button class="btn" data-a="cancel">Cancelar solicitud</button>';
+}
+function pTrip(){
+  const d=byId(S.driverId);let h=`<div class="drvcard"><div class="av" style="width:46px;height:46px">${initials(d.name)}</div><div><b>${esc(d.name)}</b> ${rk(d.rank)}<div style="font-size:13px" class="muted">★ ${d.rating} · ${esc(d.moto)} · ${esc(d.color)}</div><span class="plate">${d.plate}</span></div></div>`;
+  if(S.forOther&&S.other.name)h+=`<div class="alert info" style="font-size:13px">Viaja <b>${esc(S.other.name)}</b>. Compártele el conductor y el PIN.</div>`;
+  h+=`<div><div id="p-status" style="font-weight:700;margin-bottom:6px"></div><div class="progress"><i id="p-bar"></i></div></div>`;
+  if(S.phase==='waiting'||S.phase==='enroute')h+=`<div class="pin"><div><div class="lbl">PIN del viaje</div><span style="font-size:12px" class="muted">Díselo al conductor al subir</span></div><b>${S.pin}</b></div>`;
+  if(S.phase==='waiting'){
+    h+=`<div class="alert warn" style="font-size:13px"><span id="p-wait"></span><span id="p-recargo"></span></div>`;
+    if(S.driverId!=='me')h+=`<button class="btn primary" data-a="boarded">Ya subí: ${esc(first(d.name))} ingresa el PIN</button>`;
+    else h+=`<p class="note">Luis eres tú: escribe este PIN en la app del conductor para iniciar el viaje.</p>`;
+    h+=S.confirmCancel?`<div class="alert bad"><b>¿Cancelar el viaje?</b><span style="font-size:13px">${esc(first(d.name))} ya llegó. Se te aplicará una penalidad de ${soles(PENALTY)} que le pagarás directo por Yape o Plin.</span><div class="btnrow"><button class="btn sm" data-a="noCancel">No, sigo esperando</button><button class="btn sm danger" data-a="yesCancel">Sí, cancelar</button></div></div>`:`<button class="btn" data-a="askCancel">Cancelar viaje</button>`;
+  }
+  if(S.phase==='enroute')h+=`<button class="btn" data-a="cancelEarly">Cancelar viaje (sin penalidad)</button>`;
+  if(S.phase==='trip')h+=`<button class="btn sm" data-a="simStop" ${S.okCheck?'disabled':''}>Demo: simular moto detenida 7 min</button>`;
+  h+=`<div class="btnrow"><a class="btn" href="${waLink()}" target="_blank" rel="noopener">${S.forOther&&S.other.name?'Enviar a '+esc(first(S.other.name))+' por WhatsApp':'Compartir viaje por WhatsApp'}</a><button class="btn danger" data-a="sos">SOS</button></div>`;
+  h+=chatHTML('p',first(d.name));
+  h+=`<dl class="kv"><dt>Tarifa acordada</dt><dd>${soles(S.finalFare)}</dd>${S.nightApplied?'<dt>Incluye tarifa nocturna</dt><dd>S/ 2.00</dd>':''}<dt>Recargo por espera</dt><dd id="p-rec2">${soles(S.recargo)}</dd><dt>Pago</dt><dd>${S.pay}</dd></dl>`;
+  return h;
+}
+function pDone(){
+  const d=byId(S.driverId),total=S.finalFare+S.recargo;
+  let h=`<h2 style="font-size:22px">Llegaste a ${esc(place(S.to).s)}</h2>
+  <dl class="kv"><dt>Tarifa acordada</dt><dd>${soles(S.finalFare)}</dd>${S.recargo?`<dt>Recargo por espera</dt><dd>${soles(S.recargo)}</dd>`:''}<dt class="tot">Total a pagar</dt><dd class="tot">${soles(total)}</dd></dl>`;
+  h+=S.pay==='Efectivo'?`<div class="alert warn">Paga <b>${soles(total)}</b> en efectivo a ${esc(first(d.name))}.</div>`:`<div class="alert warn"><span>Paga <b>${soles(total)}</b> por ${S.pay} a ${esc(first(d.name))}.</span><div class="qr">${qrSVG(d.plate)}<div style="font-size:13px"><b>${esc(d.name)}</b><br>${S.pay}: <span class="mono">${d.phone}</span><br><span class="muted">QR de ejemplo</span></div></div></div>`;
+  h+=`<div class="field" style="align-items:center"><span class="lbl">¿Cómo fue tu viaje?</span><div class="stars">${[1,2,3,4,5].map(n=>`<button aria-label="${n} estrellas" class="${n<=S.stars?'on':''}" data-a="star" data-v="${n}">★</button>`).join('')}</div></div>
+  <div class="field"><label for="pComment">Reseña (opcional)</label><textarea id="pComment" rows="3" placeholder="Cuéntanos sobre el conductor y la moto">${esc(S.comment)}</textarea></div>
+  <button class="btn primary" data-a="review" ${S.stars?'':'disabled'}>Enviar reseña</button>`;
+  return h;
+}
+function waLink(){
+  const d=byId(S.driverId);
+  const msg=S.forOther&&S.other.name
+    ?`Hola ${S.other.name}, te pedí una MotoYa.\nConductor: ${d.name} (★ ${d.rating})\nMoto: ${d.moto} ${d.color} · Placa ${d.plate}\nPIN: ${S.pin} (díselo al conductor al subir)\nComparte tu ubicación en tiempo real de WhatsApp conmigo mientras viajas.`
+    :`Estoy viajando con MotoYa\nConductor: ${d.name}\nMoto: ${d.moto} ${d.color} · Placa ${d.plate}\nDe ${place(S.from).n} a ${place(S.to).n}\nSalí a las ${clockTxt()}. Te comparto mi ubicación en tiempo real por WhatsApp.`;
+  return 'https://wa.me/?text='+encodeURIComponent(msg);
+}
+function sosSheet(){
+  const d=byId(S.driverId);const nums=[['Policía Nacional','105'],['SAMU (emergencias médicas)','106'],['Bomberos','116'],['Mi contacto: Mamá','966 111 222']];
+  return `<div class="overlay"><div class="card"><h2 style="font-size:22px;color:var(--danger)">${S.sosAuto?'SOS activado automáticamente':'Emergencia'}</h2>
+  <p class="note" style="font-size:13px">${S.sosAuto?'No respondiste al aviso "¿Todo bien?". ':''}Soporte ya recibió tu ubicación en vivo, el conductor${d?` (${esc(d.name)}, placa ${d.plate})`:''} y la ruta. Tus contactos de emergencia reciben un SMS con los datos y tu ubicación.</p>
+  ${nums.map(([n,v])=>`<div class="sosnum"><div><div style="font-size:13px" class="muted">${n}</div><b class="mono">${v}</b></div><a class="btn sm danger" href="tel:${v.replace(/\s/g,'')}">Llamar</a></div>`).join('')}
+  <button class="btn" data-a="sosclose">Cerrar</button></div></div>`;
+}
+function okSheet(){
+  return `<div class="overlay"><div class="card"><h2 style="font-size:22px">¿Todo bien?</h2><p class="note" style="font-size:13px">Tu moto está detenida hace más de 7 minutos. Si no respondes, activaremos el SOS en <b id="ok-left">60</b> s.</p>
+  <div class="btnrow"><button class="btn drv" data-a="okFine">Estoy bien</button><button class="btn danger" data-a="okHelp">Necesito ayuda</button></div><p class="note">Demo: la cuenta atrás va 10 veces más rápido.</p></div></div>`;
+}
+
+/* ================= conductor ================= */
+function renderD(){
+  const el=document.getElementById('dScreen'),m=S.me;
+  let h=sbar()+`<div class="appbar"><div class="who"><div class="av" style="background:var(--driver-soft)">LG</div><div style="min-width:0"><b>${first(ME.name)}</b> ${rk(ME.rank)}<small><span class="plate" style="font-size:11px;padding:0 5px;border-width:1.5px">${ME.plate}</span> · saldo <span class="mono">${soles(m.balance)}</span></small></div></div>
+  <button class="switch ${m.online&&!isSusp('me')?'on':''}" data-a="online" ${isSusp('me')?'disabled':''}><i></i>${m.online&&!isSusp('me')?'En línea':'Desconectado'}</button></div>`;
+  if(S.launch)h+=`<div class="banner">Mes de lanzamiento: sin comisión ni recarga hasta el ${LAUNCH_END}</div>`;
+  h+=`<nav class="itabs">${[['req','Viajes'],['bal','Saldo'],['rank','Rango'],['reg','Registro']].map(([k,l])=>`<button class="${m.tab===k?'on':''}" data-a="dtab" data-v="${k}">${l}</button>`).join('')}</nav><div class="scroll">`;
+  h+=m.tab==='req'?dReq():m.tab==='bal'?dBal():m.tab==='rank'?dRank():dReg();
+  el.innerHTML=h+'</div>';
+  frameUpdate();
+  const mm=document.getElementById('dMsgs');if(mm)mm.scrollTop=mm.scrollHeight;
+}
+function dReq(){
+  const m=S.me,c=commission(S.r.km),A=place(S.from),B=place(S.to);
+  const susp=suspOf('me');
+  if(susp)return `<div class="sheet"><div class="alert bad"><b>Tu cuenta está suspendida · ${durLabel(susp.dur)}</b><span style="font-size:13px">Motivo: ${esc(susp.motivo)}. No puedes conectarte mientras dure. Tu saldo se conserva.</span>${susp.appeal?`<span class="tag warn">Apelación ${susp.appeal}</span>`:`<button class="btn sm" data-a="appeal">Apelar la sanción</button>`}</div></div>`;
+  let pen='';
+  if(S.penalty&&S.penalty.driverId==='me')pen=`<div class="alert good"><b>Penalidad a tu favor: ${soles(S.penalty.amount)}</b><span style="font-size:13px">Ana debe pagarte por Yape o Plin. ${S.penalty.status==='pagada'?'Ella indica que ya pagó.':'Aún no indica el pago.'}</span><button class="btn sm drv" data-a="penConfirm">Recibí la penalidad</button></div>`;
+  if(!m.online)return `<div class="sheet">${pen}<div class="alert warn">Estás desconectado. Activa "En línea" para recibir solicitudes cercanas.</div></div>`;
+  const mine=S.driverId==='me';
+  if(mine&&S.phase==='enroute')return mapSVG('dm',{route:true,mover:true})+`<div class="sheet"><div id="d-status" style="font-weight:700">Ve a recoger a Ana en ${esc(A.s)}</div><div class="progress"><i id="d-bar"></i></div>
+    <button class="btn drv" data-a="arrived" ${S.arrived?'':'disabled'}>${S.arrived?'Llegué':'Llegué (se activa a 100 m del punto)'}</button>${chatHTML('d','Ana')}</div>`;
+  if(mine&&S.phase==='waiting')return mapSVG('dm',{route:true,mover:true})+`<div class="sheet"><div class="alert warn" style="font-size:13px"><span id="d-wait"></span><span id="d-recargo"></span></div>
+    <div class="field"><label for="dPin">PIN que te dice la pasajera</label><input id="dPin" class="mono" inputmode="numeric" maxlength="4" placeholder="4 dígitos" value="${esc(m.pinIn)}" style="font-size:22px;letter-spacing:.3em;text-align:center"></div>
+    <button class="btn drv" data-a="dStart">Iniciar viaje</button>${m.pinTries?`<p class="note" style="color:var(--danger)">PIN incorrecto (${m.pinTries} de 3 intentos).</p>`:''}
+    <button class="btn" data-a="noShow" ${S.noShowReady?'':'disabled'}>${S.noShowReady?'Pasajero no se presentó':'"No se presentó" se activa a los 10 min'}</button>${chatHTML('d','Ana')}</div>`;
+  if(mine&&S.phase==='trip')return mapSVG('dm',{route:true,mover:true})+`<div class="sheet"><div id="d-status" style="font-weight:700">Llevando a Ana a ${esc(B.s)}</div><div class="progress"><i id="d-bar"></i></div>
+    <dl class="kv"><dt>Cobrar</dt><dd>${soles(S.finalFare+S.recargo)} · ${S.pay}</dd><dt>Comisión MotoYa</dt><dd>${S.launch?'S/ 0.00 (lanzamiento)':'− '+soles(c)}</dd></dl>${chatHTML('d','Ana')}</div>`;
+  if(mine&&S.phase==='done')return `<div class="sheet">${pen}<div class="alert good"><b>Viaje terminado</b><span>Cobra ${soles(S.finalFare+S.recargo)} por ${S.pay}.${S.recargo?` Incluye ${soles(S.recargo)} de recargo por espera.`:''} ${S.launch?`Comisión S/ 0.00 por el mes de lanzamiento (habría sido ${soles(c)}).`:`Se descontó ${soles(c)} de comisión.`}</span></div></div>`;
+  if(S.phase==='searching'&&candidates().some(d=>d.id==='me')){
+    const blk=meBlocked();
+    let h=mapSVG('dm',{route:true})+`<div class="sheet">${pen}<div class="req"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-family:var(--display);font-size:17px">Nueva solicitud</b><span class="tag">${dist(ME,A).toFixed(1)} km · ${etaMin(ME,A)} min</span></div>
+    <div class="pts"><span class="dot a"></span><span>${esc(A.n)}</span><span class="dot b"></span><span>${esc(B.n)}</span></div>
+    <dl class="kv"><dt>Pasajera</dt><dd>Ana · ★ ${ANA.rating}</dd><dt>Recorrido</dt><dd>${S.r.km.toFixed(2)} km · ~${S.r.min} min</dd><dt>Ofrece</dt><dd style="font-size:18px">${soles(S.fare)}</dd>${S.clock==='night'?'<dt>Incluye nocturna</dt><dd>S/ 2.00</dd>':''}<dt>Pago</dt><dd>${S.pay}</dd><dt>Comisión MotoYa</dt><dd>${S.launch?'S/ 0.00':soles(c)}</dd></dl>`;
+    if(blk)h+=`<div class="alert bad"><span>Saldo insuficiente: esta solicitud requiere ${soles(c)} de comisión y tienes ${soles(m.balance)}. Recarga para recibir solicitudes.</span><button class="btn sm drv" data-a="dtab" data-v="bal">Recargar saldo</button></div>`;
+    else if(m.myOffer!=null)h+=`<div class="alert warn">Enviaste ${soles(m.myOffer)}. Esperando que la pasajera elija…</div>`;
+    else h+=`<button class="btn drv" data-a="dAccept">Aceptar ${soles(S.fare)}</button><div class="btnrow"><button class="btn sm" data-a="dCounter" data-v="0.5">Ofrecer ${soles(S.fare+0.5)}</button><button class="btn sm" data-a="dCounter" data-v="1">Ofrecer ${soles(S.fare+1)}</button></div>`;
+    return h+'</div></div>';
+  }
+  if(S.driverId&&!mine&&m.myOffer!=null&&S.phase!=='idle')return `<div class="sheet">${pen}<div class="alert warn">La pasajera eligió a otro conductor. Sigue en línea para la próxima solicitud.</div></div>`;
+  return mapSVG('dm',{drivers:[...SIM,ME].filter(d=>!isSusp(d.id)),self:true})+`<div class="sheet">${pen}<p style="margin:0;font-weight:600">Sin solicitudes por ahora</p><p class="note">Te llegará una notificación cuando un pasajero a 1.5 km o menos pida una moto.</p>
+  <dl class="kv"><dt>Viajes hoy</dt><dd>6</dd><dt>Ganado hoy (aprox.)</dt><dd>S/ 48.60</dd><dt>Comisiones hoy</dt><dd>${S.launch?'S/ 0.00':'S/ 7.00'}</dd></dl></div>`;
+}
+function dBal(){
+  const m=S.me,pend=S.recharges.filter(r=>r.who===ME.name&&r.status==='pendiente');
+  return `<div class="sheet"><div class="bal"><span style="font-size:13px;opacity:.75">Saldo para comisiones</span><span class="n">${soles(m.balance)}</span><span style="font-size:12px;opacity:.75">S/ 1.00 por cada 3 km de viaje</span></div>
+  ${S.launch?`<div class="alert good" style="font-size:13px">Durante el mes de lanzamiento no necesitas saldo. Desde el ${LAUNCH_END} se exige saldo para recibir solicitudes.</div>`:''}
+  ${pend.length?`<div class="alert warn">Recarga de ${soles(pend[0].amount)} en revisión por soporte (8:00 a 20:00).</div>`:''}
+  <h3 style="font-size:16px">Recargar</h3><div class="chips">${[10,20,50].map(v=>`<button class="chip ${m.amount===v?'on':''}" data-a="amount" data-v="${v}">S/ ${v}</button>`).join('')}</div>
+  <p class="note" style="font-size:13px">1. Yapea o plinea <b>S/ ${m.amount}</b> a <b class="mono">965 479 649</b> (MotoYa).<br>2. Escribe el código de operación y sube la captura.</p>
+  <div class="field"><label for="rOp">Código de operación</label><input id="rOp" placeholder="Ej. 04418273" value="${esc(m.op)}"></div>
+  <div class="field"><label for="rFile">Captura del pago</label><input id="rFile" type="file" accept="image/*"></div>
+  <button class="btn drv" data-a="recharge">Enviar recarga a revisión</button>
+  <h3 style="font-size:16px">Movimientos</h3><div>${m.movs.map(x=>`<div class="mov"><span>${esc(x.t)}</span><span class="mono" style="color:${x.a<0?'var(--danger)':x.a>0?'var(--driver)':'var(--muted)'}">${x.a<0?'−':x.a>0?'+':''} ${soles(Math.abs(x.a))}</span></div>`).join('')}</div></div>`;
+}
+function dRank(){
+  const rows=[['Viajes terminados','300 o más',ME.trips,ME.trips>=300],['Calificación promedio','4.8 o más','★ '+ME.rating,ME.rating>=4.8],['Cancelaciones tras aceptar','5% o menos',ME.cancel+'%',ME.cancel<=5],['Sanciones en 90 días','Ninguna',S.sanctions.some(s=>s.userId==='me')?'Sí':'0',!S.sanctions.some(s=>s.userId==='me')]];
+  return `<div class="sheet"><div class="alert info" style="align-items:flex-start"><span class="lbl">Tu rango</span><span style="font:800 28px var(--display)">${RANK[ME.rank]}</span><span style="font-size:13px">Te falta bajar tus cancelaciones de ${ME.cancel}% a 5% para subir a <b>Oro</b>. Se recalcula cada lunes.</span></div>
+  <h3 style="font-size:15px">Requisitos para Oro</h3><table class="reqs">${rows.map(r=>`<tr><td>${r[0]}<br><span class="muted" style="font-size:12px">${r[1]}</span></td><td class="${r[3]?'ok':'no'}">${r[2]} ${r[3]?'✓':'✗'}</td></tr>`).join('')}</table>
+  <h3 style="font-size:15px">Beneficios por rango</h3>
+  <dl class="kv" style="grid-template-columns:auto 1fr"><dt>${rk('nuevo')}</dt><dd style="text-align:left;font-weight:500">Etiqueta "Nuevo" para el pasajero</dd><dt>${rk('bronce')}</dt><dd style="text-align:left;font-weight:500">Insignia en tus ofertas</dd><dt>${rk('plata')}</dt><dd style="text-align:left;font-weight:500">Recibes las solicitudes 2 s antes que Bronce</dd><dt>${rk('oro')}</dt><dd style="text-align:left;font-weight:500">Recibes primero, sales primero a igual precio, soporte prioritario</dd></dl></div>`;
+}
+function dReg(){
+  const m=S.me;
+  if(m.editing){
+    const e=m.edit,f=(id,l,ph,t='text')=>`<div class="field"><label for="e_${id}">${l}</label><input id="e_${id}" data-edit="${id}" type="${t}" placeholder="${ph}" value="${esc(e[id])}"></div>`;
+    const doc=(id,l)=>`<div class="doc"><span>${l}</span><span class="tag">si cambió</span><input id="ed_${id}" type="file" accept="image/*,application/pdf"></div>`;
+    return `<div class="sheet"><div class="alert info" style="font-size:13px"><b>Modificar mis datos</b><span>Los cambios pasan a revisión de soporte. Mientras tanto sigues trabajando con tus datos aprobados.</span></div>
+    <dl class="kv"><dt>Nombre</dt><dd>${esc(ME.name)}</dd><dt>DNI</dt><dd class="mono">${ME.dni}</dd></dl>
+    <p class="note">Para cambiar tu nombre o DNI, comunícate con soporte.</p>
+    ${f('phone','Celular','9xx xxx xxx','tel')}
+    <h3 style="font-size:16px">Tu moto</h3><div class="grid2">${f('marca','Marca','Honda')}${f('modelo','Modelo','CB190R')}${f('color','Color','Roja')}${f('plate','Placa','1234-5A')}${f('anio','Año','2022')}${f('soat','SOAT vence','','date')}</div>
+    <button class="toggle ${e.casco?'on':''}" data-a="editCasco"><span>Llevo casco para el pasajero</span><i></i></button>
+    <h3 style="font-size:16px">Documentos nuevos</h3><p class="note">Sube solo los que cambiaron. Si cambias de moto o de placa, sube la tarjeta de propiedad y la foto de la moto.</p>
+    <div class="docs">${doc('soat','SOAT nuevo')}${doc('tarjeta','Tarjeta de propiedad (SUNARP)')}${doc('foto','Foto de la moto con placa visible')}${doc('qr','QR de Yape o Plin')}</div>
+    <div class="btnrow"><button class="btn" data-a="editCancel">Cancelar</button><button class="btn drv" data-a="editSend">Enviar a revisión</button></div></div>`;
+  }
+  const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
+  let h=`<div class="sheet"><div class="alert good"><b>Registro aprobado</b><span style="font-size:13px">Aprobado por soporte el ${ME.approvedOn}. Tus datos no se pueden editar directamente.</span></div>`;
+  if(m.review==='pendiente')h+=`<div class="alert warn" style="font-size:13px"><b>Cambios en revisión</b><span>Soporte está revisando tus cambios (${esc(m.reviewChanges.join(', '))}). Sigues trabajando con los datos aprobados.</span></div>`;
+  if(m.review==='rechazada')h+=`<div class="alert bad" style="font-size:13px"><b>Tus cambios fueron rechazados</b><span>Sigues con tus datos aprobados. Revisa los documentos y vuelve a enviarlos.</span></div>`;
+  h+=`<h3 style="font-size:16px">Mis datos</h3><dl class="kv">${row('Nombre',esc(ME.name))}${row('DNI',`<span class="mono">${ME.dni}</span>`)}${row('Celular',`<span class="mono">${ME.phone}</span>`)}</dl>
+  <h3 style="font-size:16px">Mi moto</h3><dl class="kv">${row('Moto',esc(ME.moto))}${row('Color',esc(ME.color))}${row('Placa',`<span class="plate" style="font-size:13px">${esc(ME.plate)}</span>`)}${row('Año',esc(ME.anio))}${row('SOAT vence',esc(ME.soat))}${row('Casco para pasajero',ME.casco?'Sí':'No')}</dl>
+  <h3 style="font-size:16px">Documentos</h3><div class="checks">${['DNI','Licencia B-IIb','SOAT','Tarjeta de propiedad','Foto de la moto','QR Yape/Plin'].map(d=>`<span class="ok">${d}</span>`).join('')}</div>
+  <button class="btn drv" data-a="editStart" ${m.review==='pendiente'?'disabled':''}>${m.review==='pendiente'?'Esperando la revisión de tus cambios':'Modificar y enviar a revisión'}</button></div>`;
+  return h;
+}
+
+/* ================= soporte ================= */
+const ROLES={agente:'Agente',admin:'Administrador',dueno:'Dueño'};
+const ROLE_DUR={agente:['adv','1','3'],admin:['adv','1','3','7','30'],dueno:['adv','1','3','7','30','perm']};
+const NIVEL={leve:{n:'Leve',durs:['adv']},moderada:{n:'Moderada',durs:['1','3','7']},grave:{n:'Grave',durs:['30','perm']},muygrave:{n:'Muy grave',durs:['perm']}};
+function durLabel(d){return{adv:'Advertencia','1':'1 día','3':'3 días','7':'7 días','30':'30 días',perm:'Permanente'}[d];}
+const can={ln:()=>S.role!=='agente',lnRemove:()=>S.role==='dueno',appeal:()=>S.role!=='agente',config:()=>S.role==='dueno',finance:()=>S.role==='dueno'};
+function renderS(){
+  const el=document.getElementById('sPanel');
+  const openSOS=S.sosLog.filter(x=>x.status==='abierta').length,openCases=S.cases.filter(c=>c.status==='abierto').length;
+  const pendRegs=S.regs.filter(r=>r.status==='pendiente').length,pendRc=S.recharges.filter(r=>r.status==='pendiente').length,appeals=S.sanctions.filter(s=>s.appeal==='pendiente').length;
+  const tabs=[['tablero','Tablero',openSOS+openCases],['conductores','Conductores',pendRegs],['recargas','Recargas',pendRc],['sanciones','Sanciones',appeals],['buzon','Buzón',0],['config','Configuración',0]];
+  let h=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:end"><div><h2>Soporte MotoYa</h2><p class="muted" style="margin:4px 0 0;font-size:14px">Cada acción queda en el historial con quién, qué y cuándo.</p></div>
+  <div class="roles"><span class="muted">Ver como:</span>${Object.entries(ROLES).map(([k,v])=>`<button class="chip ${S.role===k?'on':''}" data-a="role" data-v="${k}">${v}</button>`).join('')}</div></div>
+  <nav class="stabs">${tabs.map(([k,l,n])=>`<button class="${S.sTab===k?'on':''}" data-a="stab" data-v="${k}">${l}${n?` <span class="count">${n}</span>`:''}</button>`).join('')}</nav>`;
+  h+={tablero:sTablero,conductores:sConductores,recargas:sRecargas,sanciones:sSanciones,buzon:sBuzon,config:sConfig}[S.sTab]();
+  el.innerHTML=h;
+}
+function sTablero(){
+  const online=[...SIM].filter(d=>!isSusp(d.id)).length+(S.me.online&&!isSusp('me')?1:0);
+  let h=`<div class="stats"><div class="stat"><b>${S.stats.trips}</b><span>viajes hoy</span></div>
+  <div class="stat"><b class="mono">${S.launch?'S/ 0':'S/ '+S.stats.comm}</b><span>${S.launch?`comisión (habría sido S/ ${S.stats.commWould})`:'comisiones hoy'}</span></div>
+  <div class="stat"><b>${online}</b><span>conductores en línea</span></div>
+  <div class="stat"><b>${S.phase==='searching'?1:0}</b><span>solicitudes sin respuesta</span></div></div>`;
+  h+=`<div><h3>Alertas SOS</h3><div class="list" style="margin-top:8px">`;
+  if(!S.sosLog.length)h+='<p class="note">Sin alertas. Si nadie toma una alerta en 2 minutos, te llega una notificación con sonido de alarma.</p>';
+  for(const a of S.sosLog)h+=`<div class="item sos"><div class="head"><div><b>${esc(a.who)}</b> ${a.auto?'<span class="tag bad">automático: no respondió "¿Todo bien?"</span>':'<span class="tag bad">activado por el pasajero</span>'}<div class="note">Conductor ${esc(a.driver)} · placa ${esc(a.plate)} · ${esc(a.where)}</div></div>${a.status==='abierta'?`<button class="btn sm danger" data-a="sosTake" data-v="${a.id}">Tomar alerta</button>`:'<span class="tag good">atendida</span>'}</div></div>`;
+  h+=`</div></div><div><h3>Casos automáticos</h3><div class="list" style="margin-top:8px">`;
+  if(!S.cases.length)h+='<p class="note">Sin casos.</p>';
+  for(const c of S.cases){const u=byId(c.user);h+=`<div class="item"><div class="head"><div><b>${esc(c.kind)}</b> · ${esc(u.name)}<div class="note">${esc(c.text)}</div></div>${c.status==='abierto'?`<div class="btnrow"><button class="btn sm" data-a="caseClose" data-v="${c.id}">Descartar</button><button class="btn sm drv" data-a="caseSanction" data-v="${c.id}">Sancionar</button></div>`:`<span class="tag">${c.status}</span>`}</div></div>`;}
+  return h+'</div></div>';
+}
+function sConductores(){
+  const docN={dni:'DNI',lic:'Licencia B-IIb',soat:'SOAT',tarjeta:'Tarjeta de propiedad',foto:'Foto de la moto',qr:'QR Yape/Plin'};
+  let h=`<div><h3>Registros por revisar</h3><div class="list" style="margin-top:8px">`;
+  for(const r of S.regs){const soatOk=r.soat&&r.soat>='2026-09-23';
+    const st=r.status==='pendiente'?'<span class="tag warn">pendiente</span>':r.status==='aprobado'?'<span class="tag good">aprobado</span>':'<span class="tag bad">rechazado</span>';
+    const inBL=S.blacklist.some(b=>b.valor===r.dni||b.valor===r.placa);
+    h+=`<div class="item"><div class="head"><div><b>${esc(r.name)}</b> ${r.kind==='mod'?'<span class="tag warn">modificación</span>':r.sex==='F'?'<span class="tag">conductora</span>':''}<div class="note">DNI ${esc(r.dni)} · ${esc(r.moto)} · ${esc(r.color)} · ${esc(r.anio)}</div>${r.kind==='mod'?`<div class="note"><b>Cambió:</b> ${esc(r.changes.join(', '))}. Sigue trabajando con sus datos aprobados hasta que decidas.</div>`:''}</div><div style="display:flex;gap:6px;align-items:center"><span class="plate">${esc(r.placa)}</span>${st}</div></div>
+    ${inBL?'<div class="alert bad" style="font-size:13px">Coincide con la lista negra: el registro se bloqueó automáticamente.</div>':''}
+    <div class="checks">${Object.keys(docN).map(k=>`<span class="${r.docs[k]?'ok':'no'}">${docN[k]}</span>`).join('')}<span class="${soatOk?'ok':'no'}">SOAT ${r.soat?'vence '+r.soat:'sin fecha'}</span><span class="${r.titular?'ok':'no'}">Titular = conductor</span><span class="${r.casco?'ok':'no'}">Casco para pasajero</span></div>
+    ${r.status==='pendiente'&&!inBL?`<div class="btnrow"><button class="btn sm" data-a="regNo" data-v="${r.id}">Rechazar</button><button class="btn sm drv" data-a="regOk" data-v="${r.id}">Aprobar</button></div>`:''}</div>`;}
+  h+=`</div></div><div><h3>Conductores</h3><div class="tbl" style="margin-top:8px"><table><thead><tr><th>Conductor</th><th>Rango</th><th>Calificación</th><th>Viajes</th><th>Estado</th></tr></thead><tbody>`;
+  for(const d of [ME,...SIM]){const s=suspOf(d.id);h+=`<tr><td>${esc(d.name)}${d.id==='me'?' (tú)':''}<br><span class="mono muted" style="font-size:12px">${d.plate}</span></td><td>${rk(d.rank)}</td><td>★ ${d.rating}</td><td class="mono">${d.trips}</td><td>${s?`<span class="tag bad">suspendido · ${durLabel(s.dur)}</span>`:'<span class="tag good">activo</span>'}</td></tr>`;}
+  return h+'</tbody></table></div></div>';
+}
+function sRecargas(){
+  let h=S.launch?`<div class="alert good" style="font-size:13px">Mes de lanzamiento activo: los conductores no necesitan recargar hasta el ${LAUNCH_END}.</div>`:'';
+  h+=`<div><h3>Recargas de saldo (atención 8:00 a 20:00)</h3><div class="list" style="margin-top:8px">`;
+  for(const r of S.recharges)h+=`<div class="item"><div class="head"><div><b>${esc(r.who)}</b><div class="note">Yape/Plin · op. <span class="mono">${esc(r.op)}</span>${r.file?' · captura adjunta':''}</div></div><b class="mono">${soles(r.amount)}</b></div>
+  ${r.status==='pendiente'?`<div class="btnrow"><button class="btn sm" data-a="rcNo" data-v="${r.id}">Rechazar</button><button class="btn sm drv" data-a="rcOk" data-v="${r.id}">Confirmar pago</button></div>`:`<span class="tag ${r.status==='aprobada'?'good':'bad'}">${r.status}</span>`}</div>`;
+  return h+'</div></div>';
+}
+function sSanciones(){
+  const f=S.sf,users=[ANA,ME,...SIM],allowed=NIVEL[f.nivel].durs.filter(d=>ROLE_DUR[S.role].includes(d));
+  if(!allowed.includes(f.dur))f.dur=allowed[0]||'';
+  const forcedLN=f.nivel==='muygrave';
+  let h=`<div class="alert info"><h3>Aplicar sanción</h3>
+  <div class="form"><div class="field"><label for="sfUser">Usuario</label><select id="sfUser">${users.map(u=>`<option value="${u.id}" ${f.user===u.id?'selected':''}>${esc(u.name)}${u.id==='ana'?' (pasajera)':u.id==='me'?' (conductor, tú)':' (conductor)'}</option>`).join('')}</select></div>
+  <div class="field"><label for="sfNivel">Nivel</label><select id="sfNivel">${Object.entries(NIVEL).map(([k,v])=>`<option value="${k}" ${f.nivel===k?'selected':''}>${v.n}</option>`).join('')}</select></div>
+  <div class="field"><label for="sfDur">Sanción</label><select id="sfDur" ${allowed.length?'':'disabled'}>${allowed.map(d=>`<option value="${d}" ${f.dur===d?'selected':''}>${durLabel(d)}</option>`).join('')||'<option>—</option>'}</select></div>
+  <div class="field"><label for="sfMotivo">Motivo (obligatorio)</label><input id="sfMotivo" placeholder="Ej. Cobró más del precio acordado" value="${esc(f.motivo)}"></div>
+  <button class="toggle full ${f.ln||forcedLN?'on':''}" data-a="sfLN" ${can.ln()&&!forcedLN?'':'disabled'}><span>Agregar a la lista negra<small>${can.ln()?'Bloquea DNI, celular y placa para nuevos registros':'Tu rol solo puede proponerlo'}</small></span><i></i></button></div>
+  ${allowed.length?'':`<p class="note" style="color:var(--danger)">Tu rol (${ROLES[S.role]}) no puede aplicar una sanción de nivel ${NIVEL[f.nivel].n.toLowerCase()}. Pásala al ${S.role==='agente'?'administrador o al dueño':'dueño'}.</p>`}
+  <button class="btn drv" data-a="sfApply" ${allowed.length?'':'disabled'}>Aplicar sanción</button></div>`;
+  h+=`<div><h3>Sanciones</h3><div class="list" style="margin-top:8px">`;
+  if(!S.sanctions.length)h+='<p class="note">Sin sanciones todavía. Prueba sancionar a Luis o a Ana y mira qué pasa en su app.</p>';
+  for(const s of S.sanctions){const canLift=s.status==='activa'&&(s.dur==='perm'?S.role==='dueno':S.role!=='agente');
+    h+=`<div class="item"><div class="head"><div><b>${esc(byId(s.userId).name)}</b> <span class="tag ${s.dur==='adv'?'warn':'bad'}">${durLabel(s.dur)}</span> <span class="tag">${NIVEL[s.nivel].n}</span><div class="note">${esc(s.motivo)} · aplicó: ${ROLES[s.by]}</div></div>${s.status==='activa'?(canLift?`<button class="btn sm" data-a="lift" data-v="${s.id}">Levantar</button>`:''):'<span class="tag">levantada</span>'}</div>
+    ${s.appeal==='pendiente'?`<div class="alert warn" style="font-size:13px"><b>Apelación pendiente</b><span>Debe resolverla alguien distinto de quien sancionó, en 72 h.</span>${can.appeal()?`<div class="btnrow"><button class="btn sm" data-a="apNo" data-v="${s.id}">Mantener</button><button class="btn sm drv" data-a="apYes" data-v="${s.id}">Anular sanción</button></div>`:''}</div>`:''}</div>`;}
+  h+=`</div></div><div><h3>Lista negra</h3><div class="tbl" style="margin-top:8px"><table><thead><tr><th>Dato</th><th>Persona</th><th>Motivo</th><th></th></tr></thead><tbody>`;
+  S.blacklist.forEach((b,i)=>{h+=`<tr><td><span class="tag">${b.tipo}</span> <span class="mono">${esc(b.valor)}</span></td><td>${esc(b.nombre)}</td><td>${esc(b.motivo)}</td><td>${can.lnRemove()?`<button class="btn sm" data-a="lnRemove" data-v="${i}">Quitar</button>`:'<span class="note">Solo el dueño</span>'}</td></tr>`;});
+  return h+'</tbody></table></div></div>';
+}
+function sBuzon(){
+  return `<div><h3>Sugerencias</h3><div class="list" style="margin-top:8px">${S.suggestions.map(s=>`<div class="review"><b>${esc(s.cat)}</b> · ${esc(s.from)}<div class="muted">${esc(s.text)}</div></div>`).join('')||'<p class="note">Sin sugerencias.</p>'}</div></div>
+  <div><h3>Reseñas recientes</h3><div class="list" style="margin-top:8px">${S.reviews.map(v=>`<div class="review"><b>${'★'.repeat(v.stars)}${'☆'.repeat(5-v.stars)}</b> ${esc(v.who)} → ${esc(v.drv)}<div class="muted">${esc(v.text||'Sin comentario')}</div></div>`).join('')}</div></div>
+  <div class="alert info" style="font-size:13px"><b>Libro de reclamaciones</b><span>Desactivado. Se activará con una actualización cuando MotoYa se formalice.</span></div>`;
+}
+function sConfig(){
+  const rows=[['Precio por km','S/ 2.40'],['Tarifa mínima','S/ 3.00'],['Tarifa nocturna','+ S/ 2.00, de 11:00 p. m. a 4:30 a. m.'],['Oferta permitida','70% a 200% de la recomendada'],['Comisión','S/ 1.00 por cada 3 km'],['Radio de búsqueda','1.5 km → 2.5 km → 3 km (cada 20 s)'],['Espera gratis','5 minutos'],['Recargo por espera','S/ 0.50 por minuto'],['Penalidad por cancelar','S/ 3.00, completa para el conductor'],['"No se presentó"','a los 10 minutos'],['Aviso "¿Todo bien?"','detenida 7 min o 500 m fuera de ruta; SOS si no responde en 60 s'],['Versión mínima de la app','1.0.0']];
+  return `${can.config()?'':`<div class="alert warn" style="font-size:13px">Solo el dueño puede cambiar la configuración. Estás viendo como ${ROLES[S.role]}.</div>`}
+  <button class="toggle ${S.launch?'on':''}" data-a="launch" ${can.config()?'':'disabled'}><span>Mes de lanzamiento<small>Sin comisión ni recarga hasta el ${LAUNCH_END}. Apágalo para probar el saldo y las recargas.</small></span><i></i></button>
+  <div class="tbl"><table><thead><tr><th>Regla</th><th>Valor</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>
+  ${can.finance()?`<div class="alert info"><h3>Finanzas del mes (solo dueño)</h3><dl class="kv"><dt>Comisiones cobradas</dt><dd>${soles(S.stats.comm)}</dd><dt>Habrían sido sin lanzamiento</dt><dd>${soles(S.stats.commWould)}</dd><dt>Gastos registrados</dt><dd>S/ 185.00</dd><dt>Fondo de formalización</dt><dd>${soles(S.stats.comm)}</dd></dl></div>`:''}`;
+}
+
+/* ================= bucle de animación ================= */
+function setMover(pos){for(const id of['pm-mover','dm-mover']){const g=document.getElementById(id);if(g)g.setAttribute('transform',`translate(${pos[0]*PX},${pos[1]*PX})`);}}
+function setText(id,t){const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t;}
+function setBar(f){for(const id of['p-bar','d-bar']){const b=document.getElementById(id);if(b)b.style.width=(f*100)+'%';}}
+function frameUpdate(){
+  const now=performance.now(),d=S.driverId&&byId(S.driverId);if(!d)return;
+  if(S.phase==='enroute'&&anim){const A=place(S.from),f=Math.min(1,(now-anim.t0)/anim.dur);setMover([anim.from[0]+(A.x-anim.from[0])*f,anim.from[1]+(A.y-anim.from[1])*f]);setBar(f);
+    const left=Math.max(1,Math.ceil((1-f)*etaMin(d,A)));setText('p-status',f<1?`${first(d.name)} llega en ${left} min`:`${first(d.name)} está en el punto de recojo`);setText('d-status',f<1?`Ve a recoger a Ana en ${A.s} · ${left} min`:'Estás en el punto de recojo');}
+  if(S.phase==='waiting'){const A=place(S.from);setMover([A.x,A.y]);const sim=(now-S.waitStart)/1000*SPEED,free=WAIT_FREE-sim;
+    const rec=sim>WAIT_FREE?Math.floor((sim-WAIT_FREE)/60)*WAIT_RATE:0;
+    if(rec!==S.recargo){S.recargo=rec;setText('p-rec2',soles(rec));}
+    setBar(Math.min(1,sim/WAIT_FREE));
+    const w=free>0?`${first(d.name)} te espera. Espera gratis: ${mmss(free)} (demo: 1 s = 30 s)`:`Pasaron los 5 minutos gratis. Se suma S/ 0.50 por minuto.`;
+    setText('p-status',free>0?`${first(d.name)} llegó`:`${first(d.name)} te está esperando`);setText('p-wait',w);setText('d-wait',free>0?`Espera gratis: ${mmss(free)}`:'Espera gratis terminada.');
+    const rt=rec?`Recargo acumulado: ${soles(rec)}`:'';setText('p-recargo',rt);setText('d-recargo',rt);
+    if(sim>=NOSHOW-120&&sim<NOSHOW&&S.driverId!=='me')setText('p-recargo',`${rt} · A los 10 min el conductor puede cancelar y se te aplicaría la penalidad.`);
+  }
+  if(S.phase==='trip'&&anim){const f=Math.min(1,((S.okCheck?S.okCheck.start:now)-anim.t0)/anim.dur);setMover(along(S.r.path,f));setBar(f);
+    const left=Math.max(1,Math.ceil((1-f)*S.r.min));setText('p-status',`En viaje · llegas en ${left} min`);setText('d-status',`Llevando a Ana a ${place(S.to).s} · ${left} min`);}
+  if(S.okCheck){setText('ok-left',String(Math.max(0,Math.ceil(60-(now-S.okCheck.start)/1000*OK_SPEED))));}
+}
+function loop(){
+  const now=performance.now();
+  frameUpdate();
+  if(S.phase==='enroute'&&anim&&now-anim.t0>=anim.dur&&!S.arrived){S.arrived=true;if(S.driverId==='me'){renderD();toast('Luis: ya puedes marcar "Llegué"');}else markArrived();}
+  if(S.phase==='waiting'){const sim=(now-S.waitStart)/1000*SPEED;
+    if(sim>=NOSHOW&&!S.noShowReady){S.noShowReady=true;if(S.driverId==='me')renderD();else{toast(`${first(byId(S.driverId).name)} canceló: no te presentaste en 10 minutos`);applyPenalty(`${first(byId(S.driverId).name)} esperó 10 minutos y no te presentaste`);}}}
+  if(S.phase==='trip'&&anim&&!S.okCheck&&now-anim.t0>=anim.dur)finishTrip();
+  if(S.okCheck&&(now-S.okCheck.start)/1000*OK_SPEED>=60){closeOk();S.sos=true;S.sosAuto=true;logSOS(true);toast('SOS activado automáticamente');render();}
+
+}
+function closeOk(){if(anim&&S.okCheck)anim.t0+=performance.now()-S.okCheck.start;S.okCheck=null;}
+
+/* ================= eventos ================= */
+function toast(t){const box=document.getElementById('toasts');const n=document.createElement('div');n.className='toast';n.textContent=t;box.appendChild(n);setTimeout(()=>n.remove(),3400);}
+function renderDemo(){
+  document.getElementById('demo').innerHTML=`<span><b>Controles de la demo</b></span><span>Hora: ${[['day','Día · 3:15 p. m.'],['night','Noche · 11:40 p. m.']].map(([k,l])=>`<button class="chip ${S.clock===k?'on':''}" data-a="clock" data-v="${k}" ${S.phase!=='idle'?'disabled':''}>${l}</button>`).join(' ')}</span><span>Mes de lanzamiento: <b>${S.launch?'activo':'terminado'}</b> (se cambia en Soporte → Configuración, como Dueño)</span>`;
+}
+function render(){renderDemo();renderP();renderD();renderS();}
+function send(side,text){text=text.trim();if(!text)return;if(!['enroute','waiting','trip'].includes(S.phase))return;
+  if(side==='d'&&S.driverId!=='me')return;S.draft[side]='';const i=document.getElementById(side+'ChatIn');if(i)i.value='';addMsg(side,text);}
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='pFrom'){S.from=t.value;newRoute();render();}
+  if(t.id==='pTo'){S.to=t.value;newRoute();render();}
+  if(t.id==='sfUser'){S.sf.user=t.value;renderS();}
+  if(t.id==='sfNivel'){S.sf.nivel=t.value;S.sf.ln=t.value==='muygrave';renderS();}
+  if(t.id==='sfDur'){S.sf.dur=t.value;}
+  if(t.id==='sugCat'){S.sug.cat=t.value;}
+  if(t.dataset.reg==='sex'){S.reg.sex=t.value;}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='pComment')S.comment=t.value;
+  if(t.id==='rOp')S.me.op=t.value;
+  if(t.id==='oName')S.other.name=t.value;
+  if(t.id==='oPhone')S.other.phone=t.value;
+  if(t.id==='sugText')S.sug.text=t.value;
+  if(t.id==='sfMotivo')S.sf.motivo=t.value;
+  if(t.id==='dPin')S.me.pinIn=t.value.replace(/\D/g,'').slice(0,4);
+  if(t.id==='pChatIn')S.draft.p=t.value;
+  if(t.id==='dChatIn')S.draft.d=t.value;
+  if(t.dataset.reg&&t.dataset.reg!=='sex')S.reg[t.dataset.reg]=t.value;
+  if(t.dataset.edit)S.me.edit[t.dataset.edit]=t.value;
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='pChatIn'||e.target.id==='dChatIn')){e.preventDefault();send(e.target.id[0],e.target.value);}});
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');
+  if(tb){S.tab=tb.dataset.tab;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b===tb));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.dataset.panel===S.tab));return;}
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  const a=b.dataset.a,v=b.dataset.v;
+  switch(a){
+    case 'clock':S.clock=v;S.fare=recommended();render();break;
+    case 'fare':{const{lo,hi}=fareBounds();S.fare=Math.min(hi,Math.max(lo,Math.round((S.fare+parseFloat(v))*10)/10));renderP();if(S.phase==='searching')renderD();break;}
+    case 'pay':S.pay=v;renderP();break;
+    case 'prefFem':S.prefFem=!S.prefFem;renderP();break;
+    case 'forOther':S.forOther=!S.forOther;renderP();break;
+    case 'sugToggle':S.sugOpen=!S.sugOpen;renderP();break;
+    case 'sugSend':if(!S.sug.text.trim()){toast('Escribe tu sugerencia antes de enviarla');break;}S.suggestions.unshift({from:'Ana Quispe (pasajera)',cat:S.sug.cat,text:S.sug.text.trim()});S.sug={cat:'App',text:''};S.sugOpen=false;toast('Gracias. Soporte leerá tu sugerencia.');render();break;
+    case 'request':if(S.forOther&&!S.other.name.trim()){toast('Escribe el nombre de la persona que viaja');break;}startSearch();break;
+    case 'resend':reevaluate();notifyRound();toast(`Nueva oferta enviada: ${soles(S.fare)}`);break;
+    case 'reject':S.offers=S.offers.filter(o=>o.driverId!==v);renderP();break;
+    case 'accept':{const o=S.offers.find(o=>o.driverId===v);accept(v,o.price);break;}
+    case 'cancel':clearTimers();S.phase='idle';S.offers=[];S.me.myOffer=null;toast('Solicitud cancelada');render();break;
+    case 'cancelEarly':clearTimers();anim=null;toast('Viaje cancelado antes de que llegue el conductor: sin penalidad');resetTrip();render();break;
+    case 'askCancel':S.confirmCancel=true;renderP();break;
+    case 'noCancel':S.confirmCancel=false;renderP();break;
+    case 'yesCancel':toast('Viaje cancelado. Penalidad de S/ 3.00 para el conductor.');applyPenalty('Cancelaste cuando el conductor ya había llegado');break;
+    case 'boarded':addMsg('p','Ya subí');startTrip();break;
+    case 'simStop':S.okCheck={start:performance.now()};renderP();break;
+    case 'okFine':closeOk();toast('Gracias. Seguimos atentos a tu viaje.');renderP();break;
+    case 'okHelp':closeOk();S.sos=true;S.sosAuto=false;logSOS(false);render();break;
+    case 'sos':S.sos=true;S.sosAuto=false;logSOS(false);toast('Alerta enviada a soporte y a tus contactos');render();break;
+    case 'sosclose':S.sos=false;renderP();break;
+    case 'star':S.stars=+v;renderP();break;
+    case 'review':S.reviews.unshift({who:'Ana Q.',drv:byId(S.driverId).name,stars:S.stars,text:S.comment.trim()});resetTrip();toast('Gracias. Tu reseña ayuda a otros pasajeros.');render();break;
+    case 'penPaid':S.penalty.status='pagada';{const pd=S.penalty.driverId;if(pd!=='me')later(2200,()=>{if(S.penalty&&S.penalty.driverId===pd){S.penalty=null;toast('El conductor confirmó tu pago. Ya puedes pedir motos.');render();}});}render();break;
+    case 'penConfirm':S.penalty=null;toast('Penalidad confirmada. Ana ya puede pedir motos.');render();break;
+    case 'quick':send(b.dataset.side,v);break;
+    case 'send':{const i=document.getElementById(b.dataset.side+'ChatIn');send(b.dataset.side,i?i.value:'');break;}
+    case 'online':S.me.online=!S.me.online;render();break;
+    case 'dtab':S.me.tab=v;renderD();break;
+    case 'dAccept':case 'dCounter':{const price=a==='dAccept'?S.fare:S.fare+parseFloat(v);S.me.myOffer=price;S.offers=S.offers.filter(o=>o.driverId!=='me');S.offers.push({driverId:'me',price,eta:etaMin(ME,place(S.from)),fresh:true});toast(a==='dAccept'?'Aceptaste la tarifa. Ana lo verá ahora.':`Contraoferta de ${soles(price)} enviada`);render();break;}
+    case 'arrived':markArrived();break;
+    case 'dStart':if(S.me.pinIn===S.pin){startTrip();}else{S.me.pinTries++;if(S.me.pinTries>=3){S.cases.unshift({id:Date.now(),kind:'PIN incorrecto',user:'me',text:'3 intentos de PIN fallidos al iniciar un viaje con Ana Quispe.',status:'abierto'});toast('3 intentos fallidos: se avisó a soporte');S.me.pinTries=0;render();}else renderD();}break;
+    case 'noShow':toast('Cancelaste: la pasajera no se presentó. Penalidad de S/ 3.00 a tu favor.');applyPenalty('Luis esperó 10 minutos y no te presentaste');break;
+    case 'appeal':{const s=suspOf('me');s.appeal='pendiente';toast('Apelación enviada. Te responderán en 72 h.');render();break;}
+    case 'amount':S.me.amount=+v;renderD();break;
+    case 'recharge':{const f=document.getElementById('rFile');if(!S.me.op.trim()){toast('Escribe el código de operación de tu Yape o Plin');break;}
+      if(S.recharges.some(r=>r.op===S.me.op.trim())){toast('Ese código de operación ya se usó');break;}
+      S.recharges.unshift({id:Date.now(),who:ME.name,amount:S.me.amount,op:S.me.op.trim(),file:!!(f&&f.files.length),status:'pendiente'});S.me.op='';toast('Recarga enviada a revisión');render();break;}
+    case 'casco':S.reg.casco=!S.reg.casco;renderD();break;
+    case 'editStart':S.me.editing=true;S.me.edit={phone:ME.phone,marca:ME.marca,modelo:ME.modelo,color:ME.color,plate:ME.plate,anio:ME.anio,soat:ME.soat,casco:ME.casco};renderD();break;
+    case 'editCancel':S.me.editing=false;renderD();break;
+    case 'editCasco':S.me.edit.casco=!S.me.edit.casco;renderD();break;
+    case 'editSend':{const e=S.me.edit,names={phone:'celular',marca:'marca',modelo:'modelo',color:'color',plate:'placa',anio:'año',soat:'SOAT',casco:'casco'};
+      const changes=Object.keys(names).filter(k=>String(e[k]).trim()!==String(ME[k]));
+      const has=k=>{const i=document.getElementById('ed_'+k);return!!(i&&i.files.length);};
+      const newDocs=['soat','tarjeta','foto','qr'].filter(has);
+      if(!changes.length&&!newDocs.length){toast('No cambiaste ningún dato ni subiste documentos');break;}
+      const labels=[...changes.map(k=>names[k]),...newDocs.map(k=>({soat:'SOAT nuevo',tarjeta:'tarjeta de propiedad',foto:'foto de la moto',qr:'QR'}[k]))];
+      S.regs.unshift({id:Date.now(),kind:'mod',name:ME.name,dni:ME.dni,sex:ME.sex,moto:`${e.marca} ${e.modelo}`.trim(),color:e.color,placa:e.plate,anio:e.anio,soat:e.soat,casco:e.casco,
+        docs:{dni:true,lic:true,soat:true,tarjeta:true,foto:true,qr:true},titular:true,status:'pendiente',changes:labels,edit:{...e}});
+      S.me.editing=false;S.me.review='pendiente';S.me.reviewChanges=labels;toast('Cambios enviados a revisión');render();break;}
+    case 'register':{const r=S.reg;if(!r.name.trim()||!/^\d{8}$/.test(r.dni)){toast('Completa tu nombre y un DNI de 8 dígitos');break;}
+      const has=k=>{const i=document.getElementById('gd_'+k);return!!(i&&i.files.length);};
+      S.regs.unshift({id:Date.now(),name:r.name.trim(),dni:r.dni,sex:r.sex,moto:`${r.marca} ${r.modelo}`.trim()||'—',color:r.color||'—',placa:r.placa||'—',anio:r.anio||'—',soat:r.soat,casco:r.casco,docs:{dni:has('dni'),lic:has('lic'),soat:has('soat'),tarjeta:has('tarjeta'),foto:has('foto'),qr:has('qr')},titular:has('tarjeta'),status:'pendiente'});
+      const bl=S.blacklist.some(x=>x.valor===r.dni||x.valor===r.placa);
+      S.reg={name:'',dni:'',cel:'',sex:'',marca:'',modelo:'',color:'',placa:'',anio:'',soat:'',casco:false};
+      toast(bl?'No es posible completar el registro. Comunícate con soporte.':'Registro enviado. Te avisaremos cuando soporte lo apruebe.');render();break;}
+    case 'role':S.role=v;renderS();break;
+    case 'stab':S.sTab=v;renderS();break;
+    case 'sosTake':S.sosLog.find(x=>x.id==v).status='atendida';toast('Alerta tomada. Llama al pasajero y registra lo ocurrido.');renderS();break;
+    case 'caseClose':S.cases.find(c=>c.id==v).status='descartado';renderS();break;
+    case 'caseSanction':{const c=S.cases.find(c=>c.id==v);S.sf={user:c.user,nivel:'moderada',dur:'1',motivo:c.kind+': '+c.text,ln:false};c.status='en sanción';S.sTab='sanciones';renderS();break;}
+    case 'sfLN':S.sf.ln=!S.sf.ln;renderS();break;
+    case 'sfApply':{const f=S.sf;if(!f.motivo.trim()){toast('Escribe el motivo de la sanción');document.getElementById('sfMotivo')?.focus();break;}
+      const u=byId(f.user);S.sanctions.unshift({id:Date.now(),userId:f.user,nivel:f.nivel,dur:f.dur,motivo:f.motivo.trim(),by:S.role,status:'activa',appeal:null});
+      if(f.ln||f.nivel==='muygrave'){S.blacklist.unshift({tipo:'DNI',valor:u.dni,nombre:u.name,motivo:f.motivo.trim()});if(u.plate)S.blacklist.unshift({tipo:'Placa',valor:u.plate,nombre:u.name,motivo:f.motivo.trim()});}
+      if(f.user==='me'&&f.dur!=='adv')S.me.online=false;
+      if(f.dur!=='adv'&&S.phase==='searching')S.offers=S.offers.filter(o=>o.driverId!==f.user);
+      toast(`${durLabel(f.dur)} aplicada a ${u.name}. Se le notificó el motivo.`);S.sf={user:f.user,nivel:'leve',dur:'adv',motivo:'',ln:false};render();break;}
+    case 'lift':{const s=S.sanctions.find(x=>x.id==v);s.status='levantada';toast('Sanción levantada');render();break;}
+    case 'apYes':{const s=S.sanctions.find(x=>x.id==v);if(s.by===S.role){toast('Debe resolverla alguien distinto de quien sancionó');break;}s.status='levantada';s.appeal='aceptada';toast('Apelación aceptada: sanción anulada');render();break;}
+    case 'apNo':{const s=S.sanctions.find(x=>x.id==v);if(s.by===S.role){toast('Debe resolverla alguien distinto de quien sancionó');break;}s.appeal='rechazada';toast('Apelación rechazada: la sanción se mantiene');render();break;}
+    case 'lnRemove':S.blacklist.splice(+v,1);toast('Quitado de la lista negra');renderS();break;
+    case 'launch':S.launch=!S.launch;toast(S.launch?'Mes de lanzamiento activado':'Mes de lanzamiento terminado: ahora se cobra comisión y se exige saldo');render();break;
+    case 'regOk':case 'regNo':{const r=S.regs.find(x=>x.id==v);r.status=a==='regOk'?'aprobado':'rechazado';
+      if(r.kind==='mod'){
+        if(a==='regOk'){const e=r.edit;Object.assign(ME,{phone:e.phone,marca:e.marca,modelo:e.modelo,moto:`${e.marca} ${e.modelo}`.trim(),color:e.color,plate:e.plate,anio:e.anio,soat:e.soat,casco:e.casco});S.me.review=null;toast('Cambios de Luis aprobados: su ficha ya está actualizada');}
+        else{S.me.review='rechazada';toast('Cambios de Luis rechazados · se le notificó');}
+        render();break;}
+      toast(a==='regOk'?`${r.name} aprobado`:`${r.name} rechazado · se le notificará el motivo`);renderS();break;}
+    case 'rcOk':case 'rcNo':{const r=S.recharges.find(x=>x.id==v);r.status=a==='rcOk'?'aprobada':'rechazada';
+      if(a==='rcOk'&&r.who===ME.name){S.me.balance+=r.amount;S.me.movs.unshift({t:'Recarga Yape/Plin aprobada',a:r.amount});}
+      toast(a==='rcOk'?`Recarga de ${soles(r.amount)} acreditada a ${r.who}`:'Recarga rechazada');render();break;}
+  }
+});
+render();setInterval(loop,80);
+</script>

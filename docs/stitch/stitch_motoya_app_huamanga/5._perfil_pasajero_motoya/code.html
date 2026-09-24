@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="es"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<meta content="mobile_stack" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#a93200",
+            "primary-container": "#d14307",
+            "primary-fixed": "#ffdbd0",
+            "primary-fixed-dim": "#ffb59e",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#fffbff",
+            "secondary": "#b9100b",
+            "secondary-container": "#dd3022",
+            "tertiary": "#006953",
+            "tertiary-container": "#1f836b",
+            "surface": "#f9f9ff",
+            "surface-container": "#ededf4",
+            "surface-container-low": "#f3f3fa",
+            "surface-container-high": "#e8e7ef",
+            "surface-container-highest": "#e2e2e9",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "surface-dim": "#d9d9e0",
+            "on-surface": "#1a1b21",
+            "on-surface-variant": "#5a4139",
+            "outline": "#8e7067",
+            "outline-variant": "#e3bfb4",
+            "background": "#f9f9ff",
+            "on-background": "#1a1b21",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem",
+            "space-xl": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1rem"
+          },
+          fontFamily: {
+            "headline-xl": ["Plus Jakarta Sans"],
+            "headline-xl-mobile": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "price-display": ["Plus Jakarta Sans"],
+            "price-display-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          fontSize: {
+            "headline-xl": ["36px", { lineHeight: "44px", fontWeight: "800" }],
+            "headline-xl-mobile": ["28px", { lineHeight: "36px", fontWeight: "800" }],
+            "headline-lg": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+            "headline-md": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+            "price-display": ["32px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "price-display-sm": ["22px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.03em", fontWeight: "600" }]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body { width: 100%; margin: 0; padding: 0; }
+      body { overscroll-behavior-y: none; }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    body { min-height: max(884px, 100dvh); }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen">
+<header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/90 backdrop-blur-xl border-b border-surface-container-high shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+<div class="h-16 px-gutter flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0 flex-1">
+<button aria-label="Volver" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-on-surface rounded-full hover:bg-surface-container transition-colors shrink-0" onclick="history.back()">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-on-surface truncate">Perfil Pasajero</h1>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<button aria-label="Centro de Ayuda" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-on-surface-variant hover:bg-surface-container rounded-full transition-colors">
+<span class="material-symbols-outlined text-[22px]">help_outline</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex flex-col relative w-full pt-16 bg-surface flex-1">
+<div class="flex flex-col w-full pb-safe">
+<!-- Top Profile Hero Banner -->
+<section class="flex flex-col items-center pt-space-lg pb-space-xl px-gutter bg-surface-container-low">
+<div class="relative group">
+<!-- Circular Outer Halo -->
+<div class="w-28 h-28 rounded-full p-1 bg-surface-container-lowest shadow-md flex items-center justify-center">
+<img alt="Avatar de Mateo Quispe" class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida/AEtjO1WsZjVkvXcd8pRWb5KCgpKWaVy_vxOhDidCyXkW8J_0rmbGRR2YG1FyUeScTq3S1X2PRueQoD7o-UQFU_h3QK7OttWem-NkcdB0d4PeAc6RNb6OwuF71ScdMy1fLg2-6l1o2S1meMWdcwJYOw5uQrEO9Q-TbwLcIVxshd8RrJ-j-aFXEzXNfhz-j5buv1TmJp51NPTNuSyp9l8sTDr51PcHgLC3Ntke9XyJHsTMDc-pilPRG2uhtH4Js7c">
+</div>
+<!-- Floating Verified Badge -->
+<span class="absolute bottom-1 right-1 w-7 h-7 bg-tertiary text-on-tertiary rounded-full flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</span>
+</div>
+<!-- Edit Avatar Chip Button -->
+<button aria-label="Cambiar avatar" class="mt-space-sm inline-flex items-center gap-space-xs bg-surface-container-lowest text-on-surface px-3 py-1.5 rounded-full shadow-sm active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">palette</span>
+<span class="font-label-sm text-label-sm font-semibold">Cambiar avatar</span>
+</button>
+<!-- Passenger Identity & Mode Status -->
+<div class="text-center mt-space-md">
+<h2 class="font-headline-md text-headline-md text-on-surface">Mateo Quispe</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">@Mateo_Ayacucho</p>
+<!-- Pill Badge: Passenger Mode -->
+<div class="mt-space-sm inline-flex items-center gap-1.5 px-3 py-1 bg-primary-fixed text-on-primary-fixed rounded-full shadow-sm">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm font-bold tracking-wide uppercase">Modo Pasajero activo</span>
+</div>
+</div>
+<!-- Quick Stats Grid (Trust & Trips) -->
+<div class="w-full max-w-sm grid grid-cols-3 gap-2 mt-space-lg">
+<div class="bg-surface-container-lowest p-2.5 rounded-xl text-center shadow-sm">
+<div class="flex items-center justify-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-headline-md text-headline-md text-on-surface">4.95</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mt-0.5">Reputación</span>
+</div>
+<div class="bg-surface-container-lowest p-2.5 rounded-xl text-center shadow-sm">
+<span class="font-headline-md text-headline-md text-on-surface">42</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mt-0.5">Viajes hechos</span>
+</div>
+<div class="bg-surface-container-lowest p-2.5 rounded-xl text-center shadow-sm">
+<span class="font-headline-md text-headline-md text-tertiary">100%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mt-0.5">Puntual</span>
+</div>
+</div>
+</section>
+<!-- Main Settings Body -->
+<div class="flex flex-col gap-space-lg px-gutter py-space-lg max-w-md mx-auto w-full">
+<!-- Special Highlight Row: Switch to Driver Mode -->
+<section>
+<button class="w-full bg-[#D9480F] text-on-primary-container p-4 rounded-xl shadow-md flex items-center justify-between active:scale-[0.99] transition-transform" style="background-color: rgb(217, 72, 15);" type="button">
+<div class="flex items-center gap-space-md text-left min-w-0 flex-1">
+<div class="w-11 h-11 rounded-xl bg-on-primary-container/15 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px] text-on-primary-container">two_wheeler</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-headline-md text-[18px] leading-tight text-on-primary-container font-bold">Cambiar a modo conductor</span>
+<span class="px-1.5 py-0.5 rounded bg-on-primary-container/20 text-on-primary-container font-label-sm text-label-sm uppercase shrink-0">Gana hoy</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-primary-container/85 truncate mt-0.5">Acepta carreras y genera ingresos en Huamanga</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-[24px] text-on-primary-container ml-2 shrink-0">arrow_forward_ios</span>
+</button>
+</section>
+<!-- Section 1: Account & Verification Details -->
+<section class="flex flex-col gap-space-sm">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider px-1">Datos personales</span>
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden divide-y divide-surface-container-high/40">
+<!-- Phone Tile -->
+<div class="p-3.5 flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center shrink-0 text-on-surface">
+<span class="material-symbols-outlined text-[20px]">phone_iphone</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Número celular</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate block">+51 966 452 819</span>
+</div>
+</div>
+<span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+            Verificado por SMS
+          </span>
+</div>
+<!-- Email Tile -->
+<div class="p-3.5 flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center shrink-0 text-on-surface">
+<span class="material-symbols-outlined text-[20px]">mail</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Correo electrónico</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate block">mateo.quispe@gmail.com</span>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+<!-- Emergency Contacts -->
+<div class="p-3.5 flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-9 h-9 rounded-lg bg-error-container/60 text-error flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">contact_emergency</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Contacto de emergencia SOS</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate block">Mamá (+51 966 112 233)</span>
+</div>
+</div>
+<span class="shrink-0 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium">Configurado</span>
+</div>
+</div>
+</section>
+<!-- Section 2: Payment & Ride Preferences -->
+<section class="flex flex-col gap-space-sm">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider px-1">Viaje y pagos</span>
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-4 flex flex-col gap-space-md">
+<!-- Preferred Payment Method -->
+<div class="flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center shrink-0 text-on-surface">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Método preferido</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high font-label-sm text-label-sm font-bold text-on-surface-variant">Yape</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">El pago se efectúa directamente fuera del aplicativo</p>
+</div>
+</div>
+<button class="text-primary font-label-sm text-label-sm font-semibold shrink-0" type="button">Cambiar</button>
+</div>
+<div class="h-[1px] bg-surface-container-high/40 w-full"></div>
+<!-- Female Driver Preference Toggle -->
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-md min-w-0">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center shrink-0 text-tertiary mt-0.5">
+<span class="material-symbols-outlined text-[20px]">shield_person</span>
+</div>
+<div class="min-w-0">
+<label class="font-body-md text-body-md font-semibold text-on-surface cursor-pointer" for="female-driver-toggle">Prefiero conductora</label>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                Prioriza la asignación y ofertas de motociclistas mujeres para mayor confianza y seguridad en ruta.
+              </p>
+</div>
+</div>
+<!-- Accessible Toggle Switch -->
+<div class="relative shrink-0 pt-1">
+<input checked="" class="sr-only peer" id="female-driver-toggle" type="checkbox">
+<label class="w-12 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[6px] after:left-[3px] after:bg-surface-container-lowest after:rounded-full after:h-4.5 after:w-4.5 after:transition-all peer-checked:bg-tertiary cursor-pointer block shadow-inner" for="female-driver-toggle"></label>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: App Configuration -->
+<section class="flex flex-col gap-space-sm">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider px-1">Preferencias del sistema</span>
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden divide-y divide-surface-container-high/40">
+<!-- Notifications -->
+<div class="p-3.5 flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">notifications_active</span>
+</div>
+<div>
+<span class="font-body-md text-body-md font-semibold text-on-surface block">Notificaciones y alertas</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Ofertas de contraoferta instantánea</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm font-semibold text-tertiary">Activadas</span>
+</div>
+<!-- Language Selection -->
+<div class="p-3.5 flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">translate</span>
+</div>
+<div>
+<span class="font-body-md text-body-md font-semibold text-on-surface block">Idioma de la app</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Español (Perú)</span>
+</div>
+</div>
+<button class="text-on-surface-variant p-1" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+<!-- Open Sessions -->
+<div class="p-3.5 flex items-center justify-between">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-on-surface shrink-0">
+<span class="material-symbols-outlined text-[20px]">devices</span>
+</div>
+<div class="min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface block truncate">Xiaomi Redmi Note 12</span>
+<div class="flex items-center gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="">Huamanga · Activo ahora</span>
+</div>
+</div>
+</div>
+<button class="font-label-sm text-label-sm font-medium text-on-surface-variant shrink-0" type="button">Detalles</button>
+</div>
+</div>
+</section>
+<!-- Support Banner Tile -->
+<div class="bg-surface-container p-4 rounded-xl flex items-center justify-between gap-space-md">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">support_agent</span>
+</div>
+<div>
+<span class="font-body-md text-body-md font-semibold text-on-surface block">¿Problemas con un viaje?</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Soporte MotoYa</span>
+</div>
+</div>
+<button class="px-3 py-1.5 bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold rounded-lg shadow-sm" type="button">Contactar</button>
+</div>
+<!-- Account Actions (Logout & Delete Account) -->
+<section class="flex flex-col items-center gap-space-md pt-space-sm mb-space-xl">
+<!-- Logout Button (Neutral dark grey tone) -->
+<button class="w-full h-12 rounded-xl bg-inverse-surface text-inverse-on-surface font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform" id="logout-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<span class="">Cerrar sesión</span>
+</button>
+<!-- Delete Account Discrete Red Trigger -->
+<button class="text-error font-body-sm text-body-sm hover:underline py-1 px-3 text-center transition-opacity active:opacity-60" id="delete-account-btn" type="button">
+        Eliminar mi cuenta
+      </button>
+<span class="font-label-sm text-label-sm text-on-surface-variant/60 -mt-1">Versión 2.4.1 (104) · Huamanga, PE</span>
+</section>
+</div>
+</div>
+<script>
+  // Micro-interaction handlers
+  document.getElementById('logout-btn')?.addEventListener('click', () => {
+    if (confirm('¿Deseas cerrar tu sesión actual en este dispositivo?')) {
+      console.log('Sesión cerrada');
+    }
+  });
+
+  document.getElementById('delete-account-btn')?.addEventListener('click', () => {
+    if (confirm('¿Estás seguro de que deseas iniciar la eliminación de tu cuenta en MotoYa? Esta acción es irreversible.')) {
+      console.log('Proceso de eliminación solicitado');
+    }
+  });
+</script>
+</main>
+
+
+</body></html>
