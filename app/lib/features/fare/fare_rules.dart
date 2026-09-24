@@ -42,5 +42,26 @@ abstract final class FareRules {
   static double _roundToTenth(double value) => (value * 10).round() / 10;
 }
 
+/// Waiting and cancelling at the pickup point (section 4.4). The server
+/// charges these; the app only shows what is coming.
+abstract final class WaitRules {
+  /// The driver waits this long for free after tapping "Llegué".
+  static const freeWait = Duration(minutes: 5);
+
+  /// Charged for each full minute after the free wait.
+  static const ratePerMinute = 0.50;
+
+  /// From this moment the driver may cancel with "No se presentó".
+  static const noShowAfter = Duration(minutes: 10);
+
+  /// Cancelling after the driver arrived; paid in full to the driver.
+  static const cancelPenalty = 3.00;
+
+  static double surcharge(Duration waited) {
+    final extra = waited - freeWait;
+    return extra.isNegative ? 0 : extra.inMinutes * ratePerMinute;
+  }
+}
+
 /// Formats soles the way Peruvian apps show them: S/ 7.80.
 String formatSoles(double amount) => 'S/ ${amount.toStringAsFixed(2)}';

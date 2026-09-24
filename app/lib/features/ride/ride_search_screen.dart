@@ -6,6 +6,8 @@ import '../../core/theme/app_colors.dart';
 import '../fare/fare_rules.dart';
 import '../fare/offer_stepper.dart';
 import '../passenger/passenger_home_controller.dart';
+import '../trip/trip_controller.dart';
+import '../trip/trip_service.dart';
 import 'driver_summary.dart';
 import 'offer_service.dart';
 import 'ride_search_controller.dart';
@@ -17,7 +19,12 @@ class RideSearchScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(rideSearchProvider.select((s) => s.status), (_, status) {
-      if (status == SearchStatus.assigned) context.go('/pasajero/viaje');
+      if (status != SearchStatus.assigned) return;
+      final s = ref.read(rideSearchProvider);
+      ref
+          .read(tripProvider.notifier)
+          .start(TripStart(draft: s.draft!, offer: s.accepted!, pin: s.pin!));
+      context.go('/pasajero/viaje');
     });
 
     final s = ref.watch(rideSearchProvider);
@@ -209,31 +216,6 @@ class _Notice extends StatelessWidget {
   }
 }
 
-class _DriverAvatar extends StatelessWidget {
-  const _DriverAvatar({required this.driver, this.size = 48});
-
-  final DriverSummary driver;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceAlt,
-        shape: BoxShape.circle,
-      ),
-      child: Text(
-        driver.initials,
-        style: Theme.of(context).textTheme.titleLarge
-            ?.copyWith(fontSize: size * 0.34),
-      ),
-    );
-  }
-}
-
 class _AcceptedOfferCard extends StatelessWidget {
   const _AcceptedOfferCard({
     required this.offer,
@@ -262,7 +244,7 @@ class _AcceptedOfferCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _DriverAvatar(driver: d, size: 52),
+              DriverAvatar(driver: d, size: 52),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -342,7 +324,7 @@ class _CounterOfferCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              _DriverAvatar(driver: d, size: 40),
+              DriverAvatar(driver: d, size: 40),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

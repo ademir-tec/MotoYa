@@ -223,6 +223,9 @@ class _Sheet extends ConsumerWidget {
                               RideDraft(
                                 pickupName: s.pickup.name,
                                 destinationName: s.destination!.name,
+                                pickup: s.pickup.point,
+                                destination: s.destination!.point,
+                                route: s.route!.points,
                                 distanceKm: s.route!.distanceKm,
                                 minutes: s.route!.minutes,
                                 recommended: s.recommended!,

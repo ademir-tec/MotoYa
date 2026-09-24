@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../fare/fare_rules.dart';
 import '../passenger/passenger_home_controller.dart';
+import '../places/place.dart';
 import 'offer_service.dart';
 
 /// What the passenger is asking for, frozen when they tap "Buscar moto".
@@ -12,6 +13,9 @@ class RideDraft {
   const RideDraft({
     required this.pickupName,
     required this.destinationName,
+    required this.pickup,
+    required this.destination,
+    required this.route,
     required this.distanceKm,
     required this.minutes,
     required this.recommended,
@@ -21,6 +25,9 @@ class RideDraft {
 
   final String pickupName;
   final String destinationName;
+  final GeoPoint pickup;
+  final GeoPoint destination;
+  final List<GeoPoint> route;
   final double distanceKm;
   final int minutes;
   final double recommended;

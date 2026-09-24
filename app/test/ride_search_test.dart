@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motoya/features/passenger/passenger_home_controller.dart';
+import 'package:motoya/features/places/place.dart';
 import 'package:motoya/features/ride/offer_service.dart';
 import 'package:motoya/features/ride/ride_search_controller.dart';
 
@@ -23,6 +24,9 @@ void main() {
   const draft = RideDraft(
     pickupName: 'Plaza Mayor',
     destinationName: 'UNSCH',
+    pickup: GeoPoint(-13.16055, -74.22567),
+    destination: GeoPoint(-13.14, -74.22),
+    route: [GeoPoint(-13.16055, -74.22567), GeoPoint(-13.14, -74.22)],
     distanceKm: 4.2,
     minutes: 15,
     recommended: 10,

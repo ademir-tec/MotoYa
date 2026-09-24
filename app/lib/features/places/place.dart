@@ -19,6 +19,42 @@ class GeoPoint {
             math.pow(math.sin(dLng / 2), 2);
     return earthRadiusKm * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
   }
+
+  /// The point a fraction [t] of the way to [other] (straight line).
+  GeoPoint lerpTo(GeoPoint other, double t) =>
+      GeoPoint(lat + (other.lat - lat) * t, lng + (other.lng - lng) * t);
+
+  /// The point [km] away in the direction [bearing] (radians, 0 = east).
+  GeoPoint offsetKm(double km, double bearing) => GeoPoint(
+    lat + km / 110.574 * math.sin(bearing),
+    lng + km / (111.320 * math.cos(lat * math.pi / 180)) * math.cos(bearing),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is GeoPoint && other.lat == lat && other.lng == lng;
+
+  @override
+  int get hashCode => Object.hash(lat, lng);
+}
+
+/// The point a fraction [t] (0 to 1) of the way along [path], measured by
+/// distance.
+GeoPoint pointAlong(List<GeoPoint> path, double t) {
+  if (path.length == 1 || t <= 0) return path.first;
+  if (t >= 1) return path.last;
+  final legs = [
+    for (var i = 1; i < path.length; i++) path[i - 1].distanceKmTo(path[i]),
+  ];
+  var remaining = legs.fold(0.0, (a, b) => a + b) * t;
+  for (var i = 0; i < legs.length; i++) {
+    if (remaining <= legs[i] || i == legs.length - 1) {
+      final f = legs[i] == 0 ? 1.0 : (remaining / legs[i]).clamp(0.0, 1.0);
+      return path[i].lerpTo(path[i + 1], f);
+    }
+    remaining -= legs[i];
+  }
+  return path.last;
 }
 
 class Place {

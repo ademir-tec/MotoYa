@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
+
 /// Driver ranks from section 4.11. Better ranks get requests first and are
 /// listed first when prices tie (RN-50 to RN-56).
 enum DriverRank {
@@ -59,6 +61,58 @@ class RankBadge extends StatelessWidget {
         rank.label,
         style: Theme.of(context).textTheme.labelMedium
             ?.copyWith(color: rank.foreground),
+      ),
+    );
+  }
+}
+
+/// Driver photo placeholder: initials until the verified selfie loads.
+class DriverAvatar extends StatelessWidget {
+  const DriverAvatar({super.key, required this.driver, this.size = 48});
+
+  final DriverSummary driver;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceAlt,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        driver.initials,
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(fontSize: size * 0.34),
+      ),
+    );
+  }
+}
+
+/// The motorbike plate, drawn like the real one so it is easy to match.
+class PlateBox extends StatelessWidget {
+  const PlateBox(this.plate, {super.key});
+
+  final String plate;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.text, width: 2),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        plate,
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          letterSpacing: 2,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
     );
   }

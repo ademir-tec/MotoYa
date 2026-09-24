@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -18,7 +19,8 @@ const _positiveHex = '#0E7A62';
 const _textHex = '#15171C';
 
 /// Map of Huamanga with the pickup, destination, route, search radius and
-/// nearby drivers. Everything is redrawn when the inputs change.
+/// nearby drivers. During a trip [mover] is the assigned driver; it moves
+/// without redrawing the rest, and the camera keeps showing [frame].
 class HuamangaMap extends StatefulWidget {
   const HuamangaMap({
     super.key,
@@ -26,14 +28,22 @@ class HuamangaMap extends StatefulWidget {
     this.destination,
     this.route = const [],
     this.drivers = const [],
-    required this.radiusKm,
+    this.radiusKm,
+    this.mover,
+    this.frame,
   });
 
   final GeoPoint pickup;
   final GeoPoint? destination;
   final List<GeoPoint> route;
   final List<GeoPoint> drivers;
-  final double radiusKm;
+
+  /// Search circle around the pickup; none when null.
+  final double? radiusKm;
+  final GeoPoint? mover;
+
+  /// Points the camera keeps in view; pickup and destination by default.
+  final List<GeoPoint>? frame;
 
   @override
   State<HuamangaMap> createState() => _HuamangaMapState();
@@ -42,11 +52,31 @@ class HuamangaMap extends StatefulWidget {
 class _HuamangaMapState extends State<HuamangaMap> {
   MapLibreMapController? _controller;
   bool _styleReady = false;
+  Circle? _moverCircle;
+
+  /// Map calls are asynchronous; running them one after another keeps a
+  /// fast series of updates from interleaving.
+  Future<void> _queue = Future.value();
+
+  void _enqueue(Future<void> Function() job) =>
+      _queue = _queue.then((_) => job()).catchError((_) {});
 
   @override
   void didUpdateWidget(HuamangaMap old) {
     super.didUpdateWidget(old);
-    if (_styleReady) _redraw();
+    if (!_styleReady) return;
+    final sameScene =
+        old.pickup == widget.pickup &&
+        old.destination == widget.destination &&
+        old.radiusKm == widget.radiusKm &&
+        listEquals(old.route, widget.route) &&
+        listEquals(old.drivers, widget.drivers);
+    if (!sameScene) {
+      _enqueue(_redraw);
+      return;
+    }
+    if (old.mover != widget.mover) _enqueue(_moveMover);
+    if (!listEquals(old.frame, widget.frame)) _enqueue(_fitCamera);
   }
 
   LatLng _ll(GeoPoint p) => LatLng(p.lat, p.lng);
@@ -57,15 +87,19 @@ class _HuamangaMapState extends State<HuamangaMap> {
     await c.clearFills();
     await c.clearLines();
     await c.clearCircles();
+    _moverCircle = null;
 
-    await c.addFill(
-      FillOptions(
-        geometry: [_circlePolygon(widget.pickup, widget.radiusKm)],
-        fillColor: _actionHex,
-        fillOpacity: 0.10,
-        fillOutlineColor: _actionHex,
-      ),
-    );
+    final radiusKm = widget.radiusKm;
+    if (radiusKm != null) {
+      await c.addFill(
+        FillOptions(
+          geometry: [_circlePolygon(widget.pickup, radiusKm)],
+          fillColor: _actionHex,
+          fillOpacity: 0.10,
+          fillOutlineColor: _actionHex,
+        ),
+      );
+    }
     if (widget.route.length > 1) {
       await c.addLine(
         LineOptions(
@@ -108,27 +142,52 @@ class _HuamangaMapState extends State<HuamangaMap> {
         ),
       );
     }
+    await _moveMover();
     await _fitCamera();
+  }
+
+  Future<void> _moveMover() async {
+    final c = _controller;
+    final mover = widget.mover;
+    if (c == null) return;
+    final circle = _moverCircle;
+    if (mover == null) {
+      if (circle != null) await c.removeCircle(circle);
+      _moverCircle = null;
+    } else if (circle == null) {
+      _moverCircle = await c.addCircle(
+        CircleOptions(
+          geometry: _ll(mover),
+          circleRadius: 11,
+          circleColor: _textHex,
+          circleStrokeColor: _actionHex,
+          circleStrokeWidth: 4,
+        ),
+      );
+    } else {
+      await c.updateCircle(circle, CircleOptions(geometry: _ll(mover)));
+    }
   }
 
   Future<void> _fitCamera() async {
     final c = _controller!;
-    final destination = widget.destination;
-    if (destination == null) {
-      await c.animateCamera(CameraUpdate.newLatLngZoom(_ll(widget.pickup), 14));
+    final points =
+        widget.frame ??
+        [widget.pickup, if (widget.destination != null) widget.destination!];
+    if (points.length < 2) {
+      await c.animateCamera(CameraUpdate.newLatLngZoom(_ll(points.first), 14));
       return;
     }
-    final a = widget.pickup;
     await c.animateCamera(
       CameraUpdate.newLatLngBounds(
         LatLngBounds(
           southwest: LatLng(
-            math.min(a.lat, destination.lat),
-            math.min(a.lng, destination.lng),
+            points.map((p) => p.lat).reduce(math.min),
+            points.map((p) => p.lng).reduce(math.min),
           ),
           northeast: LatLng(
-            math.max(a.lat, destination.lat),
-            math.max(a.lng, destination.lng),
+            points.map((p) => p.lat).reduce(math.max),
+            points.map((p) => p.lng).reduce(math.max),
           ),
         ),
         left: 48,
@@ -172,7 +231,7 @@ class _HuamangaMapState extends State<HuamangaMap> {
       onMapCreated: (controller) => _controller = controller,
       onStyleLoadedCallback: () {
         _styleReady = true;
-        _redraw();
+        _enqueue(_redraw);
       },
     );
   }
