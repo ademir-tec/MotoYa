@@ -1,17 +1,22 @@
-import 'dart:math' as math;
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../passenger/huamanga_map.dart';
 import 'geocoding_service.dart';
 import 'location_service.dart';
+import '../passenger/map_markers.dart';
+import 'pick_map.dart';
 import 'place.dart';
 
-/// RN-27: the passenger moves the map under a fixed pin; when it stops, the
-/// address of that point shows up. Pops with the chosen [Place].
+/// The map must rest this long before the address is looked up, so moving
+/// it around stays smooth and costs no requests.
+const addressDelay = Duration(seconds: 2);
+
+/// RN-27: the passenger moves an almost full-screen map under a fixed pin;
+/// when it stops, the address of that point loads and "Listo" turns on.
+/// Pops with the chosen [Place], or null to go back to the home screen.
 class MapPickScreen extends ConsumerStatefulWidget {
   const MapPickScreen({
     super.key,
@@ -27,19 +32,26 @@ class MapPickScreen extends ConsumerStatefulWidget {
 }
 
 class _MapPickScreenState extends ConsumerState<MapPickScreen> {
-  MapLibreMapController? _controller;
   late GeoPoint _center = widget.start;
   Place? _place;
   bool _moving = false;
   bool _showMyLocation = false;
+  Future<void> Function(GeoPoint)? _moveTo;
 
   /// Only the answer for the latest pin position counts.
   int _request = 0;
+  Timer? _addressTimer;
 
   @override
   void initState() {
     super.initState();
     _lookUp();
+  }
+
+  @override
+  void dispose() {
+    _addressTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _lookUp() async {
@@ -51,12 +63,25 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
     setState(() => _place = place);
   }
 
-  void _onMove(CameraPosition _) {
+  void _onMoveStart() {
+    _addressTimer?.cancel();
+    // An answer still on its way is for a place the passenger left.
+    _request++;
     if (_moving) return;
     setState(() {
       _moving = true;
       _place = null;
     });
+  }
+
+  void _onIdle(GeoPoint center) {
+    // The map also reports idle when it first appears, at the start point.
+    final same = center.distanceKmTo(_center) < 0.002 && _place != null;
+    _center = center;
+    setState(() => _moving = false);
+    _addressTimer?.cancel();
+    if (same || !inServiceArea(center)) return;
+    _addressTimer = Timer(addressDelay, _lookUp);
   }
 
   Future<void> _goToMyLocation() async {
@@ -73,156 +98,160 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
       return;
     }
     if (mounted) setState(() => _showMyLocation = true);
-    await _controller?.animateCamera(
-      CameraUpdate.newLatLngZoom(LatLng(point.lat, point.lng), 17),
-    );
-  }
-
-  void _onIdle() {
-    final target = _controller?.cameraPosition?.target;
-    if (target != null) _center = GeoPoint(target.latitude, target.longitude);
-    setState(() => _moving = false);
-    _lookUp();
+    await _moveTo?.call(point);
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final pinColor = widget.forPickup ? AppColors.positive : AppColors.action;
+    final marker = widget.forPickup ? MapMarker.pickup : MapMarker.destination;
     final outside = !inServiceArea(_center);
     final place = _place;
     final ready = place != null && !_moving && !outside;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.forPickup
-              ? 'Punto de recojo en el mapa'
-              : 'Destino en el mapa',
-        ),
-      ),
-      body: Column(
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (debugReplaceMapWithPlaceholder)
-                  const ColoredBox(color: AppColors.border)
-                else
-                  MapLibreMap(
-                    styleString: openFreeMapStyle,
-                    initialCameraPosition: CameraPosition(
-                      target: LatLng(widget.start.lat, widget.start.lng),
-                      zoom: 16.5,
-                    ),
-                    trackCameraPosition: true,
-                    compassEnabled: false,
-                    myLocationEnabled: _showMyLocation,
-                    rotateGesturesEnabled: false,
-                    tiltGesturesEnabled: false,
-                    attributionButtonPosition:
-                        AttributionButtonPosition.topRight,
-                    attributionButtonMargins: const math.Point(12, 12),
-                    onMapCreated: (c) => _controller = c,
-                    onCameraMove: _onMove,
-                    onCameraIdle: _onIdle,
-                  ),
-                // The pin's tip marks the center of the map.
-                IgnorePointer(
-                  child: Center(
-                    child: Transform.translate(
-                      offset: const Offset(0, -22),
-                      child: Icon(
-                        Icons.location_on,
-                        size: 48,
-                        color: pinColor,
-                        shadows: const [
-                          Shadow(color: Color(0x55000000), blurRadius: 6),
-                        ],
-                      ),
-                    ),
-                  ),
+          PickMap(
+            start: widget.start,
+            showMyLocation: _showMyLocation,
+            onMoveStart: _onMoveStart,
+            onIdle: _onIdle,
+            onReady: (moveTo) => _moveTo = moveTo,
+          ),
+          // The tip of the marker is the center of its image, which sits
+          // on the center of the map. It lifts a little while moving.
+          IgnorePointer(
+            child: Center(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                curve: Curves.easeOut,
+                transform: Matrix4.translationValues(0, _moving ? -10 : 0, 0),
+                child: Image.asset(
+                  marker.asset,
+                  width: marker.size,
+                  semanticLabel: widget.forPickup
+                      ? 'Punto de recojo'
+                      : 'Destino',
                 ),
-                Positioned(
-                  right: 12,
-                  bottom: 12,
-                  child: FloatingActionButton.small(
-                    heroTag: null,
-                    tooltip: 'Ir a mi ubicación',
-                    backgroundColor: AppColors.surface,
-                    foregroundColor: AppColors.positive,
-                    onPressed: _goToMyLocation,
-                    child: const Icon(Icons.my_location),
-                  ),
-                ),
-                Positioned(
-                  top: 12,
-                  left: 12,
+              ),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Center(
                   child: IgnorePointer(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
+                        horizontal: 14,
+                        vertical: 8,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(999),
                         boxShadow: const [
-                          BoxShadow(color: Color(0x22000000), blurRadius: 6),
+                          BoxShadow(color: Color(0x22000000), blurRadius: 8),
                         ],
                       ),
                       child: Text(
-                        'Mueve el mapa para ubicar el pin',
-                        style: text.bodySmall?.copyWith(color: AppColors.text),
+                        widget.forPickup
+                            ? 'Mueve el mapa hasta tu punto de recojo'
+                            : 'Mueve el mapa hasta tu destino',
+                        style: text.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-          Material(
-            color: AppColors.surface,
-            elevation: 8,
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
             child: SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                padding: const EdgeInsets.all(12),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Row(
-                      children: [
-                        Icon(
-                          widget.forPickup
-                              ? Icons.radio_button_checked
-                              : Icons.location_on,
-                          color: pinColor,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: SizedBox(
-                            height: 52,
-                            child: _Address(
-                              outside: outside,
-                              loading: !outside && !ready,
-                              place: place,
-                            ),
-                          ),
-                        ),
-                      ],
+                    FloatingActionButton(
+                      heroTag: null,
+                      tooltip: 'Ir a mi ubicación',
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.positive,
+                      onPressed: _goToMyLocation,
+                      child: const Icon(Icons.my_location),
                     ),
                     const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: ready
-                          ? () => Navigator.pop(context, place)
-                          : null,
-                      child: Text(
-                        widget.forPickup
-                            ? 'Confirmar punto de recojo'
-                            : 'Confirmar destino',
+                    Material(
+                      color: AppColors.surface,
+                      elevation: 6,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Image.asset(
+                                  widget.forPickup
+                                      ? pickupIconAsset
+                                      : destinationIconAsset,
+                                  width: 30,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 52,
+                                    child: _Address(
+                                      outside: outside,
+                                      loading: !outside && !ready,
+                                      place: place,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                IconButton.filledTonal(
+                                  tooltip: 'Volver al inicio',
+                                  style: IconButton.styleFrom(
+                                    fixedSize: const Size(56, 56),
+                                    backgroundColor: AppColors.surfaceAlt,
+                                    foregroundColor: AppColors.text,
+                                  ),
+                                  onPressed: () => Navigator.pop(context),
+                                  icon: const Icon(Icons.arrow_back),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: FilledButton(
+                                    style: FilledButton.styleFrom(
+                                      minimumSize: const Size(0, 56),
+                                    ),
+                                    onPressed: ready
+                                        ? () => Navigator.pop(context, place)
+                                        : null,
+                                    child: const Text('Listo'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

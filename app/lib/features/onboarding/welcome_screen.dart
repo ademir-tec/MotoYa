@@ -28,9 +28,7 @@ class WelcomeScreen extends StatelessWidget {
       children: [
         const Center(child: _LocationChip()),
         const SizedBox(height: 28),
-        const Center(child: BrandLogo(size: 112)),
-        const SizedBox(height: 20),
-        Text('MotoYa', textAlign: TextAlign.center, style: text.displaySmall),
+        const Center(child: BrandLogoFull(height: 190)),
         const SizedBox(height: 28),
         Text(
           'Tu moto, al precio que acuerdes',

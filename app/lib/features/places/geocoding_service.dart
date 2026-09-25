@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/map_config.dart';
+import 'google_services.dart';
 import 'place.dart';
 
 /// Turns a point on the map into an address the passenger recognizes
@@ -100,16 +102,20 @@ Place placeNear(GeoPoint point) {
 
 /// Answers with [placeNear] when the service fails or is slow.
 class FallbackGeocodingService implements GeocodingService {
-  FallbackGeocodingService(this.primary);
+  FallbackGeocodingService(this.primary, {this.next});
 
   final GeocodingService primary;
+
+  /// Tried when [primary] fails; [placeNear] when there is none.
+  final GeocodingService? next;
 
   @override
   Future<Place> reverse(GeoPoint point) async {
     try {
       return await primary.reverse(point).timeout(const Duration(seconds: 6));
     } on Object {
-      return placeNear(point);
+      final next = this.next;
+      return next == null ? placeNear(point) : next.reverse(point);
     }
   }
 }
@@ -119,9 +125,17 @@ const _photonUrl = String.fromEnvironment('PHOTON_URL');
 final geocodingServiceProvider = Provider<GeocodingService>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
+  final photon = _photonUrl.isEmpty
+      ? PhotonGeocodingService(client)
+      : PhotonGeocodingService(client, baseUrl: _photonUrl);
+  // Google first when configured; Photon if it fails; the closest known
+  // place if both fail.
   return FallbackGeocodingService(
-    _photonUrl.isEmpty
-        ? PhotonGeocodingService(client)
-        : PhotonGeocodingService(client, baseUrl: _photonUrl),
+    useGoogleMaps
+        ? FallbackGeocodingService(
+            GoogleGeocodingService(client, apiKey: googleMapsApiKey),
+            next: photon,
+          )
+        : photon,
   );
 });

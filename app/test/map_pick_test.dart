@@ -10,14 +10,24 @@ import 'package:motoya/core/theme/app_theme.dart';
 import 'package:motoya/features/passenger/huamanga_map.dart';
 import 'package:motoya/features/places/geocoding_service.dart';
 import 'package:motoya/features/places/map_pick_screen.dart';
+import 'package:motoya/features/places/pick_map.dart';
 import 'package:motoya/features/places/place.dart';
 
 const _point = GeoPoint(-13.158, -74.223);
 
 class _FixedGeocoding implements GeocodingService {
+  final asked = <GeoPoint>[];
+
   @override
-  Future<Place> reverse(GeoPoint point) async =>
-      Place('map:x', 'Avenida Mariscal Cáceres', 'Urbanización Cercado', point);
+  Future<Place> reverse(GeoPoint point) async {
+    asked.add(point);
+    return Place(
+      'map:x',
+      'Avenida Mariscal Cáceres',
+      'Urbanización Cercado',
+      point,
+    );
+  }
 }
 
 void main() {
@@ -90,24 +100,31 @@ void main() {
       debugReplaceMapWithPlaceholder = true;
     });
 
-    Future<Place?> open(WidgetTester tester, GeoPoint start) async {
-      Place? picked;
+    late _FixedGeocoding geocoding;
+    setUp(() => geocoding = _FixedGeocoding());
+
+    Future<void> open(
+      WidgetTester tester,
+      GeoPoint start, [
+      void Function(Place?)? onResult,
+    ]) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            geocodingServiceProvider.overrideWithValue(_FixedGeocoding()),
-          ],
+          overrides: [geocodingServiceProvider.overrideWithValue(geocoding)],
           child: MaterialApp(
             theme: AppTheme.light(),
             home: Builder(
               builder: (context) => TextButton(
-                onPressed: () async => picked = await Navigator.push<Place>(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        MapPickScreen(start: start, forPickup: false),
-                  ),
-                ),
+                onPressed: () async {
+                  final place = await Navigator.push<Place>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          MapPickScreen(start: start, forPickup: false),
+                    ),
+                  );
+                  onResult?.call(place);
+                },
                 child: const Text('abrir'),
               ),
             ),
@@ -116,16 +133,30 @@ void main() {
       );
       await tester.tap(find.text('abrir'));
       await tester.pumpAndSettle();
-      return picked;
     }
 
-    testWidgets('shows the address and returns it', (tester) async {
-      await open(tester, _point);
+    testWidgets('shows the address and "Listo" returns it', (tester) async {
+      Place? picked;
+      await open(tester, _point, (p) => picked = p);
       expect(find.text('Avenida Mariscal Cáceres'), findsOneWidget);
       expect(find.text('Urbanización Cercado'), findsOneWidget);
-      await tester.tap(find.text('Confirmar destino'));
+      await tester.tap(find.text('Listo'));
       await tester.pumpAndSettle();
       expect(find.text('abrir'), findsOneWidget);
+      expect(picked!.name, 'Avenida Mariscal Cáceres');
+    });
+
+    testWidgets('the back arrow returns without a place', (tester) async {
+      var returned = false;
+      Place? picked;
+      await open(tester, _point, (p) {
+        returned = true;
+        picked = p;
+      });
+      await tester.tap(find.byTooltip('Volver al inicio'));
+      await tester.pumpAndSettle();
+      expect(returned, isTrue);
+      expect(picked, isNull);
     });
 
     testWidgets('refuses points outside Huamanga', (tester) async {
@@ -136,6 +167,34 @@ void main() {
       );
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
+    });
+
+    testWidgets('the address loads only after the map rests 2 s', (
+      tester,
+    ) async {
+      await open(tester, _point);
+      expect(geocoding.asked, hasLength(1), reason: 'the start point');
+      final map = tester.widget<PickMap>(find.byType(PickMap));
+
+      // The passenger drags the map and stops twice, briefly.
+      const a = GeoPoint(-13.159, -74.224);
+      const b = GeoPoint(-13.160, -74.225);
+      map.onMoveStart();
+      await tester.pump();
+      expect(find.text('Buscando la dirección…'), findsOneWidget);
+      map.onIdle(a);
+      await tester.pump(const Duration(milliseconds: 800));
+      map.onMoveStart();
+      map.onIdle(b);
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(geocoding.asked, hasLength(1), reason: 'still moving around');
+      final listo = find.widgetWithText(FilledButton, 'Listo');
+      expect(tester.widget<FilledButton>(listo).onPressed, isNull);
+
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(geocoding.asked, [_point, b]);
+      await tester.pump();
+      expect(tester.widget<FilledButton>(listo).onPressed, isNotNull);
     });
   });
 }

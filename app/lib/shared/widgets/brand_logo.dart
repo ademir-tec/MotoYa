@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/theme/app_colors.dart';
 
-/// The MotoYa mark: a white "M" on a rounded red square.
+/// The MotoYa symbol (pin and rider) on a white rounded square, for app
+/// bars and the map header. Source: assets/brand, made from the logo.
 class BrandLogo extends StatelessWidget {
   const BrandLogo({super.key, this.size = 40});
 
@@ -13,23 +13,42 @@ class BrandLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: 'MotoYa',
+      image: true,
       child: Container(
         width: size,
         height: size,
+        padding: EdgeInsets.all(size * 0.1),
         decoration: BoxDecoration(
-          color: AppColors.brand,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(size * 0.28),
+          border: Border.all(color: AppColors.border),
         ),
-        alignment: Alignment.center,
-        child: Text(
-          'M',
-          style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
-            fontSize: size * 0.58,
-            fontWeight: FontWeight.w800,
-            height: 1,
-          ),
+        child: Image.asset(
+          'assets/brand/logo_mark.png',
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
         ),
+      ),
+    );
+  }
+}
+
+/// The full logo with the "Motoya" wordmark, for the welcome screen.
+class BrandLogoFull extends StatelessWidget {
+  const BrandLogoFull({super.key, this.height = 180});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'MotoYa',
+      image: true,
+      child: Image.asset(
+        'assets/brand/logo_full.png',
+        height: height,
+        fit: BoxFit.contain,
+        excludeFromSemantics: true,
       ),
     );
   }

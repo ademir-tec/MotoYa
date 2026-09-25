@@ -112,7 +112,9 @@ class _PlacePickerState extends ConsumerState<_PlacePicker> {
             MapPickScreen(start: widget.mapStart, forPickup: widget.forPickup),
       ),
     );
-    if (place != null && mounted) navigator.pop(place);
+    // With a place, it becomes the pickup or destination; without one (the
+    // back arrow), the passenger goes straight back to the home screen.
+    if (mounted) navigator.pop(place);
   }
 
   @override

@@ -4,28 +4,28 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../core/map_config.dart';
 import '../places/place.dart';
+import 'google_huamanga_map.dart';
 import 'map_markers.dart';
 
 /// OpenFreeMap: free vector tiles, no API key, commercial use allowed
 /// (section 8.1). The style can be replaced with a custom MotoYa style later.
 const openFreeMapStyle = 'https://tiles.openfreemap.org/styles/liberty';
 
-const _helmet = 'helmet';
-const _helmetActive = 'helmet-active';
-
 /// Widget tests cannot host the native map view; they set this to true.
 /// Only tests may change it. Every map widget in the app checks it.
 bool debugReplaceMapWithPlaceholder = false;
 
 const _actionHex = '#D9480F';
-const _positiveHex = '#0E7A62';
 
 /// Map of Huamanga with the pickup, destination, route, search radius and
 /// nearby drivers. During a trip [mover] is the assigned driver; it moves
 /// without redrawing the rest, and the camera keeps showing [frame].
-class HuamangaMap extends StatefulWidget {
+///
+/// Drawn by Google Maps when a key is configured (map_config.dart), by
+/// MapLibre with OpenFreeMap tiles otherwise.
+class HuamangaMap extends StatelessWidget {
   const HuamangaMap({
     super.key,
     required this.pickup,
@@ -60,10 +60,28 @@ class HuamangaMap extends StatefulWidget {
   final bool showMyLocation;
 
   @override
-  State<HuamangaMap> createState() => _HuamangaMapState();
+  Widget build(BuildContext context) {
+    if (debugReplaceMapWithPlaceholder) {
+      return const ColoredBox(color: Color(0xFFE5E7EB));
+    }
+    return useGoogleMaps
+        ? GoogleHuamangaMap(config: this)
+        : _MapLibreHuamangaMap(this);
+  }
 }
 
-class _HuamangaMapState extends State<HuamangaMap> {
+class _MapLibreHuamangaMap extends StatefulWidget {
+  const _MapLibreHuamangaMap(this.config);
+
+  final HuamangaMap config;
+
+  @override
+  State<_MapLibreHuamangaMap> createState() => _HuamangaMapState();
+}
+
+class _HuamangaMapState extends State<_MapLibreHuamangaMap> {
+  HuamangaMap get _w => widget.config;
+
   MapLibreMapController? _controller;
   bool _styleReady = false;
   Symbol? _moverSymbol;
@@ -76,23 +94,24 @@ class _HuamangaMapState extends State<HuamangaMap> {
       _queue = _queue.then((_) => job()).catchError((_) {});
 
   @override
-  void didUpdateWidget(HuamangaMap old) {
-    super.didUpdateWidget(old);
+  void didUpdateWidget(_MapLibreHuamangaMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final old = oldWidget.config;
     if (!_styleReady) return;
     final sameScene =
-        old.pickup == widget.pickup &&
-        old.destination == widget.destination &&
-        old.radiusKm == widget.radiusKm &&
-        listEquals(old.route, widget.route) &&
-        listEquals(old.drivers, widget.drivers);
+        old.pickup == _w.pickup &&
+        old.destination == _w.destination &&
+        old.radiusKm == _w.radiusKm &&
+        listEquals(old.route, _w.route) &&
+        listEquals(old.drivers, _w.drivers);
     if (!sameScene) {
       _enqueue(_redraw);
       return;
     }
-    if (old.mover != widget.mover) _enqueue(_moveMover);
-    if (widget.follow != null) {
-      if (old.follow != widget.follow) _enqueue(_fitCamera);
-    } else if (!listEquals(old.frame, widget.frame)) {
+    if (old.mover != _w.mover) _enqueue(_moveMover);
+    if (_w.follow != null) {
+      if (old.follow != _w.follow) _enqueue(_fitCamera);
+    } else if (!listEquals(old.frame, _w.frame)) {
       _enqueue(_fitCamera);
     }
   }
@@ -108,58 +127,55 @@ class _HuamangaMapState extends State<HuamangaMap> {
     await c.clearSymbols();
     _moverSymbol = null;
 
-    final radiusKm = widget.radiusKm;
+    final radiusKm = _w.radiusKm;
     if (radiusKm != null) {
       await c.addFill(
         FillOptions(
-          geometry: [_circlePolygon(widget.pickup, radiusKm)],
+          geometry: [_circlePolygon(_w.pickup, radiusKm)],
           fillColor: _actionHex,
           fillOpacity: 0.10,
           fillOutlineColor: _actionHex,
         ),
       );
     }
-    if (widget.route.length > 1) {
+    if (_w.route.length > 1) {
       await c.addLine(
         LineOptions(
-          geometry: widget.route.map(_ll).toList(),
+          geometry: _w.route.map(_ll).toList(),
           lineColor: _actionHex,
           lineWidth: 5,
           lineJoin: 'round',
         ),
       );
     }
-    for (final d in widget.drivers) {
-      await c.addSymbol(SymbolOptions(geometry: _ll(d), iconImage: _helmet));
-    }
-    await c.addCircle(
-      CircleOptions(
-        geometry: _ll(widget.pickup),
-        circleRadius: 9,
-        circleColor: _positiveHex,
-        circleStrokeColor: '#FFFFFF',
-        circleStrokeWidth: 3,
-      ),
-    );
-    final destination = widget.destination;
-    if (destination != null) {
-      await c.addCircle(
-        CircleOptions(
-          geometry: _ll(destination),
-          circleRadius: 9,
-          circleColor: _actionHex,
-          circleStrokeColor: '#FFFFFF',
-          circleStrokeWidth: 3,
+    for (final d in _w.drivers) {
+      await c.addSymbol(
+        SymbolOptions(
+          geometry: _ll(d),
+          iconImage: MapMarker.helmet.name,
+          iconOpacity: MapMarker.nearbyOpacity,
         ),
       );
     }
+    final destination = _w.destination;
+    if (destination != null) {
+      await c.addSymbol(
+        SymbolOptions(
+          geometry: _ll(destination),
+          iconImage: MapMarker.destination.name,
+        ),
+      );
+    }
+    await c.addSymbol(
+      SymbolOptions(geometry: _ll(_w.pickup), iconImage: MapMarker.pickup.name),
+    );
     await _moveMover();
     await _fitCamera();
   }
 
   Future<void> _moveMover() async {
     final c = _controller;
-    final mover = widget.mover;
+    final mover = _w.mover;
     if (c == null) return;
     final symbol = _moverSymbol;
     if (mover == null) {
@@ -167,22 +183,20 @@ class _HuamangaMapState extends State<HuamangaMap> {
       _moverSymbol = null;
     } else if (symbol == null) {
       _moverSymbol = await c.addSymbol(
-        SymbolOptions(geometry: _ll(mover), iconImage: _helmetActive),
+        SymbolOptions(geometry: _ll(mover), iconImage: MapMarker.moto.name),
       );
     } else {
       await c.updateSymbol(symbol, SymbolOptions(geometry: _ll(mover)));
     }
   }
 
-  /// Registers the helmet images, drawn at the screen's density.
+  /// Registers the marker images at the screen's density.
   Future<void> _loadMarkers(double pixelRatio) async {
     final c = _controller;
     if (c == null) return;
-    await c.addImage(_helmet, await helmetPng(AppColors.text, 30 * pixelRatio));
-    await c.addImage(
-      _helmetActive,
-      await helmetPng(AppColors.action, 42 * pixelRatio),
-    );
+    for (final marker in MapMarker.values) {
+      await c.addImage(marker.name, await markerPng(marker, pixelRatio));
+    }
     // Every motorbike stays visible even when two are close together.
     await c.setSymbolIconAllowOverlap(true);
     await c.setSymbolIconIgnorePlacement(true);
@@ -190,7 +204,7 @@ class _HuamangaMapState extends State<HuamangaMap> {
 
   Future<void> _fitCamera() async {
     final c = _controller!;
-    final follow = widget.follow;
+    final follow = _w.follow;
     if (follow != null) {
       await c.animateCamera(
         CameraUpdate.newLatLngZoom(_ll(follow), 17),
@@ -199,8 +213,7 @@ class _HuamangaMapState extends State<HuamangaMap> {
       return;
     }
     final points =
-        widget.frame ??
-        [widget.pickup, if (widget.destination != null) widget.destination!];
+        _w.frame ?? [_w.pickup, if (_w.destination != null) _w.destination!];
     if (points.length < 2) {
       await c.animateCamera(CameraUpdate.newLatLngZoom(_ll(points.first), 14));
       return;
@@ -242,17 +255,11 @@ class _HuamangaMapState extends State<HuamangaMap> {
 
   @override
   Widget build(BuildContext context) {
-    if (debugReplaceMapWithPlaceholder) {
-      return const ColoredBox(color: Color(0xFFE5E7EB));
-    }
     return MapLibreMap(
       styleString: openFreeMapStyle,
-      initialCameraPosition: CameraPosition(
-        target: _ll(widget.pickup),
-        zoom: 14,
-      ),
+      initialCameraPosition: CameraPosition(target: _ll(_w.pickup), zoom: 14),
       compassEnabled: false,
-      myLocationEnabled: widget.showMyLocation,
+      myLocationEnabled: _w.showMyLocation,
       rotateGesturesEnabled: false,
       tiltGesturesEnabled: false,
       attributionButtonPosition: AttributionButtonPosition.topRight,

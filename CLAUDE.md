@@ -7,6 +7,8 @@ Mototaxi en moto lineal para Huamanga, Ayacucho (Perú), al estilo inDrive. Domi
 
 Cuando una regla de negocio no esté clara, se consulta el documento (las reglas tienen ID: RN-xx, RF-xx, RNF-xx) antes de inventar un valor.
 
+**Al empezar una sesión, leer `docs/ESTADO.md`:** qué está construido, lo decidido con el dueño, hallazgos y lo que falta. Actualizarlo al terminar un avance importante.
+
 ## Estructura
 
 | Carpeta | Qué es |
@@ -19,8 +21,8 @@ Cuando una regla de negocio no esté clara, se consulta el documento (las reglas
 ## Stack
 
 - Flutter + Firebase (Auth con SMS, Firestore, Storage, Cloud Functions, Cloud Messaging, App Check, Crashlytics).
-- Mapa: MapLibre + tiles de OpenFreeMap. Rutas: GraphHopper en servidor propio. Búsqueda de lugares: Photon.
-- Sin Google Maps para rutas (da rutas en sentido contrario en Huamanga).
+- Mapa, rutas y direcciones: Google Maps Platform cuando hay clave (Maps SDK, Routes API en modo auto, Geocoding API). Sin clave: MapLibre + OpenFreeMap, GraphHopper u OSRM, y Photon. Si Google falla, la app cae a los servicios gratuitos.
+- Rutas en moto de Google (`TWO_WHEELER`) se cobran como Enterprise: apagadas por defecto (`GOOGLE_ROUTES_TWO_WHEELER`).
 
 ## Reglas que no se rompen
 
@@ -37,10 +39,13 @@ Cuando una regla de negocio no esté clara, se consulta el documento (las reglas
 
 ## Desarrollo
 
+- Android Studio: abrir la carpeta `app`; las configuraciones de `app/.run` ya cargan `secrets.json`.
 - Correr en el emulador desde Git Bash: `MSYS_NO_PATHCONV=1 flutter run -d emulator-5554 --dart-define=START_ROUTE=/pasajero` (sin `MSYS_NO_PATHCONV`, Git Bash convierte `/pasajero` en una ruta de Windows).
 - Rutas y direcciones: en desarrollo se usan la demo pública de OSRM y Photon público. Con servidores propios: `--dart-define=GRAPHHOPPER_URL=...` y `--dart-define=PHOTON_URL=...`.
 - Conductores, ofertas y viaje son simulados (`FakeOfferService`, `FakeTripService`, tiempo ×10) hasta conectar Firebase; se cambian en sus providers.
-- APK de prueba para celular: `flutter build apk --release --split-per-abi --dart-define=DEMO=true` (el modo demo mantiene las ayudas de prueba; nunca en la versión de la Play Store).
+- Clave de Google Maps: copiar `app/secrets.example.json` a `app/secrets.json` (ignorado por Git), poner la clave y agregar `--dart-define-from-file=secrets.json` a `flutter run` y `flutter build`. La misma clave llega al SDK de Android por `build.gradle.kts`.
+- Logo: `app/assets/brand/`. Tras cambiarlo, `dart run flutter_launcher_icons` regenera los íconos.
+- APK de prueba para celular: `flutter build apk --release --split-per-abi --dart-define=DEMO=true --dart-define-from-file=secrets.json` (el modo demo mantiene las ayudas de prueba; nunca en la versión de la Play Store).
 - El conductor navega dentro de la app (sin abrir Google Maps ni Waze). El proveedor de mapa y rutas puede cambiar (posiblemente Google Maps Platform): mantenerlo detrás de sus interfaces.
 - Diseño de referencia: `docs/stitch` (pantallas de Stitch).
 - Antes de subir: `dart format lib test`, `flutter analyze` y `flutter test` sin errores.

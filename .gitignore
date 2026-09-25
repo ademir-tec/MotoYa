@@ -22,6 +22,8 @@ ui-debug.log
 *.keystore
 key.properties
 service-account*.json
+# Claves de Google Maps y otras que la app lee al compilar
+**/secrets.json
 
 # Sistema
 .DS_Store
@@ -29,3 +31,6 @@ Thumbs.db
 
 # Configuración local de Claude Code
 .claude/
+
+# Configuración personal de Android Studio / IntelliJ
+.idea/

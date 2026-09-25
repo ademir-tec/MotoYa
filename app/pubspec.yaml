@@ -41,7 +41,7 @@ dependencies:
   url_launcher: ^6.3.2
   http: ^1.6.0
   geolocator: ^14.0.3
-
+  google_maps_flutter: ^2.18.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -53,6 +53,7 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   fake_async: ^1.3.3
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -64,6 +65,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/brand/
+    - assets/markers/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -95,3 +100,12 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# `dart run flutter_launcher_icons` regenerates the app icons from the logo.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/brand/icon.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/brand/icon_foreground.png"
+  remove_alpha_ios: true

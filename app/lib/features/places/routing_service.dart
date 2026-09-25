@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/map_config.dart';
+import 'google_services.dart';
 import 'place.dart';
 
 enum Maneuver {
@@ -302,11 +304,27 @@ double _roundKm(double km) => (km * 100).round() / 100;
 /// switches to MotoYa's own server.
 const _graphHopperUrl = String.fromEnvironment('GRAPHHOPPER_URL');
 
+/// Google when a key is configured; if it fails, MotoYa's GraphHopper (or
+/// the OSRM demo while developing), so routes still follow the streets;
+/// the straight-line estimate only when every router fails.
 final routingServiceProvider = Provider<RoutingService>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
-  final primary = _graphHopperUrl.isEmpty
+  final RoutingService free = _graphHopperUrl.isEmpty
       ? OsrmRoutingService(client)
       : GraphHopperRoutingService(_graphHopperUrl, client);
-  return FallbackRoutingService(primary, EstimatedRoutingService());
+  final streets = FallbackRoutingService(free, EstimatedRoutingService());
+  if (!useGoogleMaps) return streets;
+  return FallbackRoutingService(
+    GoogleRoutesService(
+      client,
+      apiKey: googleMapsApiKey,
+      twoWheeler: googleTwoWheelerRoutes,
+      androidPackage: googleAndroidCertSha1.isEmpty ? null : androidPackage,
+      androidCertSha1: googleAndroidCertSha1.isEmpty
+          ? null
+          : googleAndroidCertSha1,
+    ),
+    streets,
+  );
 });

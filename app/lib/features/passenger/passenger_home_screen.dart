@@ -10,6 +10,7 @@ import '../fare/offer_stepper.dart';
 import '../onboarding/onboarding_controller.dart';
 import '../ride/ride_search_controller.dart';
 import 'huamanga_map.dart';
+import 'map_markers.dart';
 import 'passenger_home_controller.dart';
 import 'place_picker_sheet.dart';
 import 'rider_sheet.dart';
@@ -167,6 +168,7 @@ class _Sheet extends ConsumerWidget {
                     title: '¿Dónde te recogemos?',
                     mapStart: s.pickup.point,
                     forPickup: true,
+                    excludeId: s.destination?.id,
                   );
                   if (place != null) controller.setPickup(place);
                 },
@@ -323,8 +325,7 @@ class _RouteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     Widget row(
-      IconData icon,
-      Color color,
+      String iconAsset,
       String label,
       String? value,
       String placeholder,
@@ -337,7 +338,7 @@ class _RouteCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(
             children: [
-              Icon(icon, color: color, size: 20),
+              Image.asset(iconAsset, width: 26, height: 26),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -372,18 +373,10 @@ class _RouteCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          row(
-            Icons.radio_button_checked,
-            AppColors.positive,
-            'Punto de recojo',
-            pickup,
-            '',
-            onPickup,
-          ),
+          row(pickupIconAsset, 'Punto de recojo', pickup, '', onPickup),
           const Divider(indent: 32),
           row(
-            Icons.place,
-            AppColors.action,
+            destinationIconAsset,
             'Destino',
             destination,
             '¿A dónde vas?',

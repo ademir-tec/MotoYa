@@ -1,46 +1,46 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-/// Motorbikes show on the map as a helmet, not a dot. Drawn from the
-/// Material "sports_motorsports" icon with a white outline so it reads on
-/// any street color. Swap for a designed PNG later without touching the map.
-Future<ui.Image> _drawHelmet(Color color, double sizePx) async {
-  const icon = Icons.sports_motorsports;
-  final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
+/// Marker images in assets/markers, made from the owner's icons. Each map
+/// image has its point (the tip of the pin) at the center, so every map
+/// anchors them the same way.
+enum MapMarker {
+  /// A nearby free motorbike, drawn semi-transparent.
+  helmet('assets/markers/helmet.png', 34),
 
-  TextPainter glyph(Paint foreground) => TextPainter(
-    textDirection: TextDirection.ltr,
-    text: TextSpan(
-      text: String.fromCharCode(icon.codePoint),
-      style: TextStyle(
-        fontFamily: icon.fontFamily,
-        package: icon.fontPackage,
-        fontSize: sizePx * 0.84,
-        foreground: foreground,
-      ),
-    ),
-  )..layout();
+  /// The motorbike of the trip.
+  moto('assets/markers/moto.png', 50),
 
-  final outline = glyph(
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = sizePx * 0.1
-      ..strokeJoin = StrokeJoin.round
-      ..color = Colors.white,
-  );
-  final fill = glyph(Paint()..color = color);
-  final offset = Offset((sizePx - fill.width) / 2, (sizePx - fill.height) / 2);
-  outline.paint(canvas, offset);
-  fill.paint(canvas, offset);
-  return recorder.endRecording().toImage(sizePx.ceil(), sizePx.ceil());
+  /// The pickup point.
+  pickup('assets/markers/pickup.png', 84),
+
+  /// The destination.
+  destination('assets/markers/destination.png', 66);
+
+  const MapMarker(this.asset, this.size);
+
+  final String asset;
+
+  /// Width on screen, in logical pixels, of the whole image.
+  final double size;
+
+  /// How opaque nearby motorbikes look, so they read as "available".
+  static const nearbyOpacity = 0.75;
 }
 
-/// PNG bytes for `MapLibreMapController.addImage`.
-Future<Uint8List> helmetPng(Color color, double sizePx) async {
-  final image = await _drawHelmet(color, sizePx);
-  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+/// Small versions of the pickup and destination icons for lists and rows.
+const pickupIconAsset = 'assets/markers/pickup_icon.png';
+const destinationIconAsset = 'assets/markers/destination_icon.png';
+
+/// The marker as PNG bytes sized for the screen's density.
+Future<Uint8List> markerPng(MapMarker marker, double pixelRatio) async {
+  final data = await rootBundle.load(marker.asset);
+  final codec = await ui.instantiateImageCodec(
+    data.buffer.asUint8List(),
+    targetWidth: (marker.size * pixelRatio).round(),
+  );
+  final frame = await codec.getNextFrame();
+  final bytes = await frame.image.toByteData(format: ui.ImageByteFormat.png);
   return bytes!.buffer.asUint8List();
 }
