@@ -133,7 +133,7 @@ class DriverTripController extends Notifier<DriverTripState> {
       messages: [
         ChatMessage(
           ChatAuthor.system,
-          'Chat abierto con ${trip.request.passengerAlias}. Se cierra al '
+          'Chat abierto con ${trip.request.passengerName}. Se cierra al '
           'terminar el viaje.',
         ),
       ],

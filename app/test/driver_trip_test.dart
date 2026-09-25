@@ -7,6 +7,7 @@ import 'package:motoya/features/driver/driver_request_service.dart';
 import 'package:motoya/features/driver/driver_trip_controller.dart';
 import 'package:motoya/features/driver/driver_trip_service.dart';
 import 'package:motoya/features/driver/route_guide.dart';
+import 'package:motoya/features/driver/wallet.dart';
 import 'package:motoya/features/passenger/passenger_home_controller.dart';
 import 'package:motoya/features/places/place.dart';
 import 'package:motoya/features/places/routing_service.dart';
@@ -66,6 +67,15 @@ void main() {
       expect(guide.metersOffRoute(aside), closeTo(300, 10));
     });
 
+    test('the line behind the driver disappears as they ride', () {
+      expect(guide.ahead(_a).length, 3);
+      final halfway = _b.lerpTo(_c, 0.5);
+      final ahead = guide.ahead(halfway);
+      expect(ahead.length, 2);
+      expect(ahead.first.distanceKmTo(halfway) * 1000, lessThan(1));
+      expect(ahead.last, _c);
+    });
+
     test('distances read like a navigator', () {
       expect(formatMeters(7), '10 m');
       expect(formatMeters(84), '80 m');
@@ -95,7 +105,7 @@ void main() {
 
     final request = IncomingRequest(
       id: 'r1',
-      passengerAlias: 'Ana',
+      passengerName: 'Ana',
       passengerRating: 4.9,
       pickupName: 'Plaza Mayor',
       destinationName: 'Mercado',
@@ -110,9 +120,9 @@ void main() {
       minutesToPickup: 1,
     );
 
-    void run(void Function(FakeAsync async) body) {
+    void run(void Function(FakeAsync async) body, {FakeWalletService? wallet}) {
       fakeAsync((async) {
-        service = FakeDriverTripService(random: math.Random(1));
+        service = FakeDriverTripService(random: math.Random(1), wallet: wallet);
         container = ProviderContainer(
           overrides: [
             driverTripServiceProvider.overrideWithValue(service),
@@ -209,6 +219,27 @@ void main() {
         expect(c.commission, 0);
         expect(c.commissionWaived, 2.0);
       });
+    });
+
+    test('after the launch month the commission leaves the balance', () {
+      final wallet = FakeWalletService(
+        start: const DriverAccount(balance: 10, launchEndsAt: null),
+      );
+      run((async) {
+        async.elapse(const Duration(seconds: 2));
+        trip().arrived();
+        async.flushMicrotasks();
+        trip().enterPin(service.debugPin);
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 2));
+        trip().finish();
+        async.flushMicrotasks();
+        final c = state().closing!;
+        expect(c.commission, 2.0); // 3.2 km
+        expect(c.commissionWaived, 0);
+        expect(wallet.current.balance, 8.0);
+        expect(wallet.current.movements.first.detail, 'Viaje a Mercado');
+      }, wallet: wallet);
     });
   });
 }

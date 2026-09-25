@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../shared/widgets/back_arrow.dart';
 import '../account/account_actions.dart';
 import '../account/emergency_contacts.dart';
 import '../fare/fare_rules.dart';
@@ -26,13 +27,17 @@ class DriverProfileScreen extends ConsumerWidget {
     final docs = ref.watch(driverDocumentsProvider);
     final home = ref.watch(driverHomeProvider);
     final earnings = ref.watch(driverEarningsProvider);
+    final account = ref.watch(driverAccountProvider);
     final contacts = ref.watch(emergencyContactsProvider).length;
     final text = Theme.of(context).textTheme;
     final next = nextRankFor(me.rank, stats);
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
-      appBar: AppBar(title: const Text('Perfil conductor')),
+      appBar: AppBar(
+        leading: const BackArrow(fallback: '/conductor'),
+        title: const Text('Perfil conductor'),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -103,6 +108,14 @@ class DriverProfileScreen extends ConsumerWidget {
                     Text('Tu rango', style: text.titleMedium),
                     const SizedBox(width: 8),
                     RankBadge(me.rank),
+                    const Spacer(),
+                    if (next != null)
+                      Text(
+                        '${(next.progress * 100).round()}%',
+                        style: text.titleMedium?.copyWith(
+                          color: AppColors.action,
+                        ),
+                      ),
                   ],
                 ),
                 if (next != null) ...[
@@ -185,6 +198,8 @@ class DriverProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _Earnings(earnings: earnings),
+          const SizedBox(height: 12),
+          _Balance(account: account, inLaunch: home.inLaunch),
           const SizedBox(height: 12),
           _Documents(docs: docs, now: home.now),
           const SizedBox(height: 12),
@@ -272,6 +287,40 @@ class DriverProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          _Card(
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: AppColors.actionSoft,
+                  child: Icon(Icons.support_agent, color: AppColors.brand),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Base MotoYa Huamanga', style: text.titleSmall),
+                      Text(
+                        'Soporte para conductores: recargas, viajes y '
+                        'documentos',
+                        style: text.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
+                  onPressed: () => context.push('/soporte'),
+                  child: const Text('Ayuda'),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 20),
           TextButton.icon(
             style: TextButton.styleFrom(foregroundColor: AppColors.sos),
@@ -309,28 +358,39 @@ class _Earnings extends StatelessWidget {
     final total = sum((_) => true);
     final cash = sum((e) => e.payment == PaymentMethod.cash);
 
+    const white = Colors.white;
+    const soft = Color(0xCCFFFFFF);
+
+    // Dark, so it never reads as the MotoYa balance below it.
     return _Card(
+      color: _earningsColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Icon(Icons.payments_outlined, color: AppColors.positive),
+              const Icon(Icons.payments_outlined, color: white),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Ganancias de hoy', style: text.titleMedium),
+                child: Text(
+                  'Ganancias de hoy',
+                  style: text.titleMedium?.copyWith(color: white),
+                ),
               ),
               Text(
                 '${earnings.length} ${earnings.length == 1 ? 'viaje' : 'viajes'}',
-                style: text.labelLarge,
+                style: text.labelLarge?.copyWith(color: white),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(formatSoles(total), style: text.displaySmall),
+          Text(
+            formatSoles(total),
+            style: text.displaySmall?.copyWith(color: white),
+          ),
           Text(
             'Cobrado directo en efectivo, Yape o Plin',
-            style: text.bodySmall,
+            style: text.bodySmall?.copyWith(color: soft),
           ),
           const SizedBox(height: 12),
           Row(
@@ -339,6 +399,105 @@ class _Earnings extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(child: _Tile('Yape / Plin', formatSoles(total - cash))),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The balance that pays commissions (RF-C09, RF-C10), with the way to
+/// top it up.
+class _Balance extends StatelessWidget {
+  const _Balance({required this.account, required this.inLaunch});
+
+  final DriverAccount account;
+  final bool inLaunch;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final low = !inLaunch && account.balance < DriverRules.lowBalance;
+    final pending = account.pendingTopUps;
+
+    return _Card(
+      color: AppColors.actionSoft,
+      onTap: () => context.push('/conductor/saldo'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.account_balance_wallet_outlined,
+                color: AppColors.action,
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Saldo MotoYa', style: text.titleMedium)),
+              if (low)
+                Text(
+                  'Saldo bajo',
+                  style: text.labelLarge?.copyWith(color: AppColors.action),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      formatSoles(account.balance),
+                      style: text.headlineMedium,
+                    ),
+                    Text(
+                      inLaunch
+                          ? 'Mes de lanzamiento: sin comisión'
+                          : 'Comisión: S/ 1.00 cada 3 km',
+                      style: text.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                ),
+                onPressed: () => context.push('/conductor/recarga'),
+                icon: const Icon(Icons.add),
+                label: const Text('Recargar'),
+              ),
+            ],
+          ),
+          if (pending.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.notice,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                pending.length == 1
+                    ? 'Recarga de ${formatSoles(pending.first.amount)} en '
+                          'revisión por soporte'
+                    : '${pending.length} recargas en revisión por soporte',
+                style: text.bodySmall,
+              ),
+            ),
+          ],
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () => context.push('/conductor/saldo'),
+              icon: const Icon(Icons.history, size: 20),
+              label: const Text('Ver historial de movimientos'),
+            ),
           ),
         ],
       ),
@@ -453,15 +612,20 @@ class _Documents extends StatelessWidget {
   }
 }
 
+/// Dark gray of the earnings card, with white text on it.
+const _earningsColor = Color(0xFF3A3F47);
+const _earningsTileColor = Color(0xFF4B515B);
+
 class _Card extends StatelessWidget {
-  const _Card({required this.child, this.onTap});
+  const _Card({required this.child, this.onTap, this.color});
 
   final Widget child;
   final VoidCallback? onTap;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.surface,
+    color: color ?? AppColors.surface,
     borderRadius: BorderRadius.circular(16),
     child: InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -483,14 +647,17 @@ class _Tile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
+        color: _earningsTileColor,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.bodySmall),
-          Text(value, style: text.titleMedium),
+          Text(
+            label,
+            style: text.bodySmall?.copyWith(color: const Color(0xCCFFFFFF)),
+          ),
+          Text(value, style: text.titleMedium?.copyWith(color: Colors.white)),
         ],
       ),
     );

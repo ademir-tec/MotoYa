@@ -204,12 +204,7 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
                           children: [
                             Row(
                               children: [
-                                Image.asset(
-                                  widget.forPickup
-                                      ? pickupIconAsset
-                                      : destinationIconAsset,
-                                  width: 30,
-                                ),
+                                Image.asset(pinIconAsset, width: 30),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: SizedBox(

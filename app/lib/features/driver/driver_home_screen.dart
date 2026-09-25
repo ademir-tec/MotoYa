@@ -54,6 +54,7 @@ class DriverHomeScreen extends ConsumerWidget {
                 height: mapHeight + 24,
                 child: HuamangaMap(
                   pickup: request?.pickup ?? me,
+                  showPickup: request != null,
                   destination: request?.destination,
                   route: request?.route ?? const [],
                   mover: me,
@@ -242,19 +243,52 @@ class _AccountBanner extends StatelessWidget {
         ),
       );
     }
-    return _Banner(
-      color: state.lowBalance ? AppColors.notice : AppColors.surfaceAlt,
-      border: state.lowBalance ? AppColors.noticeBorder : AppColors.border,
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              state.lowBalance ? 'Saldo bajo' : 'Tu saldo',
-              style: text.bodyMedium,
+    final warn = state.lowBalance || state.needsTopUp;
+    final pending = state.account.pendingTopUps;
+    return GestureDetector(
+      onTap: () => context.push('/conductor/saldo'),
+      child: _Banner(
+        color: warn ? AppColors.notice : AppColors.surfaceAlt,
+        border: warn ? AppColors.noticeBorder : AppColors.border,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    state.needsTopUp
+                        ? 'Recarga para recibir solicitudes'
+                        : state.lowBalance
+                        ? 'Saldo bajo'
+                        : 'Tu saldo',
+                    style: text.bodyMedium?.copyWith(
+                      fontWeight: warn ? FontWeight.w600 : null,
+                    ),
+                  ),
+                  Text(
+                    formatSoles(state.account.balance),
+                    style: text.titleMedium,
+                  ),
+                  if (pending.isNotEmpty)
+                    Text(
+                      'Recarga de ${formatSoles(pending.first.amount)} en '
+                      'revisión',
+                      style: text.bodySmall,
+                    ),
+                ],
+              ),
             ),
-          ),
-          Text(formatSoles(state.account.balance), style: text.titleMedium),
-        ],
+            FilledButton.tonal(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+              ),
+              onPressed: () => context.push('/conductor/recarga'),
+              child: const Text('Recargar'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -367,17 +401,17 @@ class _RequestCard extends ConsumerWidget {
         busy: true,
         text:
             'Enviaste ${formatSoles(price)}. Esperando que '
-            '${r.passengerAlias} elija…',
+            '${r.passengerName} elija…',
       ),
       (_, AnswerOutcome.chosen) => _Notice(
-        text: '¡${r.passengerAlias} te eligió! Abriendo el viaje…',
+        text: '¡${r.passengerName} te eligió! Abriendo el viaje…',
       ),
       (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Notice(
             text:
-                '${r.passengerAlias} eligió a otro conductor. Sigue en línea '
+                '${r.passengerName} eligió a otro conductor. Sigue en línea '
                 'para la próxima solicitud.',
           ),
           const SizedBox(height: 12),
@@ -417,15 +451,21 @@ class _RequestCard extends ConsumerWidget {
         _Stop(color: AppColors.positive, label: r.pickupName),
         _Stop(color: AppColors.action, label: r.destinationName),
         const SizedBox(height: 8),
-        _Row('Pasajero', '${r.passengerAlias} · ★ ${r.passengerRating}'),
+        _Row('Pasajero', '${r.passengerName} · ★ ${r.passengerRating}'),
         _Row(
           'Recorrido',
           '${r.distanceKm.toStringAsFixed(1)} km · ~${r.minutes} min',
         ),
         _Row('Pago', r.payment.label),
+        _CommissionRow(
+          full: DriverRules.commission(r.distanceKm),
+          charged: commission,
+          inLaunch: state.inLaunch,
+        ),
         _Row(
-          'Comisión MotoYa',
-          state.inLaunch ? 'S/ 0.00 (lanzamiento)' : formatSoles(commission),
+          'Ganas',
+          formatSoles((state.sentPrice ?? r.offer) - commission),
+          strong: true,
         ),
         const SizedBox(height: 8),
         Row(
@@ -535,10 +575,13 @@ class _Stop extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.label, this.value);
+  const _Row(this.label, this.value, {this.strong = false});
 
   final String label;
   final String value;
+
+  /// What the driver takes home stands out in green.
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
@@ -556,7 +599,64 @@ class _Row extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: strong
+                  ? text.titleMedium?.copyWith(color: AppColors.positive)
+                  : text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// RN-11: S/ 1.00 per 3 km. In the launch month the would-be commission
+/// shows crossed out, so drivers learn what is coming (RN-30).
+class _CommissionRow extends StatelessWidget {
+  const _CommissionRow({
+    required this.full,
+    required this.charged,
+    required this.inLaunch,
+  });
+
+  final double full;
+  final double charged;
+  final bool inLaunch;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final strong = text.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Text(
+            'Comisión MotoYa',
+            style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: inLaunch
+                    ? [
+                        TextSpan(
+                          text: formatSoles(full),
+                          style: const TextStyle(
+                            decoration: TextDecoration.lineThrough,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                        const TextSpan(text: '  S/ 0.00 (lanzamiento)'),
+                      ]
+                    : [
+                        TextSpan(text: '− ${formatSoles(charged)}'),
+                        TextSpan(text: ' de tu saldo', style: text.bodySmall),
+                      ],
+              ),
+              textAlign: TextAlign.end,
+              style: strong,
             ),
           ),
         ],

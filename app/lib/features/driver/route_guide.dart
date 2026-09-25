@@ -40,12 +40,27 @@ class RouteGuide {
   /// How far [position] is from the route line (RN-63 uses 500 m).
   double metersOffRoute(GeoPoint position) => _project(position).off;
 
-  /// Closest point of the route to [p]: meters along the route and meters
-  /// away from it. Flat-earth math is exact enough inside a city.
-  ({double along, double off}) _project(GeoPoint p) {
+  /// The part of the route still ahead of [position], starting where the
+  /// driver is on it, so the line on the map shrinks as they ride.
+  List<GeoPoint> ahead(GeoPoint position) {
     final points = route.points;
-    if (points.length < 2) return (along: 0, off: _meters(points.first, p));
-    var best = (along: 0.0, off: double.infinity);
+    if (points.length < 2) return points;
+    final here = _project(position);
+    final i = here.segment;
+    final start = points[i - 1].lerpTo(points[i], here.t);
+    return [start, ...points.sublist(i)];
+  }
+
+  /// Closest point of the route to [p]: meters along the route, meters
+  /// away from it, and where it falls: [t] of the way along the segment
+  /// that ends at point [segment]. Flat-earth math is exact enough inside
+  /// a city.
+  ({double along, double off, int segment, double t}) _project(GeoPoint p) {
+    final points = route.points;
+    if (points.length < 2) {
+      return (along: 0, off: _meters(points.first, p), segment: 0, t: 0);
+    }
+    var best = (along: 0.0, off: double.infinity, segment: 1, t: 0.0);
     for (var i = 1; i < points.length; i++) {
       final a = _xy(points[i - 1], p);
       final b = _xy(points[i], p);
@@ -57,7 +72,12 @@ class RouteGuide {
       final cx = a.x + t * dx, cy = a.y + t * dy;
       final off = math.sqrt(cx * cx + cy * cy);
       if (off < best.off) {
-        best = (along: _along[i - 1] + t * math.sqrt(len2), off: off);
+        best = (
+          along: _along[i - 1] + t * math.sqrt(len2),
+          off: off,
+          segment: i,
+          t: t,
+        );
       }
     }
     return best;

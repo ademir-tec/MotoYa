@@ -143,7 +143,7 @@ void main() {
       expect(find.text('MODO PASAJERO ACTIVO'), findsOneWidget);
       expect(find.text('Nuevo'), findsOneWidget);
       expect(find.text('Cambiar a modo conductor'), findsOneWidget);
-      expect(container.read(onboardingProvider).alias, isEmpty);
+      expect(container.read(onboardingProvider).name, isEmpty);
       expect(find.text('Pasajero'), findsOneWidget);
     });
 

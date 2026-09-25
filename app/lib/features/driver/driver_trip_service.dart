@@ -8,6 +8,7 @@ import '../places/place.dart';
 import '../places/routing_service.dart';
 import '../trip/trip_service.dart' show ChatAuthor, ChatMessage;
 import 'driver_request_service.dart';
+import 'wallet.dart';
 
 /// RN-62: after this many wrong PINs, support is told.
 const maxPinTries = 3;
@@ -58,7 +59,8 @@ class TripClosing {
   /// Deducted from the balance; zero in the launch month.
   final double commission;
 
-  /// What the commission would have been in the launch month (RN-30).
+  /// In the launch month, what the commission would have been (RN-30);
+  /// zero otherwise.
   final double commissionWaived;
 }
 
@@ -148,10 +150,13 @@ class SimulatedDrive implements DriverPositionFeed {
 }
 
 class FakeDriverTripService implements DriverTripService {
-  FakeDriverTripService({this.timeScale = 10, math.Random? random})
+  FakeDriverTripService({this.timeScale = 10, math.Random? random, this.wallet})
     : _random = random ?? math.Random();
 
   final double timeScale;
+
+  /// Where the simulated server charges the commission.
+  final FakeWalletService? wallet;
   final math.Random _random;
 
   static const _replies = {
@@ -218,12 +223,21 @@ class FakeDriverTripService implements DriverTripService {
     final trip = _trip!;
     _stopTimers();
     final commission = DriverRules.commission(trip.request.distanceKm);
-    // The fake runs inside the launch month (RN-28).
+    // Without a wallet, the fake runs inside the launch month (RN-28).
+    final wallet = this.wallet;
+    final inLaunch =
+        wallet == null || wallet.current.inLaunchAt(DateTime.now());
+    if (!inLaunch) {
+      wallet.chargeCommission(
+        commission,
+        'Viaje a ${trip.request.destinationName}',
+      );
+    }
     return TripClosing(
       total: trip.price + _surcharge,
       surcharge: _surcharge,
-      commission: 0,
-      commissionWaived: commission,
+      commission: inLaunch ? 0 : commission,
+      commissionWaived: inLaunch ? commission : 0,
     );
   }
 
@@ -269,7 +283,10 @@ class FakeDriverTripService implements DriverTripService {
 }
 
 final driverTripServiceProvider = Provider<DriverTripService>((ref) {
-  final service = FakeDriverTripService();
+  final wallet = ref.read(walletServiceProvider);
+  final service = FakeDriverTripService(
+    wallet: wallet is FakeWalletService ? wallet : null,
+  );
   ref.onDispose(service.close);
   return service;
 });

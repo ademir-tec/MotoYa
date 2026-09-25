@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,12 +9,18 @@ import 'package:motoya/core/theme/app_theme.dart';
 import 'package:motoya/features/driver/driver_home_controller.dart';
 import 'package:motoya/features/driver/driver_home_screen.dart';
 import 'package:motoya/features/driver/driver_request_service.dart';
+import 'package:motoya/features/driver/wallet.dart';
 import 'package:motoya/features/passenger/huamanga_map.dart';
 
 void main() {
   late ProviderContainer container;
   DriverHomeController driver() => container.read(driverHomeProvider.notifier);
   DriverHomeState state() => container.read(driverHomeProvider);
+
+  final launch = DriverAccount(
+    balance: 0,
+    launchEndsAt: DateTime.now().add(const Duration(days: 23)),
+  );
 
   void run(void Function(FakeAsync async) body, {DriverAccount? account}) {
     fakeAsync((async) {
@@ -21,7 +29,9 @@ void main() {
           driverRequestServiceProvider.overrideWithValue(
             FakeDriverRequestService(speed: 100),
           ),
-          if (account != null) driverAccountProvider.overrideWithValue(account),
+          walletServiceProvider.overrideWithValue(
+            FakeWalletService(start: account ?? launch),
+          ),
         ],
       );
       body(async);
@@ -36,7 +46,7 @@ void main() {
       driver().setOnline(true);
       async.elapse(const Duration(milliseconds: 100));
       final r = state().request!;
-      expect(r.passengerAlias, 'Ana');
+      expect(r.passengerName, 'Ana');
       expect(state().counter, r.offer + 0.5);
     });
   });
@@ -83,7 +93,7 @@ void main() {
       driver().dismissOutcome();
       expect(state().request, isNull);
       async.elapse(const Duration(milliseconds: 100));
-      expect(state().request!.passengerAlias, 'Carlos');
+      expect(state().request!.passengerName, 'Carlos');
     });
   });
 
@@ -115,6 +125,37 @@ void main() {
     }, account: const DriverAccount(balance: 3, launchEndsAt: null));
   });
 
+  test('requests the balance cannot cover are not shown (RN-12)', () {
+    run((async) {
+      driver().setOnline(true);
+      async.elapse(const Duration(milliseconds: 100));
+      // Ana's 3.2 km trip costs S/ 2.00; the balance is S/ 1.50.
+      expect(state().request, isNull);
+      expect(state().missedForBalance, 1);
+      expect(state().needsTopUp, isTrue);
+    }, account: const DriverAccount(balance: 1.5, launchEndsAt: null));
+  });
+
+  test('a confirmed top-up clears the notice', () {
+    run((async) {
+      final wallet = container.read(walletServiceProvider) as FakeWalletService;
+      driver().setOnline(true);
+      async.elapse(const Duration(milliseconds: 100));
+      expect(state().needsTopUp, isTrue);
+      wallet.requestTopUp(
+        amount: 20,
+        method: TopUpMethod.yape,
+        operationCode: '123456',
+        voucher: Uint8List(1),
+      );
+      async.elapse(const Duration(seconds: 1));
+      expect(state().account.pendingTopUps, hasLength(1));
+      async.elapse(wallet.reviewDelay);
+      expect(state().account.balance, 21.5);
+      expect(state().needsTopUp, isFalse);
+    }, account: const DriverAccount(balance: 1.5, launchEndsAt: null));
+  });
+
   testWidgets('the driver connects and sees the request card', (tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
     debugReplaceMapWithPlaceholder = true;
@@ -127,6 +168,9 @@ void main() {
         overrides: [
           driverRequestServiceProvider.overrideWithValue(
             FakeDriverRequestService(speed: 100),
+          ),
+          walletServiceProvider.overrideWithValue(
+            FakeWalletService(start: launch),
           ),
         ],
         child: MaterialApp(
@@ -144,7 +188,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Nueva solicitud'), findsOneWidget);
     expect(find.text('Aceptar S/ 7.70'), findsOneWidget);
-    expect(find.text('S/ 0.00 (lanzamiento)'), findsOneWidget);
+    // The commission shows crossed out, and what the driver keeps.
+    expect(find.textContaining('S/ 0.00 (lanzamiento)'), findsOneWidget);
+    expect(find.text('S/ 7.70'), findsWidgets);
 
     await tester.tap(find.text('Aceptar S/ 7.70'));
     await tester.pump();

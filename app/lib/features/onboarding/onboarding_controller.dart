@@ -8,7 +8,8 @@ class OnboardingState {
     this.phone,
     this.phoneVerified = false,
     this.avatarId = 'llama',
-    this.alias = '',
+    this.name = '',
+    this.username = '',
   });
 
   final AppMode mode;
@@ -17,21 +18,29 @@ class OnboardingState {
   final String? phone;
   final bool phoneVerified;
   final String avatarId;
-  final String alias;
+
+  /// What drivers see when they negotiate (RN-75).
+  final String name;
+
+  /// The passenger's unique alias, written without the "@". Only the
+  /// passenger and support see it; it tells two accounts apart.
+  final String username;
 
   OnboardingState copyWith({
     AppMode? mode,
     String? phone,
     bool? phoneVerified,
     String? avatarId,
-    String? alias,
+    String? name,
+    String? username,
   }) {
     return OnboardingState(
       mode: mode ?? this.mode,
       phone: phone ?? this.phone,
       phoneVerified: phoneVerified ?? this.phoneVerified,
       avatarId: avatarId ?? this.avatarId,
-      alias: alias ?? this.alias,
+      name: name ?? this.name,
+      username: username ?? this.username,
     );
   }
 }
@@ -44,7 +53,8 @@ class OnboardingController extends Notifier<OnboardingState> {
   void phoneVerified(String phone) =>
       state = state.copyWith(phone: phone, phoneVerified: true);
   void chooseAvatar(String id) => state = state.copyWith(avatarId: id);
-  void setAlias(String alias) => state = state.copyWith(alias: alias.trim());
+  void setIdentity({required String name, required String username}) =>
+      state = state.copyWith(name: name.trim(), username: username.trim());
   void reset() => state = const OnboardingState();
 }
 
@@ -56,10 +66,10 @@ final onboardingProvider =
 /// Peruvian mobile numbers have 9 digits and start with 9.
 bool isValidPeruMobile(String digits) => RegExp(r'^9\d{8}$').hasMatch(digits);
 
-/// Alias rules from RN-75: 3 to 20 characters, no phone numbers and no links.
-/// Offensive-word filtering happens on the server, where the list can change
-/// without shipping a new app version.
-String? validateAlias(String raw) {
+/// Rules for the name drivers see (RN-75): 3 to 20 characters, no phone
+/// numbers and no links. Offensive-word filtering happens on the server,
+/// where the list can change without shipping a new app version.
+String? validateName(String raw) {
   final alias = raw.trim();
   if (alias.length < 3) return 'Usa al menos 3 caracteres';
   if (alias.length > 20) return 'Usa como máximo 20 caracteres';
@@ -77,3 +87,25 @@ String? validateAlias(String raw) {
   }
   return null;
 }
+
+/// Rules for the unique alias (RN-75): 3 to 20 characters written together,
+/// starting with a letter; letters without accents, numbers, "_" and ".".
+String? validateUsername(String raw) {
+  final username = raw.trim();
+  if (username.length < 3) return 'Usa al menos 3 caracteres';
+  if (username.length > 20) return 'Usa como máximo 20 caracteres';
+  if (username.contains(' ')) return 'Escríbelo todo junto, sin espacios';
+  if (!RegExp(r'^[A-Za-z]').hasMatch(username)) {
+    return 'Empieza con una letra';
+  }
+  if (!RegExp(r'^[A-Za-z0-9_.]+$').hasMatch(username)) {
+    return 'Usa solo letras sin tilde, números, "_" o "."';
+  }
+  if (RegExp(r'\d{6,}').hasMatch(username)) {
+    return 'No incluyas números de teléfono';
+  }
+  return null;
+}
+
+/// Two aliases are the same one whatever their capital letters.
+String usernameKey(String username) => username.trim().toLowerCase();

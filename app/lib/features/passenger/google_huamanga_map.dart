@@ -10,7 +10,7 @@ import 'huamanga_map.dart';
 import 'map_markers.dart';
 
 /// [HuamangaMap] drawn with the Google Maps SDK: the same pickup,
-/// destination, route, search radius, helmets and camera rules as the
+/// destination, route, search radius, motorbikes and camera rules as the
 /// MapLibre version.
 class GoogleHuamangaMap extends StatefulWidget {
   const GoogleHuamangaMap({super.key, required this.config});
@@ -140,7 +140,7 @@ class _GoogleHuamangaMapState extends State<GoogleHuamangaMap> {
             Marker(
               markerId: MarkerId('driver-$i'),
               position: _ll(d),
-              icon: _icons[MapMarker.helmet]!,
+              icon: _icons[MapMarker.nearby]!,
               alpha: MapMarker.nearbyOpacity,
               anchor: center,
             ),
@@ -151,18 +151,19 @@ class _GoogleHuamangaMapState extends State<GoogleHuamangaMap> {
               icon: _icons[MapMarker.destination]!,
               anchor: center,
             ),
-          Marker(
-            markerId: const MarkerId('pickup'),
-            position: _ll(_w.pickup),
-            icon: _icons[MapMarker.pickup]!,
-            anchor: center,
-            zIndexInt: 1,
-          ),
+          if (_w.showPickup)
+            Marker(
+              markerId: const MarkerId('pickup'),
+              position: _ll(_w.pickup),
+              icon: _icons[MapMarker.pickup]!,
+              anchor: center,
+              zIndexInt: 1,
+            ),
           if (mover != null)
             Marker(
               markerId: const MarkerId('mover'),
               position: _ll(mover),
-              icon: _icons[MapMarker.moto]!,
+              icon: _icons[MapMarker.rider]!,
               anchor: center,
               zIndexInt: 2,
             ),

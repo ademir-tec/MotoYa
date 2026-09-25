@@ -6,17 +6,17 @@ import 'package:flutter/services.dart';
 /// image has its point (the tip of the pin) at the center, so every map
 /// anchors them the same way.
 enum MapMarker {
-  /// A nearby free motorbike, drawn semi-transparent.
-  helmet('assets/markers/helmet.png', 34),
+  /// A nearby free motorbike: a red motorbike, drawn semi-transparent.
+  nearby('assets/markers/moto.png', 34),
 
-  /// The motorbike of the trip.
-  moto('assets/markers/moto.png', 50),
+  /// Where the trip is: an orange helmet with a white border.
+  rider('assets/markers/rider.png', 34),
 
-  /// The pickup point.
-  pickup('assets/markers/pickup.png', 84),
+  /// The pickup point: an orange pin.
+  pickup('assets/markers/pin.png', 50),
 
-  /// The destination.
-  destination('assets/markers/destination.png', 66);
+  /// The destination: the same orange pin.
+  destination('assets/markers/pin.png', 50);
 
   const MapMarker(this.asset, this.size);
 
@@ -29,9 +29,8 @@ enum MapMarker {
   static const nearbyOpacity = 0.75;
 }
 
-/// Small versions of the pickup and destination icons for lists and rows.
-const pickupIconAsset = 'assets/markers/pickup_icon.png';
-const destinationIconAsset = 'assets/markers/destination_icon.png';
+/// Small version of the pin for lists and rows.
+const pinIconAsset = 'assets/markers/pin_icon.png';
 
 /// The marker as PNG bytes sized for the screen's density.
 Future<Uint8List> markerPng(MapMarker marker, double pixelRatio) async {

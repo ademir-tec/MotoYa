@@ -8,6 +8,8 @@ import '../features/account/trip_history_screen.dart';
 import '../features/driver/driver_home_screen.dart';
 import '../features/driver/driver_profile_screen.dart';
 import '../features/driver/driver_trip_screen.dart';
+import '../features/driver/top_up_screen.dart';
+import '../features/driver/wallet_screen.dart';
 import '../features/onboarding/avatar_screen.dart';
 import '../features/onboarding/choose_mode_screen.dart';
 import '../features/onboarding/driver_registration_intro_screen.dart';
@@ -37,6 +39,8 @@ GoRouter buildRouter() => GoRouter(
       path: '/conductor/viaje',
       builder: (_, _) => const DriverTripScreen(),
     ),
+    GoRoute(path: '/conductor/saldo', builder: (_, _) => const WalletScreen()),
+    GoRoute(path: '/conductor/recarga', builder: (_, _) => const TopUpScreen()),
     GoRoute(
       path: '/conductor/registro',
       builder: (_, _) => const DriverRegistrationIntroScreen(),

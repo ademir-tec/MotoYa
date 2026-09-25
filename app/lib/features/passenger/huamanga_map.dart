@@ -37,9 +37,15 @@ class HuamangaMap extends StatelessWidget {
     this.frame,
     this.showMyLocation = false,
     this.follow,
+    this.showPickup = true,
   });
 
+  /// Center of the map and of [radiusKm]; its pin shows when [showPickup].
   final GeoPoint pickup;
+
+  /// Off for the driver waiting for requests: the helmet already marks
+  /// where they are.
+  final bool showPickup;
   final GeoPoint? destination;
   final List<GeoPoint> route;
   final List<GeoPoint> drivers;
@@ -85,6 +91,7 @@ class _HuamangaMapState extends State<_MapLibreHuamangaMap> {
   MapLibreMapController? _controller;
   bool _styleReady = false;
   Symbol? _moverSymbol;
+  Line? _routeLine;
 
   /// Map calls are asynchronous; running them one after another keeps a
   /// fast series of updates from interleaving.
@@ -100,14 +107,16 @@ class _HuamangaMapState extends State<_MapLibreHuamangaMap> {
     if (!_styleReady) return;
     final sameScene =
         old.pickup == _w.pickup &&
+        old.showPickup == _w.showPickup &&
         old.destination == _w.destination &&
         old.radiusKm == _w.radiusKm &&
-        listEquals(old.route, _w.route) &&
         listEquals(old.drivers, _w.drivers);
     if (!sameScene) {
       _enqueue(_redraw);
       return;
     }
+    // The driver's route shrinks on every position; only the line moves.
+    if (!listEquals(old.route, _w.route)) _enqueue(_updateRoute);
     if (old.mover != _w.mover) _enqueue(_moveMover);
     if (_w.follow != null) {
       if (old.follow != _w.follow) _enqueue(_fitCamera);
@@ -126,6 +135,7 @@ class _HuamangaMapState extends State<_MapLibreHuamangaMap> {
     await c.clearCircles();
     await c.clearSymbols();
     _moverSymbol = null;
+    _routeLine = null;
 
     final radiusKm = _w.radiusKm;
     if (radiusKm != null) {
@@ -139,7 +149,7 @@ class _HuamangaMapState extends State<_MapLibreHuamangaMap> {
       );
     }
     if (_w.route.length > 1) {
-      await c.addLine(
+      _routeLine = await c.addLine(
         LineOptions(
           geometry: _w.route.map(_ll).toList(),
           lineColor: _actionHex,
@@ -152,7 +162,7 @@ class _HuamangaMapState extends State<_MapLibreHuamangaMap> {
       await c.addSymbol(
         SymbolOptions(
           geometry: _ll(d),
-          iconImage: MapMarker.helmet.name,
+          iconImage: MapMarker.nearby.name,
           iconOpacity: MapMarker.nearbyOpacity,
         ),
       );
@@ -166,11 +176,24 @@ class _HuamangaMapState extends State<_MapLibreHuamangaMap> {
         ),
       );
     }
-    await c.addSymbol(
-      SymbolOptions(geometry: _ll(_w.pickup), iconImage: MapMarker.pickup.name),
-    );
+    if (_w.showPickup) {
+      await c.addSymbol(
+        SymbolOptions(
+          geometry: _ll(_w.pickup),
+          iconImage: MapMarker.pickup.name,
+        ),
+      );
+    }
     await _moveMover();
     await _fitCamera();
+  }
+
+  Future<void> _updateRoute() async {
+    final c = _controller;
+    final line = _routeLine;
+    if (c == null) return;
+    if (line == null || _w.route.length < 2) return _redraw();
+    await c.updateLine(line, LineOptions(geometry: _w.route.map(_ll).toList()));
   }
 
   Future<void> _moveMover() async {
@@ -183,7 +206,7 @@ class _HuamangaMapState extends State<_MapLibreHuamangaMap> {
       _moverSymbol = null;
     } else if (symbol == null) {
       _moverSymbol = await c.addSymbol(
-        SymbolOptions(geometry: _ll(mover), iconImage: MapMarker.moto.name),
+        SymbolOptions(geometry: _ll(mover), iconImage: MapMarker.rider.name),
       );
     } else {
       await c.updateSymbol(symbol, SymbolOptions(geometry: _ll(mover)));

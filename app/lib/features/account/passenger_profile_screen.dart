@@ -92,17 +92,23 @@ class PassengerProfileScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Center(
             child: ActionChip(
-              avatar: const Icon(Icons.palette_outlined, size: 18),
-              label: const Text('Cambiar avatar'),
+              avatar: const Icon(Icons.edit_outlined, size: 18),
+              label: const Text('Editar alias y avatar'),
               onPressed: () => context.push('/perfil/editar'),
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            profile.alias.isEmpty ? 'Pasajero' : profile.alias,
+            profile.name.isEmpty ? 'Pasajero' : profile.name,
             style: text.headlineSmall,
             textAlign: TextAlign.center,
           ),
+          if (profile.username.isNotEmpty)
+            Text(
+              '@${profile.username}',
+              style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
+              textAlign: TextAlign.center,
+            ),
           const SizedBox(height: 6),
           Center(
             child: Container(

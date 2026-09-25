@@ -11,7 +11,7 @@ import '../ride/driver_summary.dart';
 class IncomingRequest {
   const IncomingRequest({
     required this.id,
-    required this.passengerAlias,
+    required this.passengerName,
     required this.passengerRating,
     required this.pickupName,
     required this.destinationName,
@@ -27,7 +27,7 @@ class IncomingRequest {
   });
 
   final String id;
-  final String passengerAlias;
+  final String passengerName;
   final double passengerRating;
   final String pickupName;
   final String destinationName;
@@ -91,7 +91,7 @@ class FakeDriverRequestService implements DriverRequestService {
   static final _requests = [
     IncomingRequest(
       id: 'r1',
-      passengerAlias: 'Ana',
+      passengerName: 'Ana',
       passengerRating: 4.9,
       pickupName: huamangaPlaces[0].name,
       destinationName: huamangaPlaces[2].name,
@@ -107,7 +107,7 @@ class FakeDriverRequestService implements DriverRequestService {
     ),
     IncomingRequest(
       id: 'r2',
-      passengerAlias: 'Carlos',
+      passengerName: 'Carlos',
       passengerRating: 4.6,
       pickupName: huamangaPlaces[1].name,
       destinationName: huamangaPlaces[3].name,
@@ -157,7 +157,7 @@ class FakeDriverRequestService implements DriverRequestService {
       final route = await routing.route(r.pickup, r.destination);
       return IncomingRequest(
         id: r.id,
-        passengerAlias: r.passengerAlias,
+        passengerName: r.passengerName,
         passengerRating: r.passengerRating,
         pickupName: r.pickupName,
         destinationName: r.destinationName,

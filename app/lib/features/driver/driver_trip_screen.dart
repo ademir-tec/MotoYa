@@ -98,7 +98,10 @@ class _Live extends ConsumerWidget {
                   child: HuamangaMap(
                     pickup: r.pickup,
                     destination: r.destination,
-                    route: s.route?.points ?? const [],
+                    // What is behind the driver disappears as they ride.
+                    route: navigating && guide != null && position != null
+                        ? guide.ahead(position)
+                        : s.route?.points ?? const [],
                     mover: position,
                     follow: navigating ? position : null,
                     frame: [r.pickup],
@@ -289,7 +292,7 @@ class _Sheet extends ConsumerWidget {
           (d) => (
             messages: d.messages,
             open: d.isLive,
-            peer: d.trip?.request.passengerAlias ?? 'el pasajero',
+            peer: d.trip?.request.passengerName ?? 'el pasajero',
           ),
         ),
         me: ChatAuthor.driver,
@@ -308,7 +311,7 @@ class _Sheet extends ConsumerWidget {
 
     final children = switch (s.phase) {
       DriverTripPhase.toPickup => [
-        Text('Recoge a ${r.passengerAlias}', style: text.headlineSmall),
+        Text('Recoge a ${r.passengerName}', style: text.headlineSmall),
         Text(
           '${r.pickupName}${km == null ? '' : ' · ${formatMeters(km * 1000)}'}',
           style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
@@ -331,7 +334,7 @@ class _Sheet extends ConsumerWidget {
         ),
       ],
       DriverTripPhase.waiting => [
-        Text('Esperando a ${r.passengerAlias}', style: text.headlineSmall),
+        Text('Esperando a ${r.passengerName}', style: text.headlineSmall),
         const SizedBox(height: 10),
         _WaitNotice(state: s),
         const SizedBox(height: 14),
@@ -350,7 +353,7 @@ class _Sheet extends ConsumerWidget {
       ],
       _ => [
         Text(
-          'Llevando a ${r.passengerAlias} a ${r.destinationName}',
+          'Llevando a ${r.passengerName} a ${r.destinationName}',
           style: text.headlineSmall,
         ),
         const SizedBox(height: 10),
@@ -475,7 +478,7 @@ class _PinEntryState extends ConsumerState<_PinEntry> {
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           style: text.headlineMedium?.copyWith(letterSpacing: 12),
           decoration: InputDecoration(
-            labelText: 'PIN que te dice ${s.request.passengerAlias}',
+            labelText: 'PIN que te dice ${s.request.passengerName}',
             counterText: '',
             errorText: wrongs == 0
                 ? null
@@ -522,7 +525,7 @@ class _FinishedState extends ConsumerState<_Finished> {
     final s = widget.state;
     final r = s.request;
     final c = s.closing!;
-    final inLaunch = ref.read(driverHomeProvider).inLaunch;
+    final balance = ref.watch(driverAccountProvider).balance;
 
     return Scaffold(
       body: SafeArea(
@@ -544,7 +547,7 @@ class _FinishedState extends ConsumerState<_Finished> {
                   Text(
                     'Cobra ${formatSoles(c.total)} '
                     '${r.payment == PaymentMethod.cash ? 'en efectivo' : 'por ${r.payment.label}'} '
-                    'a ${r.passengerAlias}',
+                    'a ${r.passengerName}',
                     style: text.titleLarge,
                   ),
                   if (c.surcharge > 0)
@@ -559,14 +562,16 @@ class _FinishedState extends ConsumerState<_Finished> {
             const SizedBox(height: 12),
             _Row(
               'Comisión MotoYa',
-              inLaunch
+              c.commission == 0
                   ? 'S/ 0.00 (lanzamiento; habría sido '
                         '${formatSoles(c.commissionWaived)})'
-                  : '− ${formatSoles(c.commission)}',
+                  : '− ${formatSoles(c.commission)} de tu saldo',
             ),
+            if (c.commission > 0)
+              _Row('Saldo que te queda', formatSoles(balance)),
             const SizedBox(height: 24),
             Text(
-              '¿Cómo te fue con ${r.passengerAlias}?',
+              '¿Cómo te fue con ${r.passengerName}?',
               style: text.titleLarge,
               textAlign: TextAlign.center,
             ),
@@ -622,7 +627,7 @@ class _NoShow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final name = state.request.passengerAlias;
+    final name = state.request.passengerName;
     return Scaffold(
       body: SafeArea(
         child: Padding(

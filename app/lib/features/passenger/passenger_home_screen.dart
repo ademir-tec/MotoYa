@@ -373,10 +373,10 @@ class _RouteCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          row(pickupIconAsset, 'Punto de recojo', pickup, '', onPickup),
+          row(pinIconAsset, 'Punto de recojo', pickup, '', onPickup),
           const Divider(indent: 32),
           row(
-            destinationIconAsset,
+            pinIconAsset,
             'Destino',
             destination,
             '¿A dónde vas?',

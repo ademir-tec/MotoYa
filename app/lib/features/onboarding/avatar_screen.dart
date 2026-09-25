@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,10 +9,11 @@ import '../../core/theme/app_colors.dart';
 import '../../shared/models/avatar.dart';
 import '../../shared/widgets/onboarding_scaffold.dart';
 import 'onboarding_controller.dart';
+import 'username_service.dart';
 
-/// RF-A03 / RF-A04: passengers pick a predefined avatar and an alias.
-/// With [editing] it is "Editar perfil" from the menu instead of the last
-/// onboarding step.
+/// RF-A03 / RF-A04: passengers pick a predefined avatar, the name drivers
+/// see and a unique alias. With [editing] it is "Editar alias y avatar"
+/// from the profile instead of the last onboarding step.
 class AvatarScreen extends ConsumerStatefulWidget {
   const AvatarScreen({super.key, this.editing = false});
 
@@ -19,28 +23,128 @@ class AvatarScreen extends ConsumerStatefulWidget {
   ConsumerState<AvatarScreen> createState() => _AvatarScreenState();
 }
 
+/// Where the alias check is.
+enum _Check { none, checking, free, taken }
+
+const _takenMessage = 'Ese alias ya existe. Elige otro';
+
 class _AvatarScreenState extends ConsumerState<AvatarScreen> {
-  late final _alias = TextEditingController(
-    text: ref.read(onboardingProvider).alias,
+  late final _name = TextEditingController(
+    text: ref.read(onboardingProvider).name,
+  );
+  late final _username = TextEditingController(
+    text: ref.read(onboardingProvider).username,
   );
 
-  /// While editing, the avatar changes only when the passenger saves.
+  /// While editing, nothing changes until the passenger saves.
   late String _avatarId = ref.read(onboardingProvider).avatarId;
-  String? _aliasError;
+  String? _nameError;
+  String? _usernameError;
+  var _check = _Check.none;
+  List<String> _suggestions = const [];
+  var _saving = false;
+
+  /// The alias is looked up once the passenger stops typing.
+  Timer? _checkTimer;
+
+  /// Only the answer for the latest text counts.
+  int _checkId = 0;
+
+  String get _current => ref.read(onboardingProvider).username;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_current.isNotEmpty) _check = _Check.free;
+  }
 
   @override
   void dispose() {
-    _alias.dispose();
+    _checkTimer?.cancel();
+    _name.dispose();
+    _username.dispose();
     super.dispose();
   }
 
-  void _continue() {
-    final error = validateAlias(_alias.text);
-    setState(() => _aliasError = error);
-    if (error != null) return;
+  void _onUsernameChanged(String value) {
+    _checkTimer?.cancel();
+    _checkId++;
+    setState(() {
+      _usernameError = null;
+      _suggestions = const [];
+      _check = _Check.none;
+    });
+    if (validateUsername(value) != null) return;
+    if (usernameKey(value) == usernameKey(_current)) {
+      setState(() => _check = _Check.free);
+      return;
+    }
+    _checkTimer = Timer(
+      const Duration(milliseconds: 500),
+      () => _checkUsername(value),
+    );
+  }
+
+  Future<void> _checkUsername(String value) async {
+    final id = ++_checkId;
+    setState(() => _check = _Check.checking);
+    final service = ref.read(usernameServiceProvider);
+    final free = await service.isAvailable(value);
+    if (!mounted || id != _checkId) return;
+    if (free) {
+      setState(() => _check = _Check.free);
+      return;
+    }
+    setState(() {
+      _check = _Check.taken;
+      _usernameError = _takenMessage;
+    });
+    final suggestions = await suggestUsernames(service, value);
+    if (!mounted || id != _checkId) return;
+    setState(() => _suggestions = suggestions);
+  }
+
+  void _useSuggestion(String username) {
+    _username.text = username;
+    _username.selection = TextSelection.collapsed(offset: username.length);
+    _onUsernameChanged(username);
+  }
+
+  Future<void> _continue() async {
+    if (_saving) return;
+    final nameError = validateName(_name.text);
+    final usernameError =
+        validateUsername(_username.text) ??
+        (_check == _Check.taken ? _takenMessage : null);
+    setState(() {
+      _nameError = nameError;
+      _usernameError = usernameError;
+    });
+    if (nameError != null || usernameError != null) return;
+
+    // The server checks again on saving: someone may have just taken it.
+    _checkTimer?.cancel();
+    final id = ++_checkId;
+    setState(() => _saving = true);
+    final claimed = await ref
+        .read(usernameServiceProvider)
+        .claim(
+          _username.text.trim(),
+          previous: _current.isEmpty ? null : _current,
+        );
+    if (!mounted || id != _checkId) return;
+    setState(() {
+      _saving = false;
+      if (!claimed) {
+        _check = _Check.taken;
+        _usernameError = _takenMessage;
+      }
+    });
+    if (!claimed) return;
+
     final profile = ref.read(onboardingProvider.notifier);
     profile.chooseAvatar(_avatarId);
-    profile.setAlias(_alias.text);
+    profile.setIdentity(name: _name.text, username: _username.text);
     if (widget.editing) {
       context.pop();
       ScaffoldMessenger.of(context)
@@ -56,16 +160,40 @@ class _AvatarScreenState extends ConsumerState<AvatarScreen> {
     final selectedId = _avatarId;
     final selected = avatarById(selectedId);
 
+    final Widget? status = switch (_check) {
+      _Check.checking => const Padding(
+        padding: EdgeInsets.all(14),
+        child: SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+      _Check.free => const Icon(
+        Icons.check_circle,
+        color: AppColors.positive,
+        semanticLabel: 'Alias disponible',
+      ),
+      _Check.taken => const Icon(Icons.error, color: AppColors.sos),
+      _Check.none => null,
+    };
+
     return OnboardingScaffold(
       step: widget.editing ? null : 3,
       showLogo: !widget.editing,
       action: FilledButton(
-        onPressed: _continue,
-        child: Text(widget.editing ? 'Guardar' : 'Continuar'),
+        onPressed: _saving ? null : _continue,
+        child: _saving
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              )
+            : Text(widget.editing ? 'Guardar' : 'Continuar'),
       ),
       children: [
         Text(
-          widget.editing ? 'Editar perfil' : 'Elige tu avatar',
+          widget.editing ? 'Editar alias y avatar' : 'Elige tu avatar',
           style: text.headlineLarge,
         ),
         const SizedBox(height: 8),
@@ -91,18 +219,58 @@ class _AvatarScreenState extends ConsumerState<AvatarScreen> {
         ),
         const SizedBox(height: 24),
         TextField(
-          controller: _alias,
+          controller: _name,
           maxLength: 20,
           textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(
+            labelText: 'Tu nombre',
+            hintText: 'Ej. Juan Quispe',
+            helperText: 'Lo verán los conductores al negociar',
+            errorText: _nameError,
+          ),
+          onChanged: (_) => setState(() => _nameError = null),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _username,
+          maxLength: 20,
+          autocorrect: false,
+          enableSuggestions: false,
+          keyboardType: TextInputType.visiblePassword,
+          inputFormatters: [FilteringTextInputFormatter.deny(' ')],
           decoration: InputDecoration(
             labelText: 'Alias',
-            hintText: 'Ej. Juan de Huamanga',
-            helperText: 'Este nombre verán los conductores al negociar',
-            errorText: _aliasError,
+            prefixText: '@',
+            hintText: 'juan_huamanga',
+            helperText: _check == _Check.free
+                ? 'Disponible. Los conductores no lo ven'
+                : 'Único y todo junto. Los conductores no lo ven',
+            helperStyle: _check == _Check.free
+                ? const TextStyle(color: AppColors.positive)
+                : null,
+            errorText: _usernameError,
+            suffixIcon: status,
           ),
-          onChanged: (_) => setState(() => _aliasError = null),
+          onChanged: _onUsernameChanged,
           onSubmitted: (_) => _continue(),
         ),
+        if (_suggestions.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text('Disponibles:', style: text.bodySmall),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final s in _suggestions)
+                ActionChip(
+                  label: Text('@$s'),
+                  onPressed: () => _useSuggestion(s),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(14),
@@ -120,11 +288,11 @@ class _AvatarScreenState extends ConsumerState<AvatarScreen> {
                   children: [
                     Text('Vista del conductor', style: text.bodySmall),
                     ListenableBuilder(
-                      listenable: _alias,
+                      listenable: _name,
                       builder: (context, _) => Text(
-                        _alias.text.trim().isEmpty
-                            ? 'Tu alias'
-                            : _alias.text.trim(),
+                        _name.text.trim().isEmpty
+                            ? 'Tu nombre'
+                            : _name.text.trim(),
                         style: text.titleLarge,
                         overflow: TextOverflow.ellipsis,
                       ),
