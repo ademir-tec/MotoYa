@@ -51,7 +51,6 @@ class _TripCard extends StatelessWidget {
     final amountLabel = switch (trip.outcome) {
       TripOutcome.completed =>
         '${formatSoles(trip.amount)} · ${trip.payment.label}',
-      _ when trip.amount > 0 => 'Penalidad ${formatSoles(trip.amount)}',
       _ => 'Sin cobro',
     };
 

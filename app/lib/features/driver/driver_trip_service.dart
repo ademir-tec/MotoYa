@@ -95,9 +95,9 @@ abstract interface class DriverTripService {
 
   Future<TripClosing> finishTrip();
 
-  /// "Pasajero no se presentó" after 10 minutes (RN-35). Returns the
-  /// penalty the passenger owes the driver.
-  Future<double> noShow();
+  /// "Pasajero no se presentó" after 10 minutes. The server gives the
+  /// passenger a warning, or suspends them the third time (RN-35).
+  Future<void> noShow();
 
   Future<void> cancel(String reason);
 
@@ -242,10 +242,7 @@ class FakeDriverTripService implements DriverTripService {
   }
 
   @override
-  Future<double> noShow() async {
-    _stopTimers();
-    return WaitRules.cancelPenalty;
-  }
+  Future<void> noShow() async => _stopTimers();
 
   @override
   Future<void> cancel(String reason) async => _stopTimers();

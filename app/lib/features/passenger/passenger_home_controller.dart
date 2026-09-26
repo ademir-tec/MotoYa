@@ -59,7 +59,6 @@ class PassengerHomeState {
     required this.now,
     this.showMyLocation = false,
     this.rider,
-    this.preferFemale = false,
   });
 
   final Place pickup;
@@ -76,10 +75,6 @@ class PassengerHomeState {
 
   /// Set when the ride is for someone else (RF-P28).
   final OtherRider? rider;
-
-  /// "Prefiero conductora" (RF-P27, RN-64). Kept in the profile later
-  /// (usuario.prefiere_conductora).
-  final bool preferFemale;
 
   double? get recommended =>
       route == null ? null : FareRules.recommended(route!.distanceKm, now);
@@ -99,7 +94,6 @@ class PassengerHomeState {
     bool? showMyLocation,
     OtherRider? rider,
     bool clearRider = false,
-    bool? preferFemale,
   }) {
     return PassengerHomeState(
       pickup: pickup ?? this.pickup,
@@ -112,7 +106,6 @@ class PassengerHomeState {
       now: now,
       showMyLocation: showMyLocation ?? this.showMyLocation,
       rider: clearRider ? null : rider ?? this.rider,
-      preferFemale: preferFemale ?? this.preferFemale,
     );
   }
 }
@@ -157,9 +150,6 @@ class PassengerHomeController extends Notifier<PassengerHomeState> {
   void setRider(OtherRider? rider) => state = rider == null
       ? state.copyWith(clearRider: true)
       : state.copyWith(rider: rider);
-
-  void setPreferFemale(bool value) =>
-      state = state.copyWith(preferFemale: value);
 
   void locationGranted() => state = state.copyWith(showMyLocation: true);
 

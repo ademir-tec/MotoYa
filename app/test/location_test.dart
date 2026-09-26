@@ -16,6 +16,9 @@ class _FakeLocation implements LocationService {
   Future<LocationResult> current() async => result;
 
   @override
+  Future<bool> isGranted() async => result.point != null;
+
+  @override
   Future<void> openSettings(LocationProblem problem) async {}
 }
 

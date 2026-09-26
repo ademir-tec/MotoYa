@@ -643,9 +643,9 @@ class _NoShow extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                '$name debe pagarte la penalidad de '
-                '${formatSoles(state.penalty)} por Yape o Plin. Confírmalo '
-                'en tu saldo cuando la recibas.',
+                'MotoYa le envía una advertencia; a la tercera vez que no se '
+                'presenta, su cuenta se suspende. Ya puedes recibir otra '
+                'solicitud.',
                 style: text.bodyLarge,
                 textAlign: TextAlign.center,
               ),

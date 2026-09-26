@@ -22,7 +22,6 @@ class RideDraft {
     required this.offer,
     required this.payment,
     this.rider,
-    this.preferFemale = false,
   });
 
   final String pickupName;
@@ -38,9 +37,6 @@ class RideDraft {
 
   /// Who rides, when it is not the passenger (RN-65).
   final OtherRider? rider;
-
-  /// "Prefiero conductora" (RN-64).
-  final bool preferFemale;
 }
 
 enum SearchStatus { idle, searching, assigned }
@@ -60,8 +56,6 @@ class RideSearchState {
     this.noDrivers = false,
     this.accepted,
     this.pin,
-    this.femaleFirst = false,
-    this.femaleFallback = false,
   });
 
   final SearchStatus status;
@@ -79,12 +73,6 @@ class RideSearchState {
 
   /// Four-digit code the passenger tells the driver to start the trip (RN-62).
   final String? pin;
-
-  /// Only female drivers have the request so far (RN-64).
-  final bool femaleFirst;
-
-  /// No female driver answered; the request went to everyone (RN-64).
-  final bool femaleFallback;
 
   double get radiusKm => searchRadii[radiusIndex];
   bool get offerChanged => (offer - sentOffer).abs() > 1e-9;
@@ -115,8 +103,6 @@ class RideSearchState {
     bool? noDrivers,
     DriverOffer? accepted,
     String? pin,
-    bool? femaleFirst,
-    bool? femaleFallback,
   }) {
     return RideSearchState(
       status: status ?? this.status,
@@ -128,8 +114,6 @@ class RideSearchState {
       noDrivers: noDrivers ?? this.noDrivers,
       accepted: accepted ?? this.accepted,
       pin: pin ?? this.pin,
-      femaleFirst: femaleFirst ?? this.femaleFirst,
-      femaleFallback: femaleFallback ?? this.femaleFallback,
     );
   }
 }
@@ -156,15 +140,10 @@ class RideSearchController extends Notifier<RideSearchState> {
       draft: draft,
       offer: draft.offer,
       sentOffer: draft.offer,
-      femaleFirst: draft.preferFemale,
     );
     _subscription = _service
         .request(
-          RideRequest(
-            recommended: draft.recommended,
-            offer: draft.offer,
-            femaleFirst: draft.preferFemale,
-          ),
+          RideRequest(recommended: draft.recommended, offer: draft.offer),
         )
         .listen(_onOffer);
     _radiusTimer = Timer.periodic(radiusStep, (_) => _widenIfNobodyAnswered());
@@ -183,13 +162,6 @@ class RideSearchController extends Notifier<RideSearchState> {
 
   void _widenIfNobodyAnswered() {
     if (state.offers.isNotEmpty) return;
-    // RN-64: the first 20 s belong to female drivers; then everyone at the
-    // same radius, before the radius grows.
-    if (state.femaleFirst) {
-      state = state.copyWith(femaleFirst: false, femaleFallback: true);
-      _service.openToAll();
-      return;
-    }
     if (state.radiusIndex < searchRadii.length - 1) {
       state = state.copyWith(radiusIndex: state.radiusIndex + 1);
     } else {

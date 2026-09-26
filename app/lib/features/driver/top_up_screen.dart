@@ -176,7 +176,7 @@ class _TopUpScreenState extends ConsumerState<TopUpScreen> {
                       child: Text('Comisión por viaje', style: text.bodyMedium),
                     ),
                     Text(
-                      'S/ 1.00 cada 3 km',
+                      'S/ 0.333 por km',
                       style: text.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),

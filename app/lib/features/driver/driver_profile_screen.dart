@@ -10,6 +10,7 @@ import '../fare/fare_rules.dart';
 import '../passenger/passenger_home_controller.dart';
 import '../ride/driver_summary.dart';
 import 'driver_home_controller.dart';
+import 'driver_home_screen.dart' show connectDriver;
 import 'driver_profile.dart';
 import 'driver_request_service.dart';
 
@@ -165,7 +166,9 @@ class DriverProfileScreen extends ConsumerWidget {
                 ),
               ),
               value: home.online,
-              onChanged: ref.read(driverHomeProvider.notifier).setOnline,
+              onChanged: (on) => on
+                  ? connectDriver(context, ref)
+                  : ref.read(driverHomeProvider.notifier).setOnline(false),
             ),
           ),
           const SizedBox(height: 12),
@@ -455,7 +458,7 @@ class _Balance extends StatelessWidget {
                     Text(
                       inLaunch
                           ? 'Mes de lanzamiento: sin comisión'
-                          : 'Comisión: S/ 1.00 cada 3 km',
+                          : 'Comisión: S/ 0.333 por km',
                       style: text.bodySmall,
                     ),
                   ],

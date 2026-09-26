@@ -43,7 +43,7 @@ void main() {
     );
     expect(find.text('Edwin llega en 4 min'), findsOneWidget);
     expect(find.text('4821'), findsOneWidget);
-    expect(find.text('Cancelar viaje (sin penalidad)'), findsOneWidget);
+    expect(find.text('Cancelar viaje'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 9));
     expect(find.text('Edwin llegó'), findsOneWidget);
@@ -84,5 +84,48 @@ void main() {
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNotNull,
     );
+  });
+
+  testWidgets('cancelling with the driver waiting warns, never charges', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2424);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+
+    final container = ProviderContainer(
+      overrides: [
+        tripServiceProvider.overrideWith((ref) {
+          final service = FakeTripService(timeScale: 30);
+          ref.onDispose(service.cancel);
+          return service;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(tripProvider.notifier).start(sampleTrip);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(theme: AppTheme.light(), home: const TripScreen()),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 9));
+    expect(find.text('Edwin llegó'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Cancelar viaje'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Cancelar viaje'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('recibes una advertencia'), findsOneWidget);
+    expect(find.textContaining('S/ 3.00'), findsNothing);
+    expect(find.text('Cancelar y recibir advertencia'), findsOneWidget);
+
+    // Stop the simulated trip so no timer outlives the test.
+    await tester.pumpWidget(const SizedBox());
+    container.read(tripServiceProvider).cancel();
   });
 }

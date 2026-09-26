@@ -25,7 +25,6 @@ class TripState {
     this.waited = Duration.zero,
     this.surcharge = 0,
     this.total = 0,
-    this.penalty = 0,
     this.boarded = false,
     this.messages = const [],
     this.readMessages = 0,
@@ -48,7 +47,6 @@ class TripState {
   final Duration waited;
   final double surcharge;
   final double total;
-  final double penalty;
 
   /// The passenger tapped "Ya subí" and waits for the driver's PIN.
   final bool boarded;
@@ -85,7 +83,6 @@ class TripState {
     Duration? waited,
     double? surcharge,
     double? total,
-    double? penalty,
     bool? boarded,
     List<ChatMessage>? messages,
     int? readMessages,
@@ -105,7 +102,6 @@ class TripState {
       waited: waited ?? this.waited,
       surcharge: surcharge ?? this.surcharge,
       total: total ?? this.total,
-      penalty: penalty ?? this.penalty,
       boarded: boarded ?? this.boarded,
       messages: messages ?? this.messages,
       readMessages: readMessages ?? this.readMessages,
@@ -188,9 +184,9 @@ class TripController extends Notifier<TripState> {
           driverPosition: state.trip!.draft.destination,
           sosPanelOpen: false,
         );
-      case DriverCancelledNoShow(:final penalty):
-        _record(TripOutcome.noShow, penalty);
-        state = state.copyWith(phase: TripPhase.noShow, penalty: penalty);
+      case DriverCancelledNoShow():
+        _record(TripOutcome.noShow, 0);
+        state = state.copyWith(phase: TripPhase.noShow);
       case MessageReceived(:final message):
         state = state.copyWith(messages: [...state.messages, message]);
       case SafetyCheckRequested():
@@ -282,17 +278,20 @@ class TripController extends Notifier<TripState> {
 
   void closeSosPanel() => state = state.copyWith(sosPanelOpen: false);
 
-  /// Cancels the trip and returns the penalty the passenger now owes the
-  /// driver: none before "Llegué" (RN-34), [WaitRules.cancelPenalty] after.
-  double cancel({String? reason}) {
-    final penalty = state.phase == TripPhase.waiting
-        ? WaitRules.cancelPenalty
-        : 0.0;
-    if (state.isLive) _record(TripOutcome.cancelled, penalty);
+  /// Cancels the trip. It never costs money; after "Llegué" it is a
+  /// warning, like a no-show (RN-34).
+  void cancel({String? reason}) {
+    if (state.isLive) {
+      _record(
+        state.phase == TripPhase.waiting
+            ? TripOutcome.cancelledLate
+            : TripOutcome.cancelled,
+        0,
+      );
+    }
     _service.cancel(reason: reason);
     _stop();
     state = const TripState();
-    return penalty;
   }
 
   void submitReview({required int stars, required String comment}) {

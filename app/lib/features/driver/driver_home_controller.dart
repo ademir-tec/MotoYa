@@ -2,7 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/demo.dart';
 import '../fare/fare_rules.dart';
+import '../places/location_service.dart';
+import '../places/place.dart';
+import 'driver_presence.dart';
 import 'driver_request_service.dart';
 import 'wallet.dart';
 
@@ -18,11 +22,27 @@ class DriverHomeState {
     this.sentPrice,
     this.outcome,
     this.missedForBalance = 0,
+    this.position,
+    this.locating = false,
+    this.locationProblem,
+    this.outsideArea = false,
   });
 
   final DriverAccount account;
   final DateTime now;
   final bool online;
+
+  /// The phone's GPS while online; null before the first fix.
+  final GeoPoint? position;
+
+  /// Asking for the permission and the first fix before going online.
+  final bool locating;
+
+  /// Why the driver could not go online (RF-C06).
+  final LocationProblem? locationProblem;
+
+  /// The GPS says the driver is outside the service area.
+  final bool outsideArea;
   final IncomingRequest? request;
 
   /// The counter-offer the driver is preparing (RN-06).
@@ -43,10 +63,9 @@ class DriverHomeState {
 
   bool get lowBalance => !inLaunch && account.balance < DriverRules.lowBalance;
 
-  /// RN-12: not even the smallest commission is covered.
+  /// RN-12: the balance is used up, or a request could not be covered.
   bool get needsTopUp =>
-      !inLaunch &&
-      (account.balance < DriverRules.commission(0) || missedForBalance > 0);
+      !inLaunch && (account.balance <= 0 || missedForBalance > 0);
 
   /// What MotoYa will deduct for [r]: nothing in the launch month.
   double commissionFor(IncomingRequest r) =>
@@ -67,6 +86,11 @@ class DriverHomeState {
     AnswerOutcome? outcome,
     DriverAccount? account,
     int? missedForBalance,
+    GeoPoint? position,
+    bool? locating,
+    LocationProblem? locationProblem,
+    bool clearProblem = false,
+    bool? outsideArea,
   }) {
     final clear = clearRequest;
     return DriverHomeState(
@@ -78,18 +102,27 @@ class DriverHomeState {
       sentPrice: clear ? null : sentPrice ?? this.sentPrice,
       outcome: clear ? null : outcome ?? this.outcome,
       missedForBalance: missedForBalance ?? this.missedForBalance,
+      position: position ?? this.position,
+      locating: locating ?? this.locating,
+      locationProblem: clearProblem
+          ? null
+          : locationProblem ?? this.locationProblem,
+      outsideArea: outsideArea ?? this.outsideArea,
     );
   }
 }
 
 class DriverHomeController extends Notifier<DriverHomeState> {
   StreamSubscription<IncomingRequest>? _subscription;
+  StreamSubscription<GeoPoint>? _tracking;
   late DriverRequestService _service;
+  late DriverPresenceService _presence;
 
   @override
   DriverHomeState build() {
     // Kept in a field: `ref` cannot be read inside onDispose.
     _service = ref.read(driverRequestServiceProvider);
+    _presence = ref.read(driverPresenceProvider);
     ref.onDispose(_stop);
     ref.listen(driverAccountProvider, (_, account) {
       final topped = account.balance > state.account.balance;
@@ -104,13 +137,52 @@ class DriverHomeController extends Notifier<DriverHomeState> {
     );
   }
 
-  void setOnline(bool online) {
-    if (online == state.online) return;
-    _stop();
-    state = state.copyWith(online: online, clearRequest: true);
-    if (online) {
-      _subscription = _service.goOnline(fakeDriverPosition).listen(_onRequest);
+  /// Going online needs the phone's position: requests come from
+  /// passengers near it, and passengers see the motorbike on their map
+  /// (RF-C06, RF-C24). The screen shows the location notice first.
+  Future<void> setOnline(bool online) async {
+    if (!online) {
+      _stop();
+      state = state.copyWith(online: false, clearRequest: true);
+      return;
     }
+    if (state.online || state.locating) return;
+    state = state.copyWith(
+      locating: true,
+      clearProblem: true,
+      outsideArea: false,
+    );
+    final found = await ref.read(locationServiceProvider).current();
+    if (!ref.mounted) return;
+    var at = found.point;
+    if (at == null) {
+      state = state.copyWith(locating: false, locationProblem: found.problem);
+      return;
+    }
+    if (!inServiceArea(at)) {
+      // Demo builds are tested far from Huamanga: they start at the
+      // Plaza Mayor instead.
+      if (!demoMode) {
+        state = state.copyWith(locating: false, outsideArea: true);
+        return;
+      }
+      at = fakeDriverPosition;
+    }
+    state = state.copyWith(
+      online: true,
+      locating: false,
+      position: at,
+      clearRequest: true,
+    );
+    _presence.publish(fakeMe.id, at);
+    _subscription = _service.goOnline(at).listen(_onRequest);
+    _tracking = ref.read(locationTrackerProvider).track().listen((p) {
+      if (!inServiceArea(p) && demoMode) return;
+      state = state.copyWith(position: p);
+      if (state.outcome != AnswerOutcome.chosen) {
+        _presence.publish(fakeMe.id, p);
+      }
+    });
   }
 
   void _onRequest(IncomingRequest request) {
@@ -151,6 +223,8 @@ class DriverHomeController extends Notifier<DriverHomeState> {
     // The screen may be gone by now.
     if (!ref.mounted || !identical(state.request, request)) return;
     state = state.copyWith(outcome: outcome);
+    // Busy with a trip: passengers stop seeing the motorbike as free.
+    if (outcome == AnswerOutcome.chosen) _presence.remove(fakeMe.id);
   }
 
   void skip() {
@@ -168,11 +242,16 @@ class DriverHomeController extends Notifier<DriverHomeState> {
       _service.skip(request);
     }
     state = state.copyWith(clearRequest: true);
+    final at = state.position;
+    if (state.online && at != null) _presence.publish(fakeMe.id, at);
   }
 
   void _stop() {
     _subscription?.cancel();
     _subscription = null;
+    _tracking?.cancel();
+    _tracking = null;
+    _presence.remove(fakeMe.id);
     _service.goOffline();
   }
 }

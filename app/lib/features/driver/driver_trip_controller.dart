@@ -29,7 +29,6 @@ class DriverTripState {
     this.pinTriesLeft = maxPinTries,
     this.pinLocked = false,
     this.closing,
-    this.penalty = 0,
     this.messages = const [],
     this.readMessages = 0,
   });
@@ -45,7 +44,6 @@ class DriverTripState {
   final int pinTriesLeft;
   final bool pinLocked;
   final TripClosing? closing;
-  final double penalty;
   final List<ChatMessage> messages;
   final int readMessages;
 
@@ -86,7 +84,6 @@ class DriverTripState {
     int? pinTriesLeft,
     bool? pinLocked,
     TripClosing? closing,
-    double? penalty,
     List<ChatMessage>? messages,
     int? readMessages,
   }) {
@@ -100,7 +97,6 @@ class DriverTripState {
       pinTriesLeft: pinTriesLeft ?? this.pinTriesLeft,
       pinLocked: pinLocked ?? this.pinLocked,
       closing: closing ?? this.closing,
-      penalty: penalty ?? this.penalty,
       messages: messages ?? this.messages,
       readMessages: readMessages ?? this.readMessages,
     );
@@ -226,9 +222,9 @@ class DriverTripController extends Notifier<DriverTripState> {
 
   Future<void> noShow() async {
     if (state.phase != DriverTripPhase.waiting || !state.noShowReady) return;
-    final penalty = await _service.noShow();
+    await _service.noShow();
     if (!ref.mounted) return;
-    state = state.copyWith(phase: DriverTripPhase.noShow, penalty: penalty);
+    state = state.copyWith(phase: DriverTripPhase.noShow);
   }
 
   Future<void> cancel(String reason) async {

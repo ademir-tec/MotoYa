@@ -198,7 +198,6 @@ void main() {
         trip().noShow();
         async.flushMicrotasks();
         expect(state().phase, DriverTripPhase.noShow);
-        expect(state().penalty, 3.0);
       });
     });
 
@@ -217,7 +216,7 @@ void main() {
         expect(state().phase, DriverTripPhase.finished);
         expect(c.total, 8.2);
         expect(c.commission, 0);
-        expect(c.commissionWaived, 2.0);
+        expect(c.commissionWaived, 1.07);
       });
     });
 
@@ -235,9 +234,9 @@ void main() {
         trip().finish();
         async.flushMicrotasks();
         final c = state().closing!;
-        expect(c.commission, 2.0); // 3.2 km
+        expect(c.commission, 1.07); // 3.2 km
         expect(c.commissionWaived, 0);
-        expect(wallet.current.balance, 8.0);
+        expect(wallet.current.balance, closeTo(8.93, 1e-9));
         expect(wallet.current.movements.first.detail, 'Viaje a Mercado');
       }, wallet: wallet);
     });

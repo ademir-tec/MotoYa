@@ -29,7 +29,6 @@ class DriverSummary {
     required this.motorbike,
     required this.color,
     required this.plate,
-    this.female = false,
   });
 
   final String id;
@@ -40,10 +39,6 @@ class DriverSummary {
   final String motorbike;
   final String color;
   final String plate;
-
-  /// Taken from the DNI at registration; used for "Prefiero conductora"
-  /// (RN-64).
-  final bool female;
 
   String get firstName => name.split(' ').first;
   String get initials => name.split(' ').take(2).map((w) => w[0]).join();

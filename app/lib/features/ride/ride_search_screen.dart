@@ -89,8 +89,6 @@ class RideSearchScreen extends ConsumerWidget {
               radiusKm: s.radiusKm,
               widened: s.radiusIndex > 0,
               noDrivers: s.noDrivers,
-              femaleFirst: s.femaleFirst,
-              femaleFallback: s.femaleFallback,
             ),
             const SizedBox(height: 12),
             Text(
@@ -168,15 +166,11 @@ class _SearchingBanner extends StatelessWidget {
     required this.radiusKm,
     required this.widened,
     required this.noDrivers,
-    required this.femaleFirst,
-    required this.femaleFallback,
   });
 
   final double radiusKm;
   final bool widened;
   final bool noDrivers;
-  final bool femaleFirst;
-  final bool femaleFallback;
 
   @override
   Widget build(BuildContext context) {
@@ -201,18 +195,12 @@ class _SearchingBanner extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Text(
-              'Buscando ${femaleFirst ? 'conductoras' : 'motos'} a '
+              'Buscando motos a '
               '${radiusKm.toStringAsFixed(1)} km o menos',
               style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
           ],
         ),
-        if (femaleFallback) ...[
-          const SizedBox(height: 10),
-          const _Notice(
-            text: 'No hay conductoras cerca; te mostramos las motos más cercanas.',
-          ),
-        ],
         if (widened) ...[
           const SizedBox(height: 10),
           _Notice(

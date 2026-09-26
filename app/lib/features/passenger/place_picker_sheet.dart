@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,11 +9,12 @@ import '../places/geocoding_service.dart';
 import '../places/location_service.dart';
 import '../places/map_pick_screen.dart';
 import '../places/place.dart';
+import '../places/place_search_service.dart';
 import 'passenger_home_controller.dart';
 
 /// Lets the passenger pick their GPS position (pickup only), a point on
-/// the map or a known place of Huamanga (RN-27). Free-text address search
-/// (Photon) comes later.
+/// the map, a known place of Huamanga or any address found while typing
+/// (RN-27).
 Future<Place?> showPlacePicker(
   BuildContext context, {
   required String title,
@@ -56,6 +59,100 @@ class _PlacePicker extends ConsumerStatefulWidget {
 class _PlacePickerState extends ConsumerState<_PlacePicker> {
   String _query = '';
   bool _locating = false;
+
+  /// One search session per opened sheet: Google bills it once.
+  final _session = newSearchSession();
+  Timer? _searchTimer;
+  int _searchId = 0;
+  List<PlaceSuggestion> _results = const [];
+  bool _searching = false;
+  bool _searchFailed = false;
+
+  /// The suggestion being turned into a place.
+  String? _resolving;
+  String? _resolveError;
+
+  /// Searching starts at this many letters, once typing pauses.
+  static const _minQuery = 3;
+
+  @override
+  void dispose() {
+    _searchTimer?.cancel();
+    super.dispose();
+  }
+
+  void _onQuery(String value) {
+    _searchTimer?.cancel();
+    _searchId++;
+    final short = value.trim().length < _minQuery;
+    setState(() {
+      _query = value;
+      _resolveError = null;
+      if (short) {
+        _results = const [];
+        _searching = false;
+        _searchFailed = false;
+      }
+    });
+    if (short) return;
+    _searchTimer = Timer(const Duration(milliseconds: 400), _search);
+  }
+
+  Future<void> _search() async {
+    final id = ++_searchId;
+    final query = _query.trim();
+    setState(() => _searching = true);
+    List<PlaceSuggestion> results;
+    var failed = false;
+    try {
+      results = await ref
+          .read(placeSearchServiceProvider)
+          .suggest(query, session: _session);
+    } on Object {
+      results = const [];
+      failed = true;
+    }
+    if (!mounted || id != _searchId) return;
+    setState(() {
+      _results = results;
+      _searching = false;
+      _searchFailed = failed;
+    });
+  }
+
+  Future<void> _choose(PlaceSuggestion suggestion) async {
+    if (_resolving != null) return;
+    setState(() {
+      _resolving = suggestion.id;
+      _resolveError = null;
+    });
+    Place? place;
+    String? error;
+    try {
+      place = await ref
+          .read(placeSearchServiceProvider)
+          .resolve(suggestion, session: _session);
+      if (!inServiceArea(place.point)) {
+        error = 'Ese lugar está fuera de la zona de servicio';
+        place = null;
+      } else if (place.id == widget.excludeId) {
+        error = 'Ya elegiste ese lugar como el otro punto';
+        place = null;
+      }
+    } on Object {
+      error = 'No pudimos abrir ese lugar. Prueba otra vez.';
+    }
+    if (!mounted) return;
+    if (place != null) {
+      Navigator.of(context).pop(place);
+      return;
+    }
+    setState(() {
+      _resolving = null;
+      _resolveError = error;
+    });
+  }
+
   String? _gpsError;
   LocationProblem? _gpsProblem;
 
@@ -153,11 +250,22 @@ class _PlacePickerState extends ConsumerState<_PlacePicker> {
                 // No autofocus: the keyboard would cover "Usar mi ubicación"
                 // and "Elegir en el mapa".
                 TextField(
-                  decoration: const InputDecoration(
-                    hintText: 'Buscar un lugar de Huamanga',
-                    prefixIcon: Icon(Icons.search),
+                  decoration: InputDecoration(
+                    hintText: 'Buscar una dirección o un lugar',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _searching
+                        ? const Padding(
+                            padding: EdgeInsets.all(14),
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        : null,
                   ),
-                  onChanged: (v) => setState(() => _query = v),
+                  textInputAction: TextInputAction.search,
+                  onChanged: _onQuery,
                 ),
                 const SizedBox(height: 8),
                 if (widget.forPickup)
@@ -207,48 +315,18 @@ class _PlacePickerState extends ConsumerState<_PlacePicker> {
             ),
           ),
           Expanded(
-            child: places.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      'No encontramos ese lugar. Usa "Elegir en el mapa" para marcar cualquier dirección.',
-                      textAlign: TextAlign.center,
-                      style: text.bodyMedium?.copyWith(
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  )
-                : ListView.separated(
-                    controller: scroll,
-                    itemCount: places.length,
-                    separatorBuilder: (_, _) => const Divider(indent: 72),
-                    itemBuilder: (context, i) {
-                      final p = places[i];
-                      return ListTile(
-                        minVerticalPadding: 12,
-                        leading: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceAlt,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.place_outlined,
-                            color: AppColors.action,
-                          ),
-                        ),
-                        title: Text(
-                          p.name,
-                          style: text.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(p.detail, style: text.bodySmall),
-                        onTap: () => Navigator.of(context).pop(p),
-                      );
-                    },
-                  ),
+            child: _Results(
+              scroll: scroll,
+              places: places,
+              results: _results,
+              searching: _searching,
+              searchFailed: _searchFailed,
+              typedEnough: _query.trim().length >= _minQuery,
+              resolving: _resolving,
+              error: _resolveError,
+              onPlace: (p) => Navigator.of(context).pop(p),
+              onSuggestion: _choose,
+            ),
           ),
         ],
       ),
@@ -314,4 +392,143 @@ class _MyLocationTile extends StatelessWidget {
       onTap: onTap,
     );
   }
+}
+
+/// Known places first, then the addresses found while typing.
+class _Results extends StatelessWidget {
+  const _Results({
+    required this.scroll,
+    required this.places,
+    required this.results,
+    required this.searching,
+    required this.searchFailed,
+    required this.typedEnough,
+    required this.resolving,
+    required this.error,
+    required this.onPlace,
+    required this.onSuggestion,
+  });
+
+  final ScrollController scroll;
+  final List<Place> places;
+  final List<PlaceSuggestion> results;
+  final bool searching;
+  final bool searchFailed;
+  final bool typedEnough;
+  final String? resolving;
+  final String? error;
+  final ValueChanged<Place> onPlace;
+  final ValueChanged<PlaceSuggestion> onSuggestion;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final error = this.error;
+
+    Widget header(String label) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+      child: Text(
+        label,
+        style: text.labelMedium?.copyWith(
+          color: AppColors.textMuted,
+          letterSpacing: 0.5,
+        ),
+      ),
+    );
+
+    Widget tile({
+      required IconData icon,
+      required String title,
+      required String detail,
+      required VoidCallback onTap,
+      bool busy = false,
+    }) => ListTile(
+      minVerticalPadding: 12,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceAlt,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: busy
+            ? const Padding(
+                padding: EdgeInsets.all(10),
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              )
+            : Icon(icon, color: AppColors.action),
+      ),
+      title: Text(
+        title,
+        style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(detail, style: text.bodySmall),
+      onTap: onTap,
+    );
+
+    final nothing = places.isEmpty && results.isEmpty && !searching;
+
+    return ListView(
+      controller: scroll,
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: Text(
+              error,
+              style: text.bodyMedium?.copyWith(color: AppColors.sos),
+            ),
+          ),
+        if (places.isNotEmpty) ...[
+          header('LUGARES CONOCIDOS'),
+          for (final p in places)
+            tile(
+              icon: Icons.place_outlined,
+              title: p.name,
+              detail: p.detail,
+              onTap: () => onPlace(p),
+            ),
+        ],
+        if (results.isNotEmpty) ...[
+          header('DIRECCIONES'),
+          for (final r in results)
+            tile(
+              icon: Icons.location_on_outlined,
+              title: r.title,
+              detail: r.detail,
+              busy: resolving == r.id,
+              onTap: () => onSuggestion(r),
+            ),
+        ],
+        if (searchFailed && results.isEmpty && places.isEmpty)
+          _Hint('No pudimos buscar direcciones ahora. Usa "Elegir en el mapa".')
+        else if (nothing && (typedEnough || places.isEmpty))
+          _Hint(
+            typedEnough
+                ? 'No encontramos esa dirección. Usa "Elegir en el mapa" '
+                      'para marcarla.'
+                : 'Escribe al menos 3 letras para buscar direcciones.',
+          ),
+      ],
+    );
+  }
+}
+
+class _Hint extends StatelessWidget {
+  const _Hint(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(24),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(color: AppColors.textMuted),
+    ),
+  );
 }

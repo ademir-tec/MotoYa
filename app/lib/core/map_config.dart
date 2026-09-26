@@ -23,3 +23,13 @@ const googleAndroidCertSha1 = String.fromEnvironment(
 );
 
 const androidPackage = 'pe.motoya.motoya';
+
+/// Headers that identify the app when the key is restricted to it; null
+/// while no certificate is configured. Google expects the SHA-1 as plain
+/// hex, without the colons Android Studio shows.
+String? get googleAndroidCertHeader => googleAndroidCertSha1.isEmpty
+    ? null
+    : googleAndroidCertSha1.replaceAll(':', '').toUpperCase();
+
+String? get googleAndroidPackageHeader =>
+    googleAndroidCertHeader == null ? null : androidPackage;

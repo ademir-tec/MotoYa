@@ -7,10 +7,41 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:motoya/core/theme/app_theme.dart';
 import 'package:motoya/features/driver/driver_home_controller.dart';
+import 'package:motoya/features/driver/driver_presence.dart';
 import 'package:motoya/features/driver/driver_home_screen.dart';
 import 'package:motoya/features/driver/driver_request_service.dart';
 import 'package:motoya/features/driver/wallet.dart';
 import 'package:motoya/features/passenger/huamanga_map.dart';
+import 'package:motoya/features/places/location_service.dart';
+import 'package:motoya/features/places/place.dart';
+
+/// The phone's GPS, as the test decides.
+class _FakeLocation implements LocationService {
+  _FakeLocation({this.granted = true, this.problem});
+
+  bool granted;
+  final LocationProblem? problem;
+  var asked = 0;
+
+  @override
+  Future<LocationResult> current() async {
+    asked++;
+    if (problem != null) return (point: null, problem: problem);
+    granted = true;
+    return (point: fakeDriverPosition, problem: null);
+  }
+
+  @override
+  Future<bool> isGranted() async => granted;
+
+  @override
+  Future<void> openSettings(LocationProblem problem) async {}
+}
+
+class _NoMoves implements LocationTracker {
+  @override
+  Stream<GeoPoint> track() => const Stream.empty();
+}
 
 void main() {
   late ProviderContainer container;
@@ -22,10 +53,18 @@ void main() {
     launchEndsAt: DateTime.now().add(const Duration(days: 23)),
   );
 
-  void run(void Function(FakeAsync async) body, {DriverAccount? account}) {
+  void run(
+    void Function(FakeAsync async) body, {
+    DriverAccount? account,
+    LocationService? location,
+  }) {
     fakeAsync((async) {
       container = ProviderContainer(
         overrides: [
+          locationServiceProvider.overrideWithValue(
+            location ?? _FakeLocation(),
+          ),
+          locationTrackerProvider.overrideWithValue(_NoMoves()),
           driverRequestServiceProvider.overrideWithValue(
             FakeDriverRequestService(speed: 100),
           ),
@@ -109,7 +148,7 @@ void main() {
     });
   });
 
-  test('no commission in the launch month; S/ 1 per 3 km after it', () {
+  test('no commission in the launch month; S/ 0.333 per km after it', () {
     run((async) {
       driver().setOnline(true);
       async.elapse(const Duration(milliseconds: 100));
@@ -121,7 +160,7 @@ void main() {
       async.elapse(const Duration(milliseconds: 100));
       expect(state().inLaunch, isFalse);
       expect(state().lowBalance, isTrue);
-      expect(state().commissionFor(state().request!), 2.0); // 3.2 km
+      expect(state().commissionFor(state().request!), 1.07); // 3.2 km
     }, account: const DriverAccount(balance: 3, launchEndsAt: null));
   });
 
@@ -129,11 +168,11 @@ void main() {
     run((async) {
       driver().setOnline(true);
       async.elapse(const Duration(milliseconds: 100));
-      // Ana's 3.2 km trip costs S/ 2.00; the balance is S/ 1.50.
+      // Ana's 3.2 km trip costs S/ 1.07; the balance is S/ 1.00.
       expect(state().request, isNull);
       expect(state().missedForBalance, 1);
       expect(state().needsTopUp, isTrue);
-    }, account: const DriverAccount(balance: 1.5, launchEndsAt: null));
+    }, account: const DriverAccount(balance: 1.0, launchEndsAt: null));
   });
 
   test('a confirmed top-up clears the notice', () {
@@ -151,9 +190,33 @@ void main() {
       async.elapse(const Duration(seconds: 1));
       expect(state().account.pendingTopUps, hasLength(1));
       async.elapse(wallet.reviewDelay);
-      expect(state().account.balance, 21.5);
+      expect(state().account.balance, 21.0);
       expect(state().needsTopUp, isFalse);
-    }, account: const DriverAccount(balance: 1.5, launchEndsAt: null));
+    }, account: const DriverAccount(balance: 1.0, launchEndsAt: null));
+  });
+
+  test('going online asks for the location first (RF-C06)', () {
+    final location = _FakeLocation(problem: LocationProblem.deniedForever);
+    run((async) {
+      driver().setOnline(true);
+      async.flushMicrotasks();
+      expect(location.asked, 1);
+      expect(state().online, isFalse);
+      expect(state().locationProblem, LocationProblem.deniedForever);
+    }, location: location);
+  });
+
+  test('online drivers show on the passengers\' map; offline, they do not', () {
+    run((async) {
+      expect(container.read(onlineDriversProvider), isEmpty);
+      driver().setOnline(true);
+      async.flushMicrotasks();
+      expect(state().position, fakeDriverPosition);
+      expect(container.read(onlineDriversProvider), [fakeDriverPosition]);
+      driver().setOnline(false);
+      async.flushMicrotasks();
+      expect(container.read(onlineDriversProvider), isEmpty);
+    });
   });
 
   testWidgets('the driver connects and sees the request card', (tester) async {
@@ -166,6 +229,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          locationServiceProvider.overrideWithValue(
+            _FakeLocation(granted: false),
+          ),
+          locationTrackerProvider.overrideWithValue(_NoMoves()),
           driverRequestServiceProvider.overrideWithValue(
             FakeDriverRequestService(speed: 100),
           ),
@@ -181,6 +248,11 @@ void main() {
     );
     expect(find.textContaining('Mes de lanzamiento'), findsOneWidget);
     await tester.tap(find.text('Conectarme'));
+    await tester.pumpAndSettle();
+    // RF-C24: what the location is for, before Android asks.
+    expect(find.text('Tu ubicación mientras estás en línea'), findsOneWidget);
+    await tester.tap(find.text('Continuar'));
+    await tester.pump();
     await tester.pump();
     expect(find.text('En línea'), findsOneWidget);
     expect(find.text('Esperando solicitudes'), findsOneWidget);

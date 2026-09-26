@@ -5,6 +5,9 @@ import '../passenger/passenger_home_controller.dart';
 enum TripOutcome {
   completed('Terminado'),
   cancelled('Cancelado'),
+
+  /// Cancelled after "Llegué": a warning, like a no-show (RN-34).
+  cancelledLate('Cancelaste con el conductor esperando'),
   noShow('No te presentaste');
 
   const TripOutcome(this.label);
@@ -32,7 +35,7 @@ class TripRecord {
   final String driverName;
   final String plate;
 
-  /// What the passenger paid, or the penalty they owe when cancelled.
+  /// What the passenger paid; zero when the trip did not happen.
   final double amount;
   final PaymentMethod payment;
   final TripOutcome outcome;

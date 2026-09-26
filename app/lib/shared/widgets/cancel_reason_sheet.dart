@@ -21,8 +21,8 @@ const tripCancelReasons = [
 ];
 
 /// Asks why the passenger cancels. Pops with the reason, or null when they
-/// change their mind. [warning] shows above the reasons, such as the
-/// penalty after "Llegué" (RN-34).
+/// change their mind. [warning] shows above the reasons, such as a
+/// reminder that the driver already arrived.
 Future<String?> showCancelReasonSheet(
   BuildContext context, {
   required String title,

@@ -28,11 +28,21 @@ typedef LocationResult = ({GeoPoint? point, LocationProblem? problem});
 abstract interface class LocationService {
   Future<LocationResult> current();
 
+  /// Whether the app may already read the position, without asking.
+  Future<bool> isGranted();
+
   /// Opens the phone's settings where the passenger can fix [problem].
   Future<void> openSettings(LocationProblem problem);
 }
 
 class GeolocatorLocationService implements LocationService {
+  @override
+  Future<bool> isGranted() async {
+    final permission = await Geolocator.checkPermission();
+    return permission == LocationPermission.whileInUse ||
+        permission == LocationPermission.always;
+  }
+
   @override
   Future<LocationResult> current() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
@@ -99,4 +109,48 @@ class GeolocatorLocationService implements LocationService {
 
 final locationServiceProvider = Provider<LocationService>(
   (ref) => GeolocatorLocationService(),
+);
+
+/// Follows the driver while they are online (RF-C06). On Android it runs
+/// as a foreground service with a fixed notification, so it keeps going
+/// with the screen off without the "all the time" permission.
+abstract interface class LocationTracker {
+  /// A new point every [LocationTracker.everyMeters] or so, until the
+  /// subscription is cancelled.
+  Stream<GeoPoint> track();
+}
+
+class GeolocatorLocationTracker implements LocationTracker {
+  /// Enough to keep nearby requests right without draining the battery
+  /// (RNF-06).
+  static const everyMeters = 20;
+
+  @override
+  Stream<GeoPoint> track() {
+    final LocationSettings settings =
+        defaultTargetPlatform == TargetPlatform.android
+        ? AndroidSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: everyMeters,
+            forceLocationManager: true,
+            foregroundNotificationConfig: const ForegroundNotificationConfig(
+              notificationTitle: 'MotoYa: estás en línea',
+              notificationText:
+                  'Usamos tu ubicación para enviarte solicitudes cercanas',
+              notificationChannelName: 'Conductor en línea',
+              enableWakeLock: true,
+              setOngoing: true,
+            ),
+          )
+        : const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: everyMeters,
+          );
+    return Geolocator.getPositionStream(locationSettings: settings)
+        .map((p) => GeoPoint(p.latitude, p.longitude));
+  }
+}
+
+final locationTrackerProvider = Provider<LocationTracker>(
+  (ref) => GeolocatorLocationTracker(),
 );

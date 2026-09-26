@@ -5,17 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'driver_summary.dart';
 
 class RideRequest {
-  const RideRequest({
-    required this.recommended,
-    required this.offer,
-    this.femaleFirst = false,
-  });
+  const RideRequest({required this.recommended, required this.offer});
 
   final double recommended;
   final double offer;
-
-  /// Only female drivers get it until [OfferService.openToAll] (RN-64).
-  final bool femaleFirst;
 }
 
 class DriverOffer {
@@ -40,10 +33,6 @@ abstract interface class OfferService {
 
   /// The passenger raised or lowered the offer and sent it again (RN-07).
   void updatePassengerOffer(double offer);
-
-  /// No female driver answered in time: the request goes to everyone
-  /// (RN-64).
-  void openToAll();
 
   /// Stops the request; [reason] when the passenger cancels it (RF-P12).
   void cancel({String? reason});
@@ -85,7 +74,6 @@ class FakeOfferService implements OfferService {
         motorbike: 'Bajaj Pulsar NS200',
         color: 'Negra',
         plate: '7702-5A',
-        female: true,
       ),
       1.10,
       3,
@@ -143,16 +131,9 @@ class FakeOfferService implements OfferService {
     _request = request;
     _offer = request.offer;
     _controller = StreamController<DriverOffer>();
-    final first = request.femaleFirst
-        ? drivers.where((d) => d.$1.female).toList()
-        : drivers;
-    _waiting = drivers.where((d) => !first.contains(d)).toList();
-    _answerLater(first);
+    _answerLater(drivers);
     return _controller!.stream;
   }
-
-  /// Drivers who have not received the request yet (RN-64).
-  List<FakeDriver> _waiting = const [];
 
   void _answerLater(List<FakeDriver> group) {
     final controller = _controller!;
@@ -168,15 +149,6 @@ class FakeOfferService implements OfferService {
         }),
       );
     }
-  }
-
-  @override
-  void openToAll() {
-    final controller = _controller;
-    if (controller == null || controller.isClosed) return;
-    final waiting = _waiting;
-    _waiting = const [];
-    _answerLater(waiting);
   }
 
   @override
@@ -201,7 +173,6 @@ class FakeOfferService implements OfferService {
     }
     _timers.clear();
     _answered.clear();
-    _waiting = const [];
     _controller?.close();
     _controller = null;
   }

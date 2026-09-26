@@ -45,7 +45,7 @@ Cuando una regla de negocio no esté clara, se consulta el documento (las reglas
 - Conductores, ofertas y viaje son simulados (`FakeOfferService`, `FakeTripService`, tiempo ×10) hasta conectar Firebase; se cambian en sus providers.
 - Clave de Google Maps: copiar `app/secrets.example.json` a `app/secrets.json` (ignorado por Git), poner la clave y agregar `--dart-define-from-file=secrets.json` a `flutter run` y `flutter build`. La misma clave llega al SDK de Android por `build.gradle.kts`.
 - Logo: `app/assets/brand/`. Tras cambiarlo, `dart run flutter_launcher_icons` regenera los íconos.
-- APK de prueba para celular: `flutter build apk --release --split-per-abi --dart-define=DEMO=true --dart-define-from-file=secrets.json` (el modo demo mantiene las ayudas de prueba; nunca en la versión de la Play Store).
+- APK de prueba para celular: `flutter build apk --release --split-per-abi --dart-define=DEMO=true --dart-define-from-file=secrets.json` (el modo demo mantiene las ayudas de prueba; nunca en la versión de la Play Store). El APK de `arm64-v8a` se copia a `apk/MotoYa.apk` (carpeta ignorada por Git). Cuando el dueño pide "actualiza el APK", solo se regenera y se reemplaza ese archivo; no hace falta enviárselo.
 - El conductor navega dentro de la app (sin abrir Google Maps ni Waze). El proveedor de mapa y rutas puede cambiar (posiblemente Google Maps Platform): mantenerlo detrás de sus interfaces.
 - Diseño de referencia: `docs/stitch` (pantallas de Stitch).
 - Antes de subir: `dart format lib test`, `flutter analyze` y `flutter test` sin errores.

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/models/avatar.dart';
 import '../../shared/widgets/brand_logo.dart';
+import '../account/passenger_standing.dart';
+import '../driver/driver_presence.dart';
 import '../fare/fare_rules.dart';
 import '../fare/offer_stepper.dart';
 import '../onboarding/onboarding_controller.dart';
@@ -36,11 +38,18 @@ class _PassengerHomeScreenState extends ConsumerState<PassengerHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // RN-35: the server blocks requests too; this explains why.
+    if (ref.watch(passengerStandingProvider).suspended) {
+      return const SuspendedView();
+    }
     final s = ref.watch(passengerHomeProvider);
     final avatarId = ref.watch(onboardingProvider.select((o) => o.avatarId));
-    final nearby = s.nearbyDrivers
-        .where((d) => d.distanceKmTo(s.pickup.point) <= searchRadiusKm)
-        .toList();
+    // Simulated motorbikes plus drivers really online (RF-C06).
+    final online = ref.watch(onlineDriversProvider);
+    final nearby = [
+      ...s.nearbyDrivers,
+      ...online,
+    ].where((d) => d.distanceKmTo(s.pickup.point) <= searchRadiusKm).toList();
 
     return Scaffold(
       // No text field lives on this screen (the place picker is a modal
@@ -48,7 +57,7 @@ class _PassengerHomeScreenState extends ConsumerState<PassengerHomeScreen> {
       resizeToAvoidBottomInset: false,
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final mapHeight = constraints.maxHeight * 0.42;
+          final mapHeight = constraints.maxHeight * 0.52;
           return Stack(
             fit: StackFit.expand,
             children: [
@@ -235,24 +244,6 @@ class _Sheet extends ConsumerWidget {
                 },
                 onRemove: () => controller.setRider(null),
               ),
-              const SizedBox(height: 4),
-              // Its own Material, so the tap ripple shows on the white sheet.
-              Material(
-                type: MaterialType.transparency,
-                child: SwitchListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                  activeThumbColor: AppColors.surface,
-                  activeTrackColor: AppColors.action,
-                  secondary: const Icon(Icons.woman, color: AppColors.action),
-                  title: const Text('Prefiero conductora'),
-                  subtitle: Text(
-                    'Primero le llega a conductoras cercanas',
-                    style: text.bodySmall,
-                  ),
-                  value: s.preferFemale,
-                  onChanged: controller.setPreferFemale,
-                ),
-              ),
             ],
           ),
         ),
@@ -284,7 +275,6 @@ class _Sheet extends ConsumerWidget {
                                 offer: s.offer!,
                                 payment: s.payment,
                                 rider: s.rider,
-                                preferFemale: s.preferFemale,
                               ),
                             );
                         context.go('/pasajero/buscando');

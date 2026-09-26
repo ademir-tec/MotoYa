@@ -10,6 +10,7 @@ import '../onboarding/onboarding_controller.dart';
 import '../passenger/passenger_home_controller.dart';
 import 'account_actions.dart';
 import 'emergency_contacts.dart';
+import 'passenger_standing.dart';
 import 'trip_history.dart';
 
 /// The passenger's rating from drivers' reviews (RF-C14). Null until the
@@ -27,6 +28,7 @@ class PassengerProfileScreen extends ConsumerWidget {
     final history = ref.watch(tripHistoryProvider);
     final contacts = ref.watch(emergencyContactsProvider);
     final rating = ref.watch(passengerRatingProvider);
+    final standing = ref.watch(passengerStandingProvider);
     final homeController = ref.read(passengerHomeProvider.notifier);
     final text = Theme.of(context).textTheme;
 
@@ -156,6 +158,25 @@ class PassengerProfileScreen extends ConsumerWidget {
               ),
             ],
           ),
+          if (warningSummary(standing) case final summary?) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.notice,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.noticeBorder),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.warning_amber, color: AppColors.action),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(summary, style: text.bodyMedium)),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           _DriverBanner(onTap: () => context.push('/conductor/registro')),
           const _Section('Datos personales'),
@@ -208,22 +229,6 @@ class PassengerProfileScreen extends ConsumerWidget {
                   final method = await _pickPayment(context, home.payment);
                   if (method != null) homeController.setPayment(method);
                 },
-              ),
-              _Tile(
-                icon: Icons.shield_outlined,
-                iconColor: AppColors.positive,
-                label: 'Preferencia',
-                value: 'Prefiero conductora',
-                detail:
-                    'Tu solicitud llega primero a conductoras cercanas; si '
-                    'ninguna responde en 20 s, a todos',
-                trailing: Switch(
-                  value: home.preferFemale,
-                  activeThumbColor: AppColors.surface,
-                  activeTrackColor: AppColors.positive,
-                  onChanged: homeController.setPreferFemale,
-                ),
-                onTap: () => homeController.setPreferFemale(!home.preferFemale),
               ),
             ],
           ),

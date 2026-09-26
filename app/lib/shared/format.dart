@@ -44,6 +44,11 @@ const _monthNames = [
   'diciembre',
 ];
 
+/// "15/01/2027", the way documents print their dates.
+String formatDate(DateTime date) =>
+    '${date.day.toString().padLeft(2, '0')}/'
+    '${date.month.toString().padLeft(2, '0')}/${date.year}';
+
 /// "17 de octubre", for dates people plan around.
 String formatDayMonth(DateTime date) =>
     '${date.day} de ${_monthNames[date.month - 1]}';

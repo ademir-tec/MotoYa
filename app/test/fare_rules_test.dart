@@ -5,8 +5,8 @@ void main() {
   final day = DateTime(2026, 9, 23, 15, 15);
 
   group('recommended fare', () {
-    test('3.25 km by day is S/ 7.80 (km × S/ 2.40)', () {
-      expect(FareRules.recommended(3.25, day), 7.8);
+    test('3.25 km by day is S/ 7.00 (km × S/ 2.14)', () {
+      expect(FareRules.recommended(3.25, day), 7.0);
     });
 
     test('never goes below the S/ 3.00 minimum (RN-04)', () {
@@ -14,7 +14,7 @@ void main() {
     });
 
     test('adds S/ 2.00 at night (RN-60)', () {
-      expect(FareRules.recommended(3.25, DateTime(2026, 9, 23, 23, 40)), 9.8);
+      expect(FareRules.recommended(3.25, DateTime(2026, 9, 23, 23, 40)), 9.0);
     });
   });
 
@@ -70,13 +70,11 @@ void main() {
     });
   });
 
-  test('commission is S/ 1.00 per started 3 km (section 4.3)', () {
-    expect(DriverRules.commission(0.8), 1.0);
+  test('commission is S/ 0.333 per km, to the cent (RN-11)', () {
+    expect(DriverRules.commission(0.8), 0.27);
     expect(DriverRules.commission(3.0), 1.0);
-    expect(DriverRules.commission(3.04), 1.0);
-    expect(DriverRules.commission(3.1), 2.0);
-    expect(DriverRules.commission(6.0), 2.0);
-    expect(DriverRules.commission(6.1), 3.0);
+    expect(DriverRules.commission(3.2), 1.07);
+    expect(DriverRules.commission(4.5), 1.5);
     expect(DriverRules.commission(12.0), 4.0);
   });
 }

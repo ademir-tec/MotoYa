@@ -8,6 +8,7 @@ import '../fare/fare_rules.dart';
 import '../passenger/huamanga_map.dart';
 import '../passenger/passenger_home_controller.dart';
 import '../ride/driver_summary.dart';
+import '../places/location_service.dart';
 import 'driver_home_controller.dart';
 import 'driver_request_service.dart';
 import 'driver_trip_controller.dart';
@@ -29,7 +30,7 @@ class DriverHomeScreen extends ConsumerWidget {
           .read(driverTripProvider.notifier)
           .start(
             DriverTripStart(request: s.request!, price: s.sentPrice!),
-            fakeDriverPosition,
+            s.position ?? fakeDriverPosition,
           );
       context.go('/conductor/viaje');
     });
@@ -37,7 +38,7 @@ class DriverHomeScreen extends ConsumerWidget {
     final s = ref.watch(driverHomeProvider);
     final controller = ref.read(driverHomeProvider.notifier);
     final request = s.request;
-    const me = fakeDriverPosition;
+    final me = s.position ?? fakeDriverPosition;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -60,7 +61,7 @@ class DriverHomeScreen extends ConsumerWidget {
                   mover: me,
                   radiusKm: request == null && s.online ? 1.5 : null,
                   frame: request == null
-                      ? const [me]
+                      ? [me]
                       : [me, request.pickup, request.destination],
                 ),
               ),
@@ -82,7 +83,9 @@ class DriverHomeScreen extends ConsumerWidget {
                         const SizedBox(width: 8),
                         _OnlineSwitch(
                           online: s.online,
-                          onChanged: controller.setOnline,
+                          onChanged: (on) => on
+                              ? connectDriver(context, ref)
+                              : controller.setOnline(false),
                         ),
                       ],
                     ),
@@ -112,7 +115,10 @@ class DriverHomeScreen extends ConsumerWidget {
                         _AccountBanner(state: s),
                         const SizedBox(height: 12),
                         if (!s.online)
-                          _Offline(onConnect: () => controller.setOnline(true))
+                          _Offline(
+                            state: s,
+                            onConnect: () => connectDriver(context, ref),
+                          )
                         else if (request == null)
                           const _Waiting()
                         else
@@ -317,14 +323,16 @@ class _Banner extends StatelessWidget {
   );
 }
 
-class _Offline extends StatelessWidget {
-  const _Offline({required this.onConnect});
+class _Offline extends ConsumerWidget {
+  const _Offline({required this.state, required this.onConnect});
 
+  final DriverHomeState state;
   final VoidCallback onConnect;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final problem = state.locationProblem;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -334,16 +342,84 @@ class _Offline extends StatelessWidget {
           'Conéctate para recibir solicitudes de pasajeros a 1.5 km o menos.',
           style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
         ),
+        if (problem != null || state.outsideArea) ...[
+          const SizedBox(height: 12),
+          _Banner(
+            color: AppColors.notice,
+            border: AppColors.noticeBorder,
+            child: Row(
+              children: [
+                const Icon(Icons.location_off, color: AppColors.action),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    problem == null
+                        ? 'Estás fuera de la zona de servicio de Huamanga.'
+                        : 'Para conectarte necesitamos tu ubicación. '
+                              '${problem.message}.',
+                    style: text.bodyMedium,
+                  ),
+                ),
+                if (problem != null && problem != LocationProblem.denied)
+                  TextButton(
+                    onPressed: () =>
+                        ref.read(locationServiceProvider).openSettings(problem),
+                    child: const Text('Ajustes'),
+                  ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: AppColors.positive),
-          onPressed: onConnect,
-          icon: const Icon(Icons.power_settings_new),
-          label: const Text('Conectarme'),
+          onPressed: state.locating ? null : onConnect,
+          icon: state.locating
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                )
+              : const Icon(Icons.power_settings_new),
+          label: Text(state.locating ? 'Buscando tu ubicación…' : 'Conectarme'),
         ),
       ],
     );
   }
+}
+
+/// RF-C24: before asking for the location, says what it is for, as
+/// Google Play requires. Then goes online.
+Future<void> connectDriver(BuildContext context, WidgetRef ref) async {
+  final location = ref.read(locationServiceProvider);
+  if (!await location.isGranted()) {
+    if (!context.mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.location_on, color: AppColors.action),
+        title: const Text('Tu ubicación mientras estás en línea'),
+        content: const Text(
+          'MotoYa usa tu ubicación para enviarte solicitudes de pasajeros '
+          'cercanos y mostrar tu moto en su mapa, también con la app '
+          'minimizada o la pantalla apagada, mientras estés en línea. Al '
+          'desconectarte deja de usarla.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Ahora no'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Continuar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+  }
+  await ref.read(driverHomeProvider.notifier).setOnline(true);
 }
 
 class _Waiting extends StatelessWidget {
@@ -610,7 +686,7 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// RN-11: S/ 1.00 per 3 km. In the launch month the would-be commission
+/// RN-11: S/ 0.333 per km. In the launch month the would-be commission
 /// shows crossed out, so drivers learn what is coming (RN-30).
 class _CommissionRow extends StatelessWidget {
   const _CommissionRow({

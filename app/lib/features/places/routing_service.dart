@@ -320,10 +320,8 @@ final routingServiceProvider = Provider<RoutingService>((ref) {
       client,
       apiKey: googleMapsApiKey,
       twoWheeler: googleTwoWheelerRoutes,
-      androidPackage: googleAndroidCertSha1.isEmpty ? null : androidPackage,
-      androidCertSha1: googleAndroidCertSha1.isEmpty
-          ? null
-          : googleAndroidCertSha1,
+      androidPackage: googleAndroidPackageHeader,
+      androidCertSha1: googleAndroidCertHeader,
     ),
     streets,
   );

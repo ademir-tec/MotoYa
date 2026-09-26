@@ -74,7 +74,7 @@ void main() {
     });
   });
 
-  test('a cancelled trip is recorded with its penalty', () {
+  test('a cancelled trip is recorded without any charge', () {
     fakeAsync((async) {
       final service = FakeTripService(timeScale: 30);
       final container = ProviderContainer(
@@ -84,8 +84,8 @@ void main() {
       async.elapse(const Duration(seconds: 9));
       trip.cancel();
       final record = container.read(tripHistoryProvider).single;
-      expect(record.outcome, TripOutcome.cancelled);
-      expect(record.amount, 3.0);
+      expect(record.outcome, TripOutcome.cancelledLate);
+      expect(record.amount, 0);
       container.dispose();
       async.flushTimers();
     });
@@ -147,9 +147,7 @@ void main() {
       expect(find.text('Pasajero'), findsOneWidget);
     });
 
-    testWidgets('changes the payment method and the female preference', (
-      tester,
-    ) async {
+    testWidgets('changes the payment method', (tester) async {
       final container = await openProfile(tester);
       await tester.scrollUntilVisible(find.text('Método preferido'), 200);
       await tester.ensureVisible(find.text('Método preferido'));
@@ -159,10 +157,6 @@ void main() {
       await tester.tap(find.text('Plin'));
       await tester.pumpAndSettle();
       expect(container.read(passengerHomeProvider).payment, PaymentMethod.plin);
-
-      await tester.tap(find.text('Prefiero conductora'));
-      await tester.pump();
-      expect(container.read(passengerHomeProvider).preferFemale, isTrue);
     });
 
     testWidgets('"Contactar" opens the problem report (RF-P20)', (

@@ -4,8 +4,8 @@
 /// and rejects any offer outside the bounds (section 11.2), so a modified app
 /// cannot change what a trip costs.
 abstract final class FareRules {
-  /// RN-01.
-  static const pricePerKm = 2.40;
+  /// RN-01: set by the owner on 26 Sep 2026.
+  static const pricePerKm = 2.14;
 
   /// RN-04.
   static const minimumFare = 3.00;
@@ -73,12 +73,14 @@ abstract final class DriverRules {
   /// RN-13: below this balance the driver sees a low-balance notice.
   static const lowBalance = 5.00;
 
-  /// S/ 1.00 per started 3 km of the planned route, with km rounded to
-  /// the tenth: 3.0 km pays S/ 1.00, 3.1 km pays S/ 2.00 (RN-11).
-  static double commission(double km) {
-    final tenths = (km * 10).round();
-    return tenths <= 0 ? 1.0 : ((tenths + 29) ~/ 30).toDouble();
-  }
+  /// RN-11: S/ 0.333 per km of the planned route, set by the owner on
+  /// 26 Sep 2026.
+  static const commissionPerKm = 0.333;
+
+  /// What MotoYa deducts for a trip of [km], to the cent: 3.2 km pays
+  /// S/ 1.07.
+  static double commission(double km) =>
+      (km * commissionPerKm * 100).round() / 100;
 }
 
 /// Waiting and cancelling at the pickup point (section 4.4). The server
@@ -90,11 +92,9 @@ abstract final class WaitRules {
   /// Charged for each full minute after the free wait.
   static const ratePerMinute = 0.50;
 
-  /// From this moment the driver may cancel with "No se presentó".
+  /// From this moment the driver may cancel with "No se presentó". The
+  /// passenger owes no money for it: it counts as a warning (RN-35).
   static const noShowAfter = Duration(minutes: 10);
-
-  /// Cancelling after the driver arrived; paid in full to the driver.
-  static const cancelPenalty = 3.00;
 
   static double surcharge(Duration waited) {
     final extra = waited - freeWait;

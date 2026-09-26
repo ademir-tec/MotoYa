@@ -77,9 +77,7 @@ final class TripFinished extends TripEvent {
 
 /// The driver waited [WaitRules.noShowAfter] and cancelled.
 final class DriverCancelledNoShow extends TripEvent {
-  const DriverCancelledNoShow(this.penalty);
-
-  final double penalty;
+  const DriverCancelledNoShow();
 }
 
 final class MessageReceived extends TripEvent {
@@ -113,8 +111,8 @@ abstract interface class TripService {
   /// Alerts support with the live location, driver and route (RF-P15).
   void sendSos({required bool automatic});
 
-  /// Cancels the trip with the passenger's [reason] (RF-P12). After the
-  /// driver arrived the server applies [WaitRules.cancelPenalty] (RN-34).
+  /// Cancels the trip with the passenger's [reason] (RF-P12). It never
+  /// costs money (RN-34).
   void cancel({String? reason});
 
   void submitReview({required int stars, required String comment});
@@ -219,7 +217,7 @@ class FakeTripService implements TripService {
         _surcharge = WaitRules.surcharge(waited);
         _emit(WaitUpdated(waited, _surcharge));
         if (waited >= WaitRules.noShowAfter) {
-          _emit(const DriverCancelledNoShow(WaitRules.cancelPenalty));
+          _emit(const DriverCancelledNoShow());
           _finish();
         }
       case _Leg.toDestination:

@@ -6,6 +6,7 @@ import '../../core/demo.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/cancel_reason_sheet.dart';
 import '../account/emergency_contacts.dart';
+import '../account/passenger_standing.dart';
 import '../fare/fare_rules.dart';
 import '../passenger/huamanga_map.dart';
 import '../passenger/passenger_home_controller.dart';
@@ -216,24 +217,23 @@ class _TripSheet extends ConsumerWidget {
       context,
       title: '¿Por qué cancelas el viaje?',
       reasons: tripCancelReasons,
-      // RN-34: the passenger sees the penalty before confirming.
+      // RN-34: cancelling while the driver waits is a warning.
       warning: arrived
-          ? '$name ya llegó. Tendrás una penalidad de '
-                '${formatSoles(WaitRules.cancelPenalty)} que le pagarás '
-                'directo por Yape o Plin.'
+          ? '$name ya llegó y te está esperando. Si cancelas ahora recibes '
+                'una advertencia, como si no te presentaras. No se te cobra '
+                'nada, pero con 3 en 90 días tu cuenta se suspende.'
           : null,
       confirmLabel: arrived
-          ? 'Cancelar y pagar ${formatSoles(WaitRules.cancelPenalty)}'
+          ? 'Cancelar y recibir advertencia'
           : 'Cancelar viaje',
       keepLabel: arrived ? 'No, sigo esperando' : 'No, seguir con el viaje',
     );
     if (reason == null || !context.mounted) return;
-    final penalty = controller.cancel(reason: reason);
+    controller.cancel(reason: reason);
     onLeave(
-      message: penalty > 0
-          ? 'Viaje cancelado. Págale ${formatSoles(penalty)} a $name '
-                'por Yape o Plin.'
-          : 'Viaje cancelado sin penalidad',
+      message: arrived
+          ? 'Viaje cancelado. ${warningMessage(ref.read(passengerStandingProvider))}'
+          : 'Viaje cancelado',
     );
   }
 
@@ -335,11 +335,7 @@ class _TripSheet extends ConsumerWidget {
           TextButton(
             style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
             onPressed: () => _confirmCancel(context, ref),
-            child: Text(
-              s.phase == TripPhase.enRoute
-                  ? 'Cancelar viaje (sin penalidad)'
-                  : 'Cancelar viaje',
-            ),
+            child: const Text('Cancelar viaje'),
           ),
         ],
         if (demoMode &&
@@ -460,8 +456,7 @@ class _WaitNotice extends StatelessWidget {
         'Recargo acumulado: ${formatSoles(state.surcharge)}',
       if (nearNoShow)
         'A los ${WaitRules.noShowAfter.inMinutes} minutos $name puede cancelar '
-            'y se te aplicaría una penalidad de '
-            '${formatSoles(WaitRules.cancelPenalty)}.',
+            'y recibirías una advertencia por no presentarte.',
     ];
     return Container(
       padding: const EdgeInsets.all(12),

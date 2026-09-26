@@ -122,18 +122,19 @@ void main() {
       async.elapse(const Duration(seconds: 9));
       async.elapse(const Duration(seconds: 21));
       expect(state().phase, TripPhase.noShow);
-      expect(state().penalty, WaitRules.cancelPenalty);
     });
   });
 
-  test('cancelling is free before "Llegué" and costs S/ 3.00 after', () {
+  test('cancelling never costs money, even after "Llegué" (RN-34)', () {
     run((async) {
-      expect(controller().cancel(), 0);
+      controller().cancel();
       expect(state().phase, TripPhase.none);
 
       controller().start(sampleTrip);
       async.elapse(const Duration(seconds: 9));
-      expect(controller().cancel(), 3.0);
+      expect(state().phase, TripPhase.waiting);
+      controller().cancel();
+      expect(state().phase, TripPhase.none);
     });
   });
 

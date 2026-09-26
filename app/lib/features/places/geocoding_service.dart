@@ -133,7 +133,12 @@ final geocodingServiceProvider = Provider<GeocodingService>((ref) {
   return FallbackGeocodingService(
     useGoogleMaps
         ? FallbackGeocodingService(
-            GoogleGeocodingService(client, apiKey: googleMapsApiKey),
+            GoogleGeocodingService(
+              client,
+              apiKey: googleMapsApiKey,
+              androidPackage: googleAndroidPackageHeader,
+              androidCertSha1: googleAndroidCertHeader,
+            ),
             next: photon,
           )
         : photon,

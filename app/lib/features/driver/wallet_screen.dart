@@ -56,8 +56,8 @@ class WalletScreen extends ConsumerWidget {
                       ? 'Solo paga la comisión de MotoYa. Mes de lanzamiento: '
                             'no se descuenta nada hasta el '
                             '${formatDayMonth(account.launchEndsAt!)}.'
-                      : 'Solo paga la comisión de MotoYa: S/ 1.00 por cada '
-                            '3 km de viaje. Lo que cobras a los pasajeros es '
+                      : 'Solo paga la comisión de MotoYa: S/ 0.333 por km '
+                            'de viaje. Lo que cobras a los pasajeros es '
                             'tuyo y no pasa por aquí.',
                   style: text.bodySmall,
                 ),

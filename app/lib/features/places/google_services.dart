@@ -174,10 +174,19 @@ List<GeoPoint> decodePolyline(String encoded) {
 
 /// Google Maps Platform Geocoding API, reverse (RN-27).
 class GoogleGeocodingService implements GeocodingService {
-  GoogleGeocodingService(this.client, {required this.apiKey});
+  GoogleGeocodingService(
+    this.client, {
+    required this.apiKey,
+    this.androidPackage,
+    this.androidCertSha1,
+  });
 
   final http.Client client;
   final String apiKey;
+
+  /// Only needed when the key is restricted to the Android app.
+  final String? androidPackage;
+  final String? androidCertSha1;
 
   @override
   Future<Place> reverse(GeoPoint point) async {
@@ -186,7 +195,13 @@ class GoogleGeocodingService implements GeocodingService {
       'language': 'es',
       'key': apiKey,
     });
-    final response = await client.get(uri);
+    final response = await client.get(
+      uri,
+      headers: {
+        'X-Android-Package': ?androidPackage,
+        'X-Android-Cert': ?androidCertSha1,
+      },
+    );
     if (response.statusCode != 200) {
       throw http.ClientException('Geocoding ${response.statusCode}', uri);
     }

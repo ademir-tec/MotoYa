@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -39,6 +40,9 @@ class _MotoYaAppState extends State<MotoYaApp> {
       theme: AppTheme.light(),
       themeMode: ThemeMode.light,
       locale: const Locale('es', 'PE'),
+      // Calendars, text menus and system texts in Spanish.
+      supportedLocales: const [Locale('es', 'PE'), Locale('es')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: _router,
     );
   }

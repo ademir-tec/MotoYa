@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff}
+text{font-family:"Segoe UI",Arial,sans-serif;fill:#15171C}
+.t{font-size:15px}.s{font-size:12.5px;fill:#4B5563}.h{font-size:13px;font-weight:700;letter-spacing:.6px;fill:#6B7280}
+.b{font-weight:700}
+</style></head><body>
+<svg width="1210" height="600" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+ <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9CA3AF"/></marker>
+</defs>
+<text x="40" y="44" style="font-size:24px;font-weight:700">Dentro de la app: capas con puertos y adaptadores</text>
+<text x="40" y="70" class="s" style="font-size:14px">Las pantallas piden "una ruta" o "una dirección" a una interfaz; los adaptadores deciden quién la da. Cambiar de proveedor no toca las pantallas.</text>
+
+<text x="40" y="112" class="h">PANTALLAS</text>
+<text x="250" y="112" class="h">ESTADO</text>
+<text x="470" y="112" class="h">PUERTOS (INTERFACES)</text>
+<text x="760" y="112" class="h">ADAPTADORES, EN ORDEN DE USO</text>
+
+<!-- screens -->
+<rect x="40" y="130" width="170" height="370" rx="14" fill="#FFEDD5" stroke="#D9480F" stroke-width="2"/>
+<text x="58" y="162" class="t b">Pasajero</text><text x="58" y="182" class="s">inicio, mapa, búsqueda,</text><text x="58" y="198" class="s">viaje, perfil</text>
+<text x="58" y="240" class="t b">Conductor</text><text x="58" y="260" class="s">solicitudes, navegación,</text><text x="58" y="276" class="s">saldo y recargas</text>
+<text x="58" y="318" class="t b">Cuenta</text><text x="58" y="338" class="s">registro, alias,</text><text x="58" y="354" class="s">contactos, historial</text>
+<text x="58" y="470" class="s">Flutter</text>
+
+<!-- controllers -->
+<rect x="250" y="130" width="180" height="370" rx="14" fill="#F3F5F7" stroke="#D1D5DB" stroke-width="2"/>
+<text x="268" y="162" class="t b">Controladores</text><text x="268" y="182" class="s">Riverpod (Notifier)</text>
+<text x="268" y="220" class="s">Guardan el estado de</text><text x="268" y="236" class="s">cada pantalla y hablan</text><text x="268" y="252" class="s">solo con interfaces</text>
+
+<!-- ports -->
+<rect x="470" y="140" width="240" height="90" rx="12" fill="#fff" stroke="#374151" stroke-width="2"/>
+<text x="488" y="172" class="t b">RoutingService</text><text x="488" y="192" class="s">ruta, km, tiempo y pasos</text><text x="488" y="210" class="s">de la navegación</text>
+<rect x="470" y="260" width="240" height="90" rx="12" fill="#fff" stroke="#374151" stroke-width="2"/>
+<text x="488" y="292" class="t b">GeocodingService</text><text x="488" y="312" class="s">dirección de un punto</text>
+<rect x="470" y="380" width="240" height="110" rx="12" fill="#fff" stroke="#374151" stroke-width="2"/>
+<text x="488" y="410" class="t b">Servicios de negocio</text><text x="488" y="430" class="s">ofertas, viaje, solicitudes,</text><text x="488" y="446" class="s">saldo, alias, cuenta</text>
+
+<!-- adapters routing -->
+<rect x="760" y="130" width="140" height="58" rx="10" fill="#E8F4F0" stroke="#0E7A62" stroke-width="2"/>
+<text x="774" y="155" class="t b">1. Google</text><text x="774" y="174" class="s">Routes API</text>
+<rect x="925" y="130" width="140" height="58" rx="10" fill="#fff" stroke="#9CA3AF" stroke-dasharray="6 5" stroke-width="2"/>
+<text x="939" y="155" class="t b">2. GraphHopper</text><text x="939" y="174" class="s">u OSRM</text>
+<rect x="1090" y="130" width="100" height="58" rx="10" fill="#fff" stroke="#9CA3AF" stroke-dasharray="6 5" stroke-width="2"/>
+<text x="1102" y="155" class="t b">3. Estimada</text><text x="1102" y="174" class="s">línea recta</text>
+<text x="760" y="214" class="s" style="fill:#0E7A62">Nuevo el 25 set: se agregó Google; el resto ya existía.</text>
+
+<!-- adapters geocoding -->
+<rect x="760" y="262" width="140" height="58" rx="10" fill="#E8F4F0" stroke="#0E7A62" stroke-width="2"/>
+<text x="774" y="287" class="t b">1. Google</text><text x="774" y="306" class="s">Geocoding API</text>
+<rect x="925" y="262" width="140" height="58" rx="10" fill="#fff" stroke="#9CA3AF" stroke-dasharray="6 5" stroke-width="2"/>
+<text x="939" y="287" class="t b">2. Photon</text><text x="939" y="306" class="s">gratis</text>
+<rect x="1090" y="262" width="100" height="58" rx="10" fill="#fff" stroke="#9CA3AF" stroke-dasharray="6 5" stroke-width="2"/>
+<text x="1102" y="287" class="t b">3. Lugar</text><text x="1102" y="306" class="s">más cercano</text>
+
+<!-- adapters business -->
+<rect x="760" y="392" width="170" height="80" rx="10" fill="#FFF1C2" stroke="#E0B400" stroke-width="2"/>
+<text x="774" y="418" class="t b">Hoy: simulados</text><text x="774" y="438" class="s">Fake…Service,</text><text x="774" y="454" class="s">tiempo ×10 para probar</text>
+<rect x="960" y="392" width="210" height="80" rx="10" fill="#fff" stroke="#9CA3AF" stroke-dasharray="6 5" stroke-width="2"/>
+<text x="974" y="418" class="t b">Después: Firebase</text><text x="974" y="438" class="s">Firestore + Cloud Functions,</text><text x="974" y="454" class="s">mismas interfaces</text>
+
+<!-- arrows -->
+<path d="M210 315 H242" stroke="#374151" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M430 185 H462" stroke="#374151" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M430 305 H462" stroke="#374151" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M430 435 H462" stroke="#374151" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M710 159 H752" stroke="#374151" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M710 291 H752" stroke="#374151" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M710 432 H752" stroke="#374151" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M900 159 H917" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M1065 159 H1082" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M900 291 H917" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M1065 291 H1082" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M930 432 H952" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+<text x="760" y="500" class="s">Si un adaptador falla o no responde, se usa el siguiente de la fila.</text>
+
+<!-- legend -->
+<rect x="40" y="552" width="18" height="14" rx="3" fill="#E8F4F0" stroke="#0E7A62"/><text x="66" y="564" class="s">Google Maps Platform (principal)</text>
+<rect x="300" y="552" width="18" height="14" rx="3" fill="#fff" stroke="#9CA3AF" stroke-dasharray="4 3"/><text x="326" y="564" class="s">Respaldo o siguiente paso</text>
+<rect x="520" y="552" width="18" height="14" rx="3" fill="#FFF1C2" stroke="#E0B400"/><text x="546" y="564" class="s">Simulado hasta conectar Firebase</text>
+</svg>
+</body></html>

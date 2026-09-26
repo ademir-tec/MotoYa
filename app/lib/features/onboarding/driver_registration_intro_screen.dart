@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/demo.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/onboarding_scaffold.dart';
+import '../driver/registration/driver_application.dart';
 
-/// Entry point of the driver registration (RF-C01 to RF-C05). The full form
-/// comes in a later step; this screen lists what the driver will need.
-class DriverRegistrationIntroScreen extends StatelessWidget {
+/// Entry point of the driver registration (RF-C01 to RF-C05): lists what
+/// the driver will need, or leads to the status once it was sent.
+class DriverRegistrationIntroScreen extends ConsumerWidget {
   const DriverRegistrationIntroScreen({super.key});
 
   static const _requirements = [
@@ -21,27 +23,25 @@ class DriverRegistrationIntroScreen extends StatelessWidget {
     ),
     (Icons.two_wheeler, 'Foto de tu moto', 'Con la placa visible'),
     (Icons.face_outlined, 'Selfie', 'Será tu foto de perfil verificada'),
-    (Icons.qr_code_2, 'QR de Yape o Plin', 'Para recibir penalidades'),
+    (Icons.qr_code_2, 'QR de Yape o Plin', 'Opcional, para cobrar el viaje'),
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final sent = ref.watch(registrationStatusProvider) != null;
     return OnboardingScaffold(
       step: 3,
       action: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           FilledButton(
-            // TODO: open the driver registration form once it is built.
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'El formulario de registro llega en el siguiente paso',
-                ),
-              ),
+            onPressed: () => context.push(
+              sent
+                  ? '/conductor/registro/estado'
+                  : '/conductor/registro/formulario',
             ),
-            child: const Text('Empezar mi registro'),
+            child: Text(sent ? 'Ver mi registro' : 'Empezar mi registro'),
           ),
           const SizedBox(height: 8),
           OutlinedButton(

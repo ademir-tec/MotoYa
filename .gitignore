@@ -34,3 +34,6 @@ Thumbs.db
 
 # Configuración personal de Android Studio / IntelliJ
 .idea/
+
+# APK de prueba para el celular (se regenera con cada actualización)
+apk/

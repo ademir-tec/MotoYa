@@ -76,80 +76,81 @@ bool inServiceArea(GeoPoint point) =>
 
 /// Well-known places in Huamanga (RN-27).
 ///
-/// Coordinates are approximate and must be checked on the ground before the
-/// pilot. Later this list moves to Firestore so support can edit it
-/// (RF-S29) without shipping a new app version.
+/// Coordinates checked on 26 Sep 2026 against Google Geocoding and
+/// OpenStreetMap; still to confirm on the ground before the pilot. Later
+/// this list moves to Firestore so support can edit it (RF-S29) without
+/// shipping a new app version.
 const huamangaPlaces = <Place>[
   Place(
     'plaza',
     'Plaza Mayor de Huamanga',
     'Centro histórico',
-    GeoPoint(-13.16055, -74.22567),
+    GeoPoint(-13.16038, -74.22578),
   ),
   Place(
     'santa_clara',
     'Mercado Santa Clara',
-    'Jr. Grau',
-    GeoPoint(-13.16433, -74.22394),
+    'Jr. Santa Clara',
+    GeoPoint(-13.16364, -74.22807),
   ),
   Place(
-    'unsch',
-    'UNSCH · Ciudad Universitaria',
-    'Av. Independencia',
-    GeoPoint(-13.14670, -74.21230),
+    'unsch_puerta_1',
+    'Puerta 1 de la UNSCH',
+    'Av. Independencia 461',
+    GeoPoint(-13.14864, -74.22277),
+  ),
+  Place(
+    'unsch_puerta_2',
+    'Puerta 2 de la UNSCH',
+    'Av. Universitaria',
+    GeoPoint(-13.15004, -74.22048),
   ),
   Place(
     'terminal',
     'Terminal Terrestre',
-    'Pampa del Arco',
-    GeoPoint(-13.14630, -74.22550),
+    'Emadi',
+    GeoPoint(-13.13418, -74.23008),
+  ),
+  Place(
+    'terminal_sur',
+    'Terminal Sur',
+    'Av. Cusco, San Juan Bautista',
+    GeoPoint(-13.16954, -74.21141),
   ),
   Place(
     'airport',
     'Aeropuerto Alfredo Mendívil',
-    'Av. Castilla',
-    GeoPoint(-13.15480, -74.20430),
+    'Av. Amancaes',
+    GeoPoint(-13.15359, -74.20623),
   ),
   Place(
     'hospital',
     'Hospital Regional',
     'Av. Independencia',
-    GeoPoint(-13.15560, -74.21750),
+    GeoPoint(-13.15128, -74.22337),
   ),
   Place(
     'acuchimay',
     'Mirador de Acuchimay',
-    'Carmen Alto',
-    GeoPoint(-13.17180, -74.22900),
+    'Av. Los Libertadores, Carmen Alto',
+    GeoPoint(-13.17158, -74.22178),
   ),
   Place(
     'santa_ana',
     'Barrio de Santa Ana',
     'Plazuela de Santa Ana',
-    GeoPoint(-13.16720, -74.22810),
+    GeoPoint(-13.16974, -74.23055),
   ),
   Place(
     'magdalena',
-    'Óvalo de la Magdalena',
-    'Av. Cusco',
-    GeoPoint(-13.16310, -74.21580),
+    'Parque de la Magdalena',
+    'Barrio de la Magdalena',
+    GeoPoint(-13.15795, -74.22120),
   ),
   Place(
     'carmen_alto',
     'Carmen Alto',
     'Plaza de Carmen Alto',
-    GeoPoint(-13.17450, -74.23300),
-  ),
-  Place(
-    'san_juan',
-    'San Juan Bautista',
-    'Plaza de San Juan',
-    GeoPoint(-13.17600, -74.21800),
-  ),
-  Place(
-    'nazareno',
-    'Jesús Nazareno',
-    'Plaza de Jesús Nazareno',
-    GeoPoint(-13.14800, -74.21750),
+    GeoPoint(-13.17572, -74.22637),
   ),
 ];

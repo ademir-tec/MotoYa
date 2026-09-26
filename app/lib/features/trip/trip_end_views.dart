@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../account/passenger_standing.dart';
 import '../fare/fare_rules.dart';
 import '../passenger/passenger_home_controller.dart';
 import 'trip_controller.dart';
@@ -125,17 +127,19 @@ class _TripFinishedViewState extends State<TripFinishedView> {
   }
 }
 
-/// The driver waited [WaitRules.noShowAfter] and cancelled.
-class NoShowView extends StatelessWidget {
+/// The driver waited [WaitRules.noShowAfter] and cancelled: a warning,
+/// or the suspension at the third time (RN-35).
+class NoShowView extends ConsumerWidget {
   const NoShowView({super.key, required this.state, required this.onDone});
 
   final TripState state;
   final VoidCallback onDone;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final name = state.trip!.offer.driver.firstName;
+    final standing = ref.watch(passengerStandingProvider);
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -152,10 +156,29 @@ class NoShowView extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 'Te esperó ${WaitRules.noShowAfter.inMinutes} minutos y no te '
-                'presentaste. Págale la penalidad de '
-                '${formatSoles(state.penalty)} a $name por Yape o Plin.',
+                'presentaste.',
                 style: text.bodyLarge,
                 textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: standing.suspended
+                      ? AppColors.sos.withValues(alpha: 0.08)
+                      : AppColors.notice,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: standing.suspended
+                        ? AppColors.sos
+                        : AppColors.noticeBorder,
+                  ),
+                ),
+                child: Text(
+                  warningMessage(standing),
+                  style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                  textAlign: TextAlign.center,
+                ),
               ),
               const Spacer(),
               FilledButton(
