@@ -105,19 +105,19 @@ void main() {
   test('after 5 free minutes the wait costs S/ 0.50 per minute', () {
     run((async) {
       async.elapse(const Duration(seconds: 9));
-      // 7 minutes of waiting = 14 s.
-      async.elapse(const Duration(seconds: 14));
+      // Six minutes and some seconds of waiting at ×30.
+      async.elapse(const Duration(seconds: 12));
       expect(state().freeWaitLeft, Duration.zero);
-      expect(state().surcharge, 1.0);
+      expect(state().surcharge, 0.5);
 
       controller().boarded();
       async.elapse(const Duration(seconds: 23));
       expect(state().phase, TripPhase.finished);
-      expect(state().total, closeTo(8.2, 1e-9));
+      expect(state().total, closeTo(7.7, 1e-9));
     });
   });
 
-  test('the driver cancels after 10 minutes if nobody shows up', () {
+  test('the driver may leave if nobody shows up', () {
     run((async) {
       async.elapse(const Duration(seconds: 9));
       async.elapse(const Duration(seconds: 21));

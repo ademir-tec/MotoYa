@@ -25,11 +25,11 @@ class DriverHomeScreen extends ConsumerWidget {
     // navigation to the pickup (RF-C12).
     ref.listen(driverHomeProvider.select((s) => s.outcome), (_, outcome) {
       final s = ref.read(driverHomeProvider);
-      if (outcome != AnswerOutcome.chosen || s.request == null) return;
+      if (outcome != AnswerOutcome.chosen || s.answered == null) return;
       ref
           .read(driverTripProvider.notifier)
           .start(
-            DriverTripStart(request: s.request!, price: s.sentPrice!),
+            DriverTripStart(request: s.answered!, price: s.sentPrice!),
             s.position ?? fakeDriverPosition,
           );
       context.go('/conductor/viaje');
@@ -37,14 +37,16 @@ class DriverHomeScreen extends ConsumerWidget {
 
     final s = ref.watch(driverHomeProvider);
     final controller = ref.read(driverHomeProvider.notifier);
-    final request = s.request;
     final me = s.position ?? fakeDriverPosition;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final mapHeight = constraints.maxHeight * 0.38;
+          // With requests on screen the map shrinks, so the cards and
+          // their "Aceptar" fit without scrolling.
+          final busy = s.online && s.requests.isNotEmpty;
+          final mapHeight = constraints.maxHeight * (busy ? 0.24 : 0.38);
           return Stack(
             fit: StackFit.expand,
             children: [
@@ -53,16 +55,14 @@ class DriverHomeScreen extends ConsumerWidget {
                 left: 0,
                 right: 0,
                 height: mapHeight + 24,
+                // Only the driver and the search area: routes are drawn once
+                // a request is accepted, which keeps the map light.
                 child: HuamangaMap(
-                  pickup: request?.pickup ?? me,
-                  showPickup: request != null,
-                  destination: request?.destination,
-                  route: request?.route ?? const [],
+                  pickup: me,
+                  showPickup: false,
                   mover: me,
-                  radiusKm: request == null && s.online ? 1.5 : null,
-                  frame: request == null
-                      ? [me]
-                      : [me, request.pickup, request.destination],
+                  radiusKm: s.online ? 1.5 : null,
+                  frame: [me],
                 ),
               ),
               Positioned(
@@ -119,10 +119,8 @@ class DriverHomeScreen extends ConsumerWidget {
                             state: s,
                             onConnect: () => connectDriver(context, ref),
                           )
-                        else if (request == null)
-                          const _Waiting()
                         else
-                          _RequestCard(state: s, request: request),
+                          _Requests(state: s),
                       ],
                     ),
                   ),
@@ -457,6 +455,49 @@ class _Waiting extends StatelessWidget {
   }
 }
 
+/// The open requests, several at once so none is lost while the driver
+/// reads another (RF-C07). Routes are drawn only after accepting.
+class _Requests extends ConsumerWidget {
+  const _Requests({required this.state});
+
+  final DriverHomeState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final notice = state.notice;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (notice != null) ...[
+          GestureDetector(
+            onTap: ref.read(driverHomeProvider.notifier).dismissNotice,
+            child: _Notice(text: notice),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (state.requests.isEmpty)
+          const _Waiting()
+        else ...[
+          Text(
+            state.requests.length == 1
+                ? '1 solicitud cerca'
+                : '${state.requests.length} solicitudes cerca',
+            style: text.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          for (final r in state.requests) ...[
+            _RequestCard(state: state, request: r),
+            const SizedBox(height: 10),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+/// One request: from where to where, km, price, passenger and the
+/// estimated commission (RF-C07), with "Aceptar".
 class _RequestCard extends ConsumerWidget {
   const _RequestCard({required this.state, required this.request});
 
@@ -468,163 +509,160 @@ class _RequestCard extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final controller = ref.read(driverHomeProvider.notifier);
     final r = request;
-    final commission = state.commissionFor(r);
-    final chosen = state.outcome == AnswerOutcome.chosen;
+    final mine = state.answered?.id == r.id;
+    final countering = state.counterFor == r.id;
+    final gone = state.closed.contains(r.id);
+    final busy = gone || (state.waitingAnswer && !mine);
 
-    final Widget action = switch ((state.sentPrice, state.outcome)) {
-      (null, _) => _AnswerButtons(state: state, request: r),
-      (final price?, null) => _Notice(
-        busy: true,
-        text:
-            'Enviaste ${formatSoles(price)}. Esperando que '
-            '${r.passengerName} elija…',
-      ),
-      (_, AnswerOutcome.chosen) => _Notice(
-        text: '¡${r.passengerName} te eligió! Abriendo el viaje…',
-      ),
-      (_, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final Widget actions;
+    if (gone) {
+      actions = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Text(
+          'Ya no está disponible',
+          textAlign: TextAlign.center,
+          style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
+        ),
+      );
+    } else if (mine) {
+      actions = _Notice(
+        busy: state.outcome == null,
+        text: state.outcome == AnswerOutcome.chosen
+            ? '¡${r.passengerName} te eligió! Abriendo el viaje…'
+            : 'Enviaste ${formatSoles(state.sentPrice!)}. Esperando que '
+                  '${r.passengerName} elija…',
+      );
+    } else if (countering) {
+      final canLower =
+          state.counter - DriverRules.counterStep >= state.minCounter - 1e-9;
+      final canRaise =
+          state.counter + DriverRules.counterStep <= state.maxCounter + 1e-9;
+      actions = Row(
         children: [
-          _Notice(
-            text:
-                '${r.passengerName} eligió a otro conductor. Sigue en línea '
-                'para la próxima solicitud.',
+          IconButton.outlined(
+            tooltip: 'Bajar 50 céntimos',
+            onPressed: canLower
+                ? () => controller.changeCounter(-DriverRules.counterStep)
+                : null,
+            icon: const Icon(Icons.remove),
           ),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: controller.dismissOutcome,
-            child: const Text('Entendido'),
+          const SizedBox(width: 6),
+          Expanded(
+            child: FilledButton(
+              onPressed: controller.sendCounter,
+              child: Text('Ofrecer ${formatSoles(state.counter)}'),
+            ),
+          ),
+          const SizedBox(width: 6),
+          IconButton.outlined(
+            tooltip: 'Subir 50 céntimos',
+            onPressed: canRaise
+                ? () => controller.changeCounter(DriverRules.counterStep)
+                : null,
+            icon: const Icon(Icons.add),
+          ),
+          IconButton(
+            tooltip: 'Cancelar contraoferta',
+            onPressed: controller.closeCounter,
+            icon: const Icon(Icons.close),
           ),
         ],
+      );
+    } else {
+      actions = Row(
+        children: [
+          Expanded(
+            child: FilledButton(
+              onPressed: busy ? null : () => controller.accept(r),
+              child: Text('Aceptar ${formatSoles(r.offer)}'),
+            ),
+          ),
+          const SizedBox(width: 4),
+          TextButton(
+            onPressed: busy ? null : () => controller.openCounter(r),
+            child: const Text('Pedir más'),
+          ),
+          IconButton(
+            tooltip: 'Dejar pasar',
+            onPressed: busy ? null : () => controller.skip(r),
+            icon: const Icon(Icons.close, color: AppColors.textMuted),
+          ),
+        ],
+      );
+    }
+
+    final commission = state.inLaunch
+        ? 'Comisión S/ 0.00 (lanzamiento)'
+        : 'Comisión aprox. ${formatSoles(state.commissionFor(r))}';
+
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: gone ? 0.35 : (busy ? 0.5 : 1),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: mine ? AppColors.action : AppColors.border,
+            width: mine ? 1.5 : 1,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: r.passengerName,
+                          style: text.titleMedium,
+                        ),
+                        TextSpan(
+                          text: '  ★ ${r.passengerRating}',
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Text(
+                  formatSoles(r.offer),
+                  style: text.titleLarge?.copyWith(
+                    color: AppColors.action,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            _Stop(color: AppColors.positive, label: r.pickupName),
+            _Stop(color: AppColors.action, label: r.destinationName),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${r.distanceKm.toStringAsFixed(1)} km · ${r.payment.label}'
+                    ' · a ${r.kmToPickup.toStringAsFixed(1)} km de ti',
+                    style: text.bodySmall,
+                  ),
+                ),
+                Text(
+                  commission,
+                  style: text.labelSmall?.copyWith(color: AppColors.sos),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            actions,
+          ],
+        ),
       ),
-    };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                chosen ? 'Viaje asignado' : 'Nueva solicitud',
-                style: text.titleLarge,
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                '${r.kmToPickup.toStringAsFixed(1)} km · ${r.minutesToPickup} min',
-                style: text.labelMedium,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        _Stop(color: AppColors.positive, label: r.pickupName),
-        _Stop(color: AppColors.action, label: r.destinationName),
-        const SizedBox(height: 8),
-        _Row('Pasajero', '${r.passengerName} · ★ ${r.passengerRating}'),
-        _Row(
-          'Recorrido',
-          '${r.distanceKm.toStringAsFixed(1)} km · ~${r.minutes} min',
-        ),
-        _Row('Pago', r.payment.label),
-        _CommissionRow(
-          full: DriverRules.commission(r.distanceKm),
-          charged: commission,
-          inLaunch: state.inLaunch,
-        ),
-        _Row(
-          'Ganas',
-          formatSoles((state.sentPrice ?? r.offer) - commission),
-          strong: true,
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                chosen ? 'Precio acordado' : 'Ofrece',
-                style: text.bodyLarge,
-              ),
-            ),
-            Text(
-              formatSoles(chosen ? state.sentPrice! : r.offer),
-              style: text.headlineMedium?.copyWith(color: AppColors.action),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        action,
-      ],
-    );
-  }
-}
-
-class _AnswerButtons extends ConsumerWidget {
-  const _AnswerButtons({required this.state, required this.request});
-
-  final DriverHomeState state;
-  final IncomingRequest request;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final controller = ref.read(driverHomeProvider.notifier);
-    final text = Theme.of(context).textTheme;
-    final canLower =
-        state.counter - DriverRules.counterStep >= state.minCounter - 1e-9;
-    final canRaise =
-        state.counter + DriverRules.counterStep <= state.maxCounter + 1e-9;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FilledButton(
-          onPressed: controller.accept,
-          child: Text('Aceptar ${formatSoles(request.offer)}'),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'O pide más (hasta ${formatSoles(DriverRules.maxCounterExtra)}):',
-          style: text.bodySmall,
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            IconButton.outlined(
-              tooltip: 'Bajar 50 céntimos',
-              onPressed: canLower
-                  ? () => controller.changeCounter(-DriverRules.counterStep)
-                  : null,
-              icon: const Icon(Icons.remove),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: controller.sendCounter,
-                child: Text('Ofrecer ${formatSoles(state.counter)}'),
-              ),
-            ),
-            const SizedBox(width: 8),
-            IconButton.outlined(
-              tooltip: 'Subir 50 céntimos',
-              onPressed: canRaise
-                  ? () => controller.changeCounter(DriverRules.counterStep)
-                  : null,
-              icon: const Icon(Icons.add),
-            ),
-          ],
-        ),
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
-          onPressed: controller.skip,
-          child: const Text('Dejar pasar'),
-        ),
-      ],
     );
   }
 }
@@ -637,108 +675,22 @@ class _Stop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 3),
+    padding: const EdgeInsets.symmetric(vertical: 2),
     child: Row(
       children: [
-        Icon(Icons.circle, size: 12, color: color),
-        const SizedBox(width: 10),
+        Icon(Icons.circle, size: 10, color: color),
+        const SizedBox(width: 8),
         Expanded(
-          child: Text(label, style: Theme.of(context).textTheme.bodyLarge),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
         ),
       ],
     ),
   );
-}
-
-class _Row extends StatelessWidget {
-  const _Row(this.label, this.value, {this.strong = false});
-
-  final String label;
-  final String value;
-
-  /// What the driver takes home stands out in green.
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          Text(
-            label,
-            style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: strong
-                  ? text.titleMedium?.copyWith(color: AppColors.positive)
-                  : text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// RN-11: S/ 0.333 per km. In the launch month the would-be commission
-/// shows crossed out, so drivers learn what is coming (RN-30).
-class _CommissionRow extends StatelessWidget {
-  const _CommissionRow({
-    required this.full,
-    required this.charged,
-    required this.inLaunch,
-  });
-
-  final double full;
-  final double charged;
-  final bool inLaunch;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final strong = text.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          Text(
-            'Comisión MotoYa',
-            style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: inLaunch
-                    ? [
-                        TextSpan(
-                          text: formatSoles(full),
-                          style: const TextStyle(
-                            decoration: TextDecoration.lineThrough,
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                        const TextSpan(text: '  S/ 0.00 (lanzamiento)'),
-                      ]
-                    : [
-                        TextSpan(text: '− ${formatSoles(charged)}'),
-                        TextSpan(text: ' de tu saldo', style: text.bodySmall),
-                      ],
-              ),
-              textAlign: TextAlign.end,
-              style: strong,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _Notice extends StatelessWidget {

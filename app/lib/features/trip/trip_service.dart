@@ -216,7 +216,9 @@ class FakeTripService implements TripService {
         final waited = Duration(seconds: _seconds.floor());
         _surcharge = WaitRules.surcharge(waited);
         _emit(WaitUpdated(waited, _surcharge));
-        if (waited >= WaitRules.noShowAfter) {
+        // The simulated driver is patient: two minutes past the free
+        // wait, so demos show the surcharge before the no-show.
+        if (waited >= WaitRules.freeWait + const Duration(minutes: 2)) {
           _emit(const DriverCancelledNoShow());
           _finish();
         }

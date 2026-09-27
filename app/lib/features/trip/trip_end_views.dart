@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../shared/widgets/trip_done_header.dart';
 import '../account/passenger_standing.dart';
 import '../fare/fare_rules.dart';
 import '../passenger/passenger_home_controller.dart';
@@ -48,11 +49,11 @@ class _TripFinishedViewState extends State<TripFinishedView> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
           children: [
-            Text(
-              'Llegaste a ${trip.draft.destinationName}',
-              style: text.headlineSmall,
+            TripDoneHeader(
+              title: '¡Llegaste!',
+              subtitle: trip.draft.destinationName,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             _AmountRow('Tarifa acordada', formatSoles(trip.offer.price)),
             if (s.surcharge > 0)
               _AmountRow('Recargo por espera', formatSoles(s.surcharge)),

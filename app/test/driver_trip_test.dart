@@ -120,14 +120,18 @@ void main() {
       minutesToPickup: 1,
     );
 
-    void run(void Function(FakeAsync async) body, {FakeWalletService? wallet}) {
+    void run(
+      void Function(FakeAsync async) body, {
+      FakeWalletService? wallet,
+      DriverPositionFeed? feed,
+    }) {
       fakeAsync((async) {
         service = FakeDriverTripService(random: math.Random(1), wallet: wallet);
         container = ProviderContainer(
           overrides: [
             driverTripServiceProvider.overrideWithValue(service),
             driverPositionFeedProvider.overrideWithValue(
-              SimulatedDrive(timeScale: 100),
+              feed ?? SimulatedDrive(timeScale: 100),
             ),
             routingServiceProvider.overrideWithValue(EstimatedRoutingService()),
           ],
@@ -185,20 +189,35 @@ void main() {
       });
     });
 
-    test('"No se presentó" only after 10 minutes (RN-35)', () {
+    test('"No se presentó" after 3 minutes, only at the pickup (RN-35)', () {
       run((async) {
         async.elapse(const Duration(seconds: 2));
         trip().arrived();
         async.flushMicrotasks();
-        async.elapse(const Duration(seconds: 50)); // 500 s at ×10
+        async.elapse(const Duration(seconds: 17)); // 170 s at ×10
         expect(state().noShowReady, isFalse);
-        expect(state().surcharge, 1.5);
-        async.elapse(const Duration(seconds: 11));
+        expect(state().surcharge, 0);
+        async.elapse(const Duration(seconds: 2));
         expect(state().noShowReady, isTrue);
         trip().noShow();
         async.flushMicrotasks();
         expect(state().phase, DriverTripPhase.noShow);
       });
+    });
+
+    test('60 m away from the pickup, "No se presentó" stays off', () {
+      run((async) {
+        async.elapse(const Duration(seconds: 1));
+        expect(state().canArrive, isTrue);
+        trip().arrived();
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 19)); // 190 s at ×10
+        expect(state().atPickup, isFalse);
+        expect(state().noShowReady, isFalse);
+        trip().noShow();
+        async.flushMicrotasks();
+        expect(state().phase, DriverTripPhase.waiting);
+      }, feed: _StopsShort());
     });
 
     test('finishing shows what to collect and the waived commission', () {
@@ -241,4 +260,12 @@ void main() {
       }, wallet: wallet);
     });
   });
+}
+
+/// Parks 60 m from the pickup: close enough for "Llegué" (100 m), too
+/// far for "No se presentó" (30 m).
+class _StopsShort implements DriverPositionFeed {
+  @override
+  Stream<GeoPoint> follow(List<GeoPoint> path) =>
+      Stream.value(path.last.offsetKm(0.06, 0));
 }

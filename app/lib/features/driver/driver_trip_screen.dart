@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/demo.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/cancel_reason_sheet.dart';
+import '../../shared/widgets/trip_done_header.dart';
 import '../fare/fare_rules.dart';
 import '../passenger/huamanga_map.dart';
 import '../passenger/passenger_home_controller.dart';
@@ -347,7 +348,12 @@ class _Sheet extends ConsumerWidget {
           child: Text(
             s.noShowReady
                 ? 'Pasajero no se presentó'
-                : '"No se presentó" se activa a los 10 min',
+                : s.waited < WaitRules.noShowAfter
+                ? '"No se presentó" se activa a los '
+                      '${WaitRules.noShowAfter.inMinutes} min'
+                : 'Vuelve al punto (a ${WaitRules.noShowWithinMeters.round()} m) '
+                      'para marcar "No se presentó"',
+            textAlign: TextAlign.center,
           ),
         ),
       ],
@@ -526,49 +532,103 @@ class _FinishedState extends ConsumerState<_Finished> {
     final r = s.request;
     final c = s.closing!;
     final balance = ref.watch(driverAccountProvider).balance;
+    final how = r.payment == PaymentMethod.cash
+        ? 'En efectivo'
+        : 'Por ${r.payment.label}';
 
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+          padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
           children: [
-            Text('Viaje terminado', style: text.headlineMedium),
-            const SizedBox(height: 16),
+            TripDoneHeader(
+              title: '¡Viaje terminado!',
+              subtitle: 'Llegaste a ${r.destinationName}',
+            ),
+            const SizedBox(height: 20),
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFD7F0E8),
-                borderRadius: BorderRadius.circular(14),
+                color: const Color(0xFFE8F4F0),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.positive),
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text('Cobra a ${r.passengerName}', style: text.bodyLarge),
+                  const SizedBox(height: 2),
                   Text(
-                    'Cobra ${formatSoles(c.total)} '
-                    '${r.payment == PaymentMethod.cash ? 'en efectivo' : 'por ${r.payment.label}'} '
-                    'a ${r.passengerName}',
-                    style: text.titleLarge,
+                    formatSoles(c.total),
+                    style: text.displaySmall?.copyWith(
+                      color: AppColors.positive,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  if (c.surcharge > 0)
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          r.payment == PaymentMethod.cash
+                              ? Icons.payments_outlined
+                              : Icons.qr_code_2,
+                          size: 18,
+                          color: AppColors.positive,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(how, style: text.labelLarge),
+                      ],
+                    ),
+                  ),
+                  if (c.surcharge > 0) ...[
+                    const SizedBox(height: 8),
                     Text(
                       'Incluye ${formatSoles(c.surcharge)} de recargo por '
-                      'espera.',
-                      style: text.bodyMedium,
+                      'espera',
+                      style: text.bodySmall,
                     ),
+                  ],
                 ],
               ),
             ),
             const SizedBox(height: 12),
-            _Row(
-              'Comisión MotoYa',
-              c.commission == 0
-                  ? 'S/ 0.00 (lanzamiento; habría sido '
-                        '${formatSoles(c.commissionWaived)})'
-                  : '− ${formatSoles(c.commission)} de tu saldo',
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                children: [
+                  _Row(
+                    'Recorrido',
+                    '${r.distanceKm.toStringAsFixed(1)} km · ~${r.minutes} min',
+                  ),
+                  _Row(
+                    'Comisión MotoYa',
+                    c.commission == 0
+                        ? 'S/ 0.00 (lanzamiento)'
+                        : '− ${formatSoles(c.commission)}',
+                  ),
+                  _Row(
+                    'Ganas',
+                    formatSoles(c.total - c.commission),
+                    strong: true,
+                  ),
+                  if (c.commission > 0)
+                    _Row('Saldo MotoYa', formatSoles(balance)),
+                ],
+              ),
             ),
-            if (c.commission > 0)
-              _Row('Saldo que te queda', formatSoles(balance)),
             const SizedBox(height: 24),
             Text(
               '¿Cómo te fue con ${r.passengerName}?',
@@ -663,10 +723,13 @@ class _NoShow extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.label, this.value);
+  const _Row(this.label, this.value, {this.strong = false});
 
   final String label;
   final String value;
+
+  /// What the driver takes home stands out in green.
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
@@ -684,7 +747,9 @@ class _Row extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: strong
+                  ? text.titleMedium?.copyWith(color: AppColors.positive)
+                  : text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
         ],

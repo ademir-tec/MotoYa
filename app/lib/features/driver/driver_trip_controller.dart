@@ -6,6 +6,7 @@ import '../places/place.dart';
 import '../places/routing_service.dart';
 import '../trip/trip_service.dart' show ChatAuthor, ChatMessage;
 import 'driver_profile.dart';
+import '../fare/fare_rules.dart';
 import 'driver_request_service.dart';
 import 'driver_trip_service.dart';
 import 'route_guide.dart';
@@ -67,8 +68,14 @@ class DriverTripState {
       phase == DriverTripPhase.onTrip &&
       (kmToTarget ?? double.infinity) <= finishWithinKm;
 
-  /// RN-35: after 10 minutes the driver may cancel as a no-show.
-  bool get noShowReady => waited >= const Duration(minutes: 10);
+  /// Still at the agreed point: [WaitRules.noShowWithinMeters] or closer.
+  bool get atPickup =>
+      (position?.distanceKmTo(request.pickup) ?? double.infinity) * 1000 <=
+      WaitRules.noShowWithinMeters;
+
+  /// RN-35: after [WaitRules.noShowAfter], and only at the pickup, the
+  /// driver may cancel as a no-show.
+  bool get noShowReady => waited >= WaitRules.noShowAfter && atPickup;
 
   int get unreadMessages => messages
       .skip(readMessages)
@@ -222,8 +229,9 @@ class DriverTripController extends Notifier<DriverTripState> {
 
   Future<void> noShow() async {
     if (state.phase != DriverTripPhase.waiting || !state.noShowReady) return;
-    await _service.noShow();
-    if (!ref.mounted) return;
+    // The server checks the time and the position again.
+    final accepted = await _service.noShow(state.position!);
+    if (!ref.mounted || !accepted) return;
     state = state.copyWith(phase: DriverTripPhase.noShow);
   }
 

@@ -72,7 +72,8 @@ void main() {
     expect(find.text('Emergencia'), findsNothing);
 
     await tester.pump(const Duration(seconds: 21));
-    expect(find.text('Llegaste a UNSCH'), findsOneWidget);
+    expect(find.text('¡Llegaste!'), findsOneWidget);
+    expect(find.text('UNSCH'), findsOneWidget);
     expect(find.text('S/ 7.20'), findsNWidgets(2));
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,

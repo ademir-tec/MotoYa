@@ -79,72 +79,101 @@ void main() {
     });
   }
 
-  test('online drivers receive nearby requests (RF-C06, RF-C07)', () {
+  test('several requests stay open at once (RF-C07)', () {
     run((async) {
       expect(state().online, isFalse);
       driver().setOnline(true);
       async.elapse(const Duration(milliseconds: 100));
-      final r = state().request!;
-      expect(r.passengerName, 'Ana');
-      expect(state().counter, r.offer + 0.5);
+      expect(state().requests.map((r) => r.passengerName), ['Ana', 'Carlos']);
+    });
+  });
+
+  test('a request nobody answers disappears after 45 s', () {
+    run((async) {
+      driver().setOnline(true);
+      async.elapse(const Duration(milliseconds: 30));
+      final first = state().requests.single;
+      async.elapse(const Duration(milliseconds: 450));
+      // Greyed out a moment, so the list does not jump under a finger.
+      expect(state().closed, contains(first.id));
+      driver().accept(first);
+      expect(state().answered, isNull);
+      async.elapse(DriverHomeController.closedFor);
+      expect(state().requests.map((r) => r.id), isNot(contains(first.id)));
     });
   });
 
   test('counter-offers go up to +S/ 3.00 in steps of S/ 0.50 (RN-06)', () {
     run((async) {
       driver().setOnline(true);
-      async.elapse(const Duration(milliseconds: 100));
-      final offer = state().request!.offer;
+      async.elapse(const Duration(milliseconds: 30));
+      final r = state().requests.single;
+      driver().openCounter(r);
+      expect(state().counter, r.offer + 0.5);
       driver().changeCounter(-0.5);
-      expect(state().counter, offer + 0.5);
+      expect(state().counter, r.offer + 0.5);
       for (var i = 0; i < 10; i++) {
         driver().changeCounter(0.5);
       }
-      expect(state().counter, closeTo(offer + 3.0, 1e-9));
+      expect(state().counter, closeTo(r.offer + 3.0, 1e-9));
     });
   });
 
-  test('accepting the price wins the ride', () {
+  test('accepting one request wins the ride; the others wait meanwhile', () {
     run((async) {
       driver().setOnline(true);
-      async.elapse(const Duration(milliseconds: 100));
-      driver().accept();
-      expect(state().sentPrice, state().request!.offer);
-      async.elapse(const Duration(milliseconds: 100));
+      async.elapse(const Duration(milliseconds: 60));
+      final [ana, carlos] = state().requests;
+      driver().accept(ana);
+      expect(state().sentPrice, ana.offer);
+      expect(state().waitingAnswer, isTrue);
+      // One pending answer at a time (RN-06).
+      driver().accept(carlos);
+      expect(state().answered, ana);
+      async.elapse(const Duration(milliseconds: 40));
       expect(state().outcome, AnswerOutcome.chosen);
+      expect(state().requests, [carlos]);
     });
   });
 
-  test('a big counter-offer loses; the next request comes later', () {
+  test('a big counter-offer loses and the list goes on', () {
     run((async) {
       driver().setOnline(true);
-      async.elapse(const Duration(milliseconds: 100));
+      async.elapse(const Duration(milliseconds: 30));
+      final ana = state().requests.single;
+      driver().openCounter(ana);
       for (var i = 0; i < 5; i++) {
         driver().changeCounter(0.5);
       }
       driver().sendCounter();
-      // One answer per offer (RN-06).
-      driver().accept();
-      expect(state().sentPrice, closeTo(state().request!.offer + 3.0, 1e-9));
-      async.elapse(const Duration(milliseconds: 100));
-      expect(state().outcome, AnswerOutcome.choseAnother);
+      expect(state().sentPrice, closeTo(ana.offer + 3.0, 1e-9));
+      async.elapse(const Duration(milliseconds: 40));
+      expect(state().answered, isNull);
+      expect(state().notice, 'Ana eligió a otro conductor.');
+      expect(state().requests.map((r) => r.passengerName), ['Carlos']);
+    });
+  });
 
-      driver().dismissOutcome();
-      expect(state().request, isNull);
-      async.elapse(const Duration(milliseconds: 100));
-      expect(state().request!.passengerName, 'Carlos');
+  test('"Dejar pasar" removes only that request', () {
+    run((async) {
+      driver().setOnline(true);
+      async.elapse(const Duration(milliseconds: 60));
+      final [ana, carlos] = state().requests;
+      driver().skip(ana);
+      expect(state().requests, [carlos]);
     });
   });
 
   test('going offline while waiting for an answer is safe', () {
     run((async) {
       driver().setOnline(true);
-      async.elapse(const Duration(milliseconds: 100));
-      driver().accept();
+      async.elapse(const Duration(milliseconds: 30));
+      driver().accept(state().requests.single);
       driver().setOnline(false);
       async.elapse(const Duration(milliseconds: 100));
       expect(state().online, isFalse);
-      expect(state().request, isNull);
+      expect(state().requests, isEmpty);
+      expect(state().answered, isNull);
     });
   });
 
@@ -153,23 +182,23 @@ void main() {
       driver().setOnline(true);
       async.elapse(const Duration(milliseconds: 100));
       expect(state().inLaunch, isTrue);
-      expect(state().commissionFor(state().request!), 0);
+      expect(state().commissionFor(state().requests.first), 0);
     });
     run((async) {
       driver().setOnline(true);
       async.elapse(const Duration(milliseconds: 100));
       expect(state().inLaunch, isFalse);
       expect(state().lowBalance, isTrue);
-      expect(state().commissionFor(state().request!), 1.07); // 3.2 km
+      expect(state().commissionFor(state().requests.first), 1.07); // 3.2 km
     }, account: const DriverAccount(balance: 3, launchEndsAt: null));
   });
 
   test('requests the balance cannot cover are not shown (RN-12)', () {
     run((async) {
       driver().setOnline(true);
-      async.elapse(const Duration(milliseconds: 100));
+      async.elapse(const Duration(milliseconds: 30));
       // Ana's 3.2 km trip costs S/ 1.07; the balance is S/ 1.00.
-      expect(state().request, isNull);
+      expect(state().requests, isEmpty);
       expect(state().missedForBalance, 1);
       expect(state().needsTopUp, isTrue);
     }, account: const DriverAccount(balance: 1.0, launchEndsAt: null));
@@ -258,15 +287,20 @@ void main() {
     expect(find.text('Esperando solicitudes'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Nueva solicitud'), findsOneWidget);
+    // Several requests at once, each with its price and commission.
+    expect(find.text('2 solicitudes cerca'), findsOneWidget);
     expect(find.text('Aceptar S/ 7.70'), findsOneWidget);
-    // The commission shows crossed out, and what the driver keeps.
-    expect(find.textContaining('S/ 0.00 (lanzamiento)'), findsOneWidget);
-    expect(find.text('S/ 7.70'), findsWidgets);
+    expect(find.text('Aceptar S/ 5.00'), findsOneWidget);
+    expect(find.text('Comisión S/ 0.00 (lanzamiento)'), findsNWidgets(2));
 
     await tester.tap(find.text('Aceptar S/ 7.70'));
     await tester.pump();
     expect(find.textContaining('Esperando que Ana elija'), findsOneWidget);
+    // Carlos waits until Ana decides.
+    final carlos = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Aceptar S/ 5.00'),
+    );
+    expect(carlos.onPressed, isNull);
 
     // Leaving the screen stops the simulated service.
     await tester.pumpWidget(const SizedBox());

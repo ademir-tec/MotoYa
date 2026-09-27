@@ -63,27 +63,39 @@ class GeolocatorLocationService implements LocationService {
         break;
     }
     try {
+      // Capped here too: if the platform never answers, the driver gets
+      // an error with "Ajustes" instead of an endless spinner.
       final p = await Geolocator.getCurrentPosition(
         locationSettings: _settings(),
-      );
+      ).timeout(_timeLimit + const Duration(seconds: 2));
       return (point: GeoPoint(p.latitude, p.longitude), problem: null);
     } on Exception {
       // No fix in time (indoors, weak signal): the last known one is close
       // enough to start from; the passenger can still move the pin.
-      final last = await Geolocator.getLastKnownPosition(
-        forceAndroidLocationManager: true,
-      );
+      final last = await _lastKnown();
       return last == null
           ? (point: null, problem: LocationProblem.serviceOff)
           : (point: GeoPoint(last.latitude, last.longitude), problem: null);
     }
   }
 
+  Future<Position?> _lastKnown() async {
+    try {
+      return await Geolocator.getLastKnownPosition(
+        forceAndroidLocationManager: true,
+      ).timeout(const Duration(seconds: 3));
+    } on Exception {
+      return null;
+    }
+  }
+
+  static const _timeLimit = Duration(seconds: 10);
+
   /// On Android, the plain location manager: Google's fused provider asks
   /// to turn on "Location Accuracy" first, and fails if the passenger says
   /// no. The GPS alone is precise enough to start a pickup.
   LocationSettings _settings() {
-    const timeLimit = Duration(seconds: 10);
+    const timeLimit = _timeLimit;
     if (defaultTargetPlatform == TargetPlatform.android) {
       return AndroidSettings(
         accuracy: LocationAccuracy.high,

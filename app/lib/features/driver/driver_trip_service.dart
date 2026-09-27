@@ -95,9 +95,12 @@ abstract interface class DriverTripService {
 
   Future<TripClosing> finishTrip();
 
-  /// "Pasajero no se presentó" after 10 minutes. The server gives the
+  /// "Pasajero no se presentó" after [WaitRules.noShowAfter]. The server gives the
   /// passenger a warning, or suspends them the third time (RN-35).
-  Future<void> noShow();
+  ///
+  /// False when the server does not see the driver within
+  /// [WaitRules.noShowWithinMeters] of the pickup.
+  Future<bool> noShow(GeoPoint position);
 
   Future<void> cancel(String reason);
 
@@ -242,7 +245,14 @@ class FakeDriverTripService implements DriverTripService {
   }
 
   @override
-  Future<void> noShow() async => _stopTimers();
+  Future<bool> noShow(GeoPoint position) async {
+    final trip = _trip;
+    if (trip == null) return false;
+    final meters = position.distanceKmTo(trip.request.pickup) * 1000;
+    if (meters > WaitRules.noShowWithinMeters) return false;
+    _stopTimers();
+    return true;
+  }
 
   @override
   Future<void> cancel(String reason) async => _stopTimers();

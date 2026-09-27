@@ -17,10 +17,14 @@ class DriverHomeState {
     required this.account,
     required this.now,
     this.online = false,
-    this.request,
-    this.counter = 0,
+    this.requests = const [],
+    this.closed = const {},
+    this.answered,
     this.sentPrice,
     this.outcome,
+    this.counterFor,
+    this.counter = 0,
+    this.notice,
     this.missedForBalance = 0,
     this.position,
     this.locating = false,
@@ -31,6 +35,32 @@ class DriverHomeState {
   final DriverAccount account;
   final DateTime now;
   final bool online;
+
+  /// Open requests near the driver, oldest first (RF-C07).
+  final List<IncomingRequest> requests;
+
+  /// Requests that are no longer open. They stay a moment, greyed out,
+  /// so the list does not move under the driver's finger.
+  final Set<String> closed;
+
+  /// The request the driver answered, while the passenger decides and,
+  /// once chosen, during the trip. One at a time (RN-06).
+  final IncomingRequest? answered;
+
+  /// What the driver answered; null until they answer.
+  final double? sentPrice;
+  final AnswerOutcome? outcome;
+
+  /// The request whose counter-offer is being prepared, and its price.
+  final String? counterFor;
+  final double counter;
+
+  /// A short message about the last answer: "Ana eligió a otro
+  /// conductor".
+  final String? notice;
+
+  /// Requests the balance could not cover since going online (RN-12).
+  final int missedForBalance;
 
   /// The phone's GPS while online; null before the first fix.
   final GeoPoint? position;
@@ -43,17 +73,6 @@ class DriverHomeState {
 
   /// The GPS says the driver is outside the service area.
   final bool outsideArea;
-  final IncomingRequest? request;
-
-  /// The counter-offer the driver is preparing (RN-06).
-  final double counter;
-
-  /// What the driver answered; null until they answer.
-  final double? sentPrice;
-  final AnswerOutcome? outcome;
-
-  /// Requests the balance could not cover since going online (RN-12).
-  final int missedForBalance;
 
   bool get inLaunch => account.inLaunchAt(now);
 
@@ -74,16 +93,34 @@ class DriverHomeState {
   /// RN-12: the balance covers the commission of [r].
   bool covers(IncomingRequest r) => account.balance + 1e-9 >= commissionFor(r);
 
-  double get minCounter => request!.offer + DriverRules.counterStep;
-  double get maxCounter => request!.offer + DriverRules.maxCounterExtra;
+  /// Waiting for a passenger's decision: the other requests wait.
+  bool get waitingAnswer => answered != null && outcome == null;
+
+  IncomingRequest? get _counterRequest {
+    for (final r in requests) {
+      if (r.id == counterFor) return r;
+    }
+    return null;
+  }
+
+  double get minCounter =>
+      (_counterRequest?.offer ?? 0) + DriverRules.counterStep;
+  double get maxCounter =>
+      (_counterRequest?.offer ?? 0) + DriverRules.maxCounterExtra;
 
   DriverHomeState copyWith({
     bool? online,
-    IncomingRequest? request,
-    bool clearRequest = false,
-    double? counter,
+    List<IncomingRequest>? requests,
+    Set<String>? closed,
+    IncomingRequest? answered,
     double? sentPrice,
     AnswerOutcome? outcome,
+    bool clearAnswer = false,
+    String? counterFor,
+    double? counter,
+    bool clearCounter = false,
+    String? notice,
+    bool clearNotice = false,
     DriverAccount? account,
     int? missedForBalance,
     GeoPoint? position,
@@ -92,15 +129,18 @@ class DriverHomeState {
     bool clearProblem = false,
     bool? outsideArea,
   }) {
-    final clear = clearRequest;
     return DriverHomeState(
       account: account ?? this.account,
       now: now,
       online: online ?? this.online,
-      request: clear ? null : request ?? this.request,
+      requests: requests ?? this.requests,
+      closed: closed ?? this.closed,
+      answered: clearAnswer ? null : answered ?? this.answered,
+      sentPrice: clearAnswer ? null : sentPrice ?? this.sentPrice,
+      outcome: clearAnswer ? null : outcome ?? this.outcome,
+      counterFor: clearCounter ? null : counterFor ?? this.counterFor,
       counter: counter ?? this.counter,
-      sentPrice: clear ? null : sentPrice ?? this.sentPrice,
-      outcome: clear ? null : outcome ?? this.outcome,
+      notice: clearNotice ? null : notice ?? this.notice,
       missedForBalance: missedForBalance ?? this.missedForBalance,
       position: position ?? this.position,
       locating: locating ?? this.locating,
@@ -113,8 +153,12 @@ class DriverHomeState {
 }
 
 class DriverHomeController extends Notifier<DriverHomeState> {
-  StreamSubscription<IncomingRequest>? _subscription;
+  StreamSubscription<RequestEvent>? _subscription;
   StreamSubscription<GeoPoint>? _tracking;
+  final _removals = <Timer>[];
+
+  /// How long a closed request stays on screen before it leaves.
+  static const closedFor = Duration(seconds: 2);
   late DriverRequestService _service;
   late DriverPresenceService _presence;
 
@@ -143,7 +187,14 @@ class DriverHomeController extends Notifier<DriverHomeState> {
   Future<void> setOnline(bool online) async {
     if (!online) {
       _stop();
-      state = state.copyWith(online: false, clearRequest: true);
+      state = state.copyWith(
+        online: false,
+        requests: const [],
+        closed: const {},
+        clearAnswer: true,
+        clearCounter: true,
+        clearNotice: true,
+      );
       return;
     }
     if (state.online || state.locating) return;
@@ -172,10 +223,13 @@ class DriverHomeController extends Notifier<DriverHomeState> {
       online: true,
       locating: false,
       position: at,
-      clearRequest: true,
+      requests: const [],
+      clearAnswer: true,
+      clearCounter: true,
+      clearNotice: true,
     );
     _presence.publish(fakeMe.id, at);
-    _subscription = _service.goOnline(at).listen(_onRequest);
+    _subscription = _service.goOnline(at).listen(_onEvent);
     _tracking = ref.read(locationTrackerProvider).track().listen((p) {
       if (!inServiceArea(p) && demoMode) return;
       state = state.copyWith(position: p);
@@ -185,24 +239,54 @@ class DriverHomeController extends Notifier<DriverHomeState> {
     });
   }
 
-  void _onRequest(IncomingRequest request) {
-    // One request at a time; the next comes after this one is settled.
-    if (state.request != null) return;
-    // The server does not send it when the balance falls short (RN-12);
-    // the fake sends everything, so the check lives here for now.
-    if (!state.covers(request)) {
-      _service.skip(request);
-      state = state.copyWith(missedForBalance: state.missedForBalance + 1);
-      return;
+  void _onEvent(RequestEvent event) {
+    switch (event) {
+      case RequestArrived(:final request):
+        // The server does not send it when the balance falls short
+        // (RN-12); the fake sends everything, so the check lives here.
+        if (!state.covers(request)) {
+          _service.skip(request);
+          state = state.copyWith(missedForBalance: state.missedForBalance + 1);
+          return;
+        }
+        state = state.copyWith(requests: [...state.requests, request]);
+      case RequestWithdrawn(:final id):
+        if (state.answered?.id == id) return;
+        state = state.copyWith(
+          closed: {...state.closed, id},
+          clearCounter: state.counterFor == id,
+        );
+        _removals.add(Timer(closedFor, () => _remove(id)));
     }
+  }
+
+  void _remove(String id) {
+    if (!ref.mounted) return;
     state = state.copyWith(
-      request: request,
+      requests: [
+        for (final r in state.requests)
+          if (r.id != id) r,
+      ],
+      closed: {...state.closed}..remove(id),
+    );
+  }
+
+  Future<void> accept(IncomingRequest request) =>
+      _answer(request, request.offer);
+
+  /// Opens the counter-offer for [request], S/ 0.50 above it (RN-06).
+  void openCounter(IncomingRequest request) {
+    if (state.waitingAnswer || state.closed.contains(request.id)) return;
+    state = state.copyWith(
+      counterFor: request.id,
       counter: request.offer + DriverRules.counterStep,
     );
   }
 
+  void closeCounter() => state = state.copyWith(clearCounter: true);
+
   void changeCounter(double delta) {
-    if (state.request == null || state.sentPrice != null) return;
+    if (state.counterFor == null || state.waitingAnswer) return;
     final next = ((state.counter + delta) * 10).round() / 10;
     if (next < state.minCounter - 1e-9 || next > state.maxCounter + 1e-9) {
       return;
@@ -210,43 +294,69 @@ class DriverHomeController extends Notifier<DriverHomeState> {
     state = state.copyWith(counter: next);
   }
 
-  Future<void> accept() => _answer(state.request?.offer);
+  Future<void> sendCounter() async {
+    for (final r in state.requests) {
+      if (r.id == state.counterFor) return _answer(r, state.counter);
+    }
+  }
 
-  Future<void> sendCounter() => _answer(state.counter);
-
-  /// RN-06: one answer per offer.
-  Future<void> _answer(double? price) async {
-    final request = state.request;
-    if (request == null || price == null || state.sentPrice != null) return;
-    state = state.copyWith(sentPrice: price);
+  /// RN-06: one answer per offer, and one pending answer at a time.
+  Future<void> _answer(IncomingRequest request, double price) async {
+    if (state.answered != null || state.closed.contains(request.id)) return;
+    state = state.copyWith(
+      answered: request,
+      sentPrice: price,
+      clearCounter: true,
+      clearNotice: true,
+    );
     final outcome = await _service.answer(request, price);
     // The screen may be gone by now.
-    if (!ref.mounted || !identical(state.request, request)) return;
-    state = state.copyWith(outcome: outcome);
-    // Busy with a trip: passengers stop seeing the motorbike as free.
-    if (outcome == AnswerOutcome.chosen) _presence.remove(fakeMe.id);
-  }
-
-  void skip() {
-    final request = state.request;
-    if (request == null || state.sentPrice != null) return;
-    _service.skip(request);
-    state = state.copyWith(clearRequest: true);
-  }
-
-  /// Back to waiting for the next request.
-  void dismissOutcome() {
-    final request = state.request;
-    // Until the driver's trip screen exists, a won request just ends here.
-    if (request != null && state.outcome == AnswerOutcome.chosen) {
-      _service.skip(request);
+    if (!ref.mounted || state.answered?.id != request.id) return;
+    final rest = [
+      for (final r in state.requests)
+        if (r.id != request.id) r,
+    ];
+    if (outcome == AnswerOutcome.chosen) {
+      state = state.copyWith(requests: rest, outcome: outcome);
+      // Busy with a trip: passengers stop seeing the motorbike as free.
+      _presence.remove(fakeMe.id);
+      return;
     }
-    state = state.copyWith(clearRequest: true);
+    state = state.copyWith(
+      requests: rest,
+      clearAnswer: true,
+      notice: outcome == AnswerOutcome.choseAnother
+          ? '${request.passengerName} eligió a otro conductor.'
+          : 'La solicitud de ${request.passengerName} venció.',
+    );
+  }
+
+  void skip(IncomingRequest request) {
+    if (state.answered?.id == request.id) return;
+    _service.skip(request);
+    state = state.copyWith(
+      requests: [
+        for (final r in state.requests)
+          if (r.id != request.id) r,
+      ],
+      clearCounter: state.counterFor == request.id,
+    );
+  }
+
+  void dismissNotice() => state = state.copyWith(clearNotice: true);
+
+  /// Back to the open requests after the trip.
+  void dismissOutcome() {
+    state = state.copyWith(clearAnswer: true);
     final at = state.position;
     if (state.online && at != null) _presence.publish(fakeMe.id, at);
   }
 
   void _stop() {
+    for (final t in _removals) {
+      t.cancel();
+    }
+    _removals.clear();
     _subscription?.cancel();
     _subscription = null;
     _tracking?.cancel();

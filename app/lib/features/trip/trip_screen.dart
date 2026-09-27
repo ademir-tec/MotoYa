@@ -444,8 +444,7 @@ class _WaitNotice extends StatelessWidget {
     final name = state.trip!.offer.driver.firstName;
     final rider = state.trip!.draft.rider?.firstName;
     final free = state.freeWaitLeft;
-    final nearNoShow =
-        state.waited >= WaitRules.noShowAfter - const Duration(minutes: 2);
+    final nearNoShow = state.waited < WaitRules.noShowAfter;
     final lines = [
       free > Duration.zero
           ? '$name ${rider == null ? 'te espera' : 'espera a $rider'}. '
@@ -455,8 +454,8 @@ class _WaitNotice extends StatelessWidget {
       if (state.surcharge > 0)
         'Recargo acumulado: ${formatSoles(state.surcharge)}',
       if (nearNoShow)
-        'A los ${WaitRules.noShowAfter.inMinutes} minutos $name puede cancelar '
-            'y recibirías una advertencia por no presentarte.',
+        'Si no sales en ${WaitRules.noShowAfter.inMinutes} minutos, $name '
+            'puede irse y recibirías una advertencia.',
     ];
     return Container(
       padding: const EdgeInsets.all(12),

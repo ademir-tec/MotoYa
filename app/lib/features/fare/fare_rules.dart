@@ -92,9 +92,13 @@ abstract final class WaitRules {
   /// Charged for each full minute after the free wait.
   static const ratePerMinute = 0.50;
 
-  /// From this moment the driver may cancel with "No se presentó". The
-  /// passenger owes no money for it: it counts as a warning (RN-35).
-  static const noShowAfter = Duration(minutes: 10);
+  /// From this moment the driver may cancel with "No se presentó" and
+  /// leave, because drivers cannot stay parked long in the centre; only
+  /// while still within [noShowWithinMeters] of the agreed point. The
+  /// passenger owes no money: it counts as a warning (RN-35). Set by the
+  /// owner on 26 Sep 2026 (was 10 min).
+  static const noShowAfter = Duration(minutes: 3);
+  static const noShowWithinMeters = 30.0;
 
   static double surcharge(Duration waited) {
     final extra = waited - freeWait;

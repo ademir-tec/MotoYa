@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../passenger/passenger_home_controller.dart';
 import '../places/place.dart';
-import '../places/routing_service.dart';
 import '../ride/driver_summary.dart';
 
 /// A passenger's request as a nearby driver sees it (RF-C07).
@@ -45,13 +44,37 @@ class IncomingRequest {
 /// What the passenger did with the driver's answer.
 enum AnswerOutcome { chosen, choseAnother, expired }
 
-/// The driver's side of the negotiation (RF-C06 to RF-C08).
+/// What reaches an online driver: new requests, and requests that are no
+/// longer open (another driver won, the passenger cancelled, or nobody
+/// answered in [requestLifetime]).
+sealed class RequestEvent {
+  const RequestEvent();
+}
+
+final class RequestArrived extends RequestEvent {
+  const RequestArrived(this.request);
+
+  final IncomingRequest request;
+}
+
+final class RequestWithdrawn extends RequestEvent {
+  const RequestWithdrawn(this.id);
+
+  final String id;
+}
+
+/// A request disappears from the driver's list after this (CU-03, 3a).
+const requestLifetime = Duration(seconds: 45);
+
+/// The driver's side of the negotiation (RF-C06 to RF-C08). Several
+/// requests can be open at once, so none is lost while the driver reads
+/// another.
 ///
 /// [FakeDriverRequestService] invents passengers until Firestore and
 /// Cloud Functions exist; swap [driverRequestServiceProvider] then.
 abstract interface class DriverRequestService {
   /// Requests near the driver while they are online.
-  Stream<IncomingRequest> goOnline(GeoPoint position);
+  Stream<RequestEvent> goOnline(GeoPoint position);
 
   void goOffline();
 
@@ -80,104 +103,113 @@ const fakeMe = DriverSummary(
 const fakeDriverPosition = GeoPoint(-13.1590, -74.2244);
 
 class FakeDriverRequestService implements DriverRequestService {
-  FakeDriverRequestService({this.speed = 1, this.routing});
+  FakeDriverRequestService({this.speed = 1});
 
   /// Lets tests run the simulation faster.
   final double speed;
 
-  /// Draws each request's route along streets; straight line when null.
-  final RoutingService? routing;
+  /// At most this many requests open at once in the simulation.
+  static const maxOpen = 4;
 
-  static final _requests = [
-    IncomingRequest(
-      id: 'r1',
-      passengerName: 'Ana',
-      passengerRating: 4.9,
-      pickupName: huamangaPlaces[0].name,
-      destinationName: huamangaPlaces[2].name,
-      pickup: huamangaPlaces[0].point,
-      destination: huamangaPlaces[2].point,
-      route: [huamangaPlaces[0].point, huamangaPlaces[2].point],
-      distanceKm: 3.2,
-      minutes: 12,
-      offer: 7.70,
-      payment: PaymentMethod.yape,
-      kmToPickup: 0.3,
-      minutesToPickup: 2,
-    ),
-    IncomingRequest(
-      id: 'r2',
-      passengerName: 'Carlos',
-      passengerRating: 4.6,
-      pickupName: huamangaPlaces[1].name,
-      destinationName: huamangaPlaces[3].name,
-      pickup: huamangaPlaces[1].point,
-      destination: huamangaPlaces[3].point,
-      route: [huamangaPlaces[1].point, huamangaPlaces[3].point],
-      distanceKm: 2.1,
-      minutes: 8,
-      offer: 5.00,
-      payment: PaymentMethod.cash,
-      kmToPickup: 0.9,
-      minutesToPickup: 4,
-    ),
+  static final _templates = [
+    _template('r1', 'Ana', 4.9, 0, 2, 3.2, 12, 7.70, PaymentMethod.yape, 0.3),
+    _template('r2', 'Carlos', 4.6, 1, 4, 2.1, 8, 5.00, PaymentMethod.cash, 0.9),
+    _template('r3', 'Lucía', 4.8, 9, 7, 2.6, 10, 6.00, PaymentMethod.plin, 1.1),
+    _template('r4', 'Jorge', 4.7, 8, 3, 3.8, 14, 8.50, PaymentMethod.cash, 0.6),
   ];
 
-  StreamController<IncomingRequest>? _controller;
+  static IncomingRequest _template(
+    String id,
+    String name,
+    double rating,
+    int from,
+    int to,
+    double km,
+    int minutes,
+    double offer,
+    PaymentMethod payment,
+    double kmToPickup,
+  ) {
+    final a = huamangaPlaces[from];
+    final b = huamangaPlaces[to];
+    return IncomingRequest(
+      id: id,
+      passengerName: name,
+      passengerRating: rating,
+      pickupName: a.name,
+      destinationName: b.name,
+      pickup: a.point,
+      destination: b.point,
+      route: [a.point, b.point],
+      distanceKm: km,
+      minutes: minutes,
+      offer: offer,
+      payment: payment,
+      kmToPickup: kmToPickup,
+      minutesToPickup: (kmToPickup * 4).ceil(),
+    );
+  }
+
+  StreamController<RequestEvent>? _controller;
   final _timers = <Timer>[];
+  final _expiry = <String, Timer>{};
   final _pending = <Completer<AnswerOutcome>>[];
-  int _next = 0;
+  int _sent = 0;
 
   Duration _scaled(int ms) => Duration(milliseconds: (ms / speed).round());
 
   @override
-  Stream<IncomingRequest> goOnline(GeoPoint position) {
+  Stream<RequestEvent> goOnline(GeoPoint position) {
     goOffline();
-    _controller = StreamController<IncomingRequest>();
-    _scheduleNext(4000);
+    _controller = StreamController<RequestEvent>();
+    // A first request soon, then a new one now and then.
+    _timers.add(Timer(_scaled(2000), _arrive));
+    _timers.add(Timer(_scaled(5000), _arrive));
+    _timers.add(Timer.periodic(_scaled(12000), (_) => _arrive()));
     return _controller!.stream;
   }
 
-  void _scheduleNext(int ms) {
-    _timers.add(
-      Timer(_scaled(ms), () async {
-        final controller = _controller;
-        if (controller == null || controller.isClosed) return;
-        final request = await _withRoute(_requests[_next % _requests.length]);
-        _next++;
-        if (!controller.isClosed) controller.add(request);
-      }),
-    );
+  void _emit(RequestEvent event) {
+    final controller = _controller;
+    if (controller != null && !controller.isClosed) controller.add(event);
   }
 
-  Future<IncomingRequest> _withRoute(IncomingRequest r) async {
-    final routing = this.routing;
-    if (routing == null) return r;
-    try {
-      final route = await routing.route(r.pickup, r.destination);
-      return IncomingRequest(
-        id: r.id,
-        passengerName: r.passengerName,
-        passengerRating: r.passengerRating,
-        pickupName: r.pickupName,
-        destinationName: r.destinationName,
-        pickup: r.pickup,
-        destination: r.destination,
-        route: route.points,
-        distanceKm: r.distanceKm,
-        minutes: r.minutes,
-        offer: r.offer,
-        payment: r.payment,
-        kmToPickup: r.kmToPickup,
-        minutesToPickup: r.minutesToPickup,
-      );
-    } on Object {
-      return r;
-    }
+  void _arrive() {
+    if (_expiry.length >= maxOpen) return;
+    final t = _templates[_sent % _templates.length];
+    _sent++;
+    final request = IncomingRequest(
+      id: '${t.id}-$_sent',
+      passengerName: t.passengerName,
+      passengerRating: t.passengerRating,
+      pickupName: t.pickupName,
+      destinationName: t.destinationName,
+      pickup: t.pickup,
+      destination: t.destination,
+      route: t.route,
+      distanceKm: t.distanceKm,
+      minutes: t.minutes,
+      offer: t.offer,
+      payment: t.payment,
+      kmToPickup: t.kmToPickup,
+      minutesToPickup: t.minutesToPickup,
+    );
+    _expiry[request.id] = Timer(
+      _scaled(requestLifetime.inMilliseconds),
+      () => _withdraw(request.id),
+    );
+    _emit(RequestArrived(request));
+  }
+
+  void _withdraw(String id) {
+    _expiry.remove(id)?.cancel();
+    _emit(RequestWithdrawn(id));
   }
 
   @override
   Future<AnswerOutcome> answer(IncomingRequest request, double price) {
+    // The request stays reserved while the passenger decides.
+    _expiry.remove(request.id)?.cancel();
     final completer = Completer<AnswerOutcome>();
     _pending.add(completer);
     // Passengers take the price they asked for; a small counter-offer
@@ -189,21 +221,21 @@ class FakeDriverRequestService implements DriverRequestService {
       Timer(_scaled(3000), () {
         _pending.remove(completer);
         if (!completer.isCompleted) completer.complete(outcome);
-        if (outcome != AnswerOutcome.chosen) _scheduleNext(8000);
       }),
     );
     return completer.future;
   }
 
   @override
-  void skip(IncomingRequest request) => _scheduleNext(8000);
+  void skip(IncomingRequest request) => _expiry.remove(request.id)?.cancel();
 
   @override
   void goOffline() {
-    for (final t in _timers) {
+    for (final t in [..._timers, ..._expiry.values]) {
       t.cancel();
     }
     _timers.clear();
+    _expiry.clear();
     // Answers still waiting lose their request when the driver leaves.
     for (final c in _pending) {
       if (!c.isCompleted) c.complete(AnswerOutcome.expired);
@@ -215,9 +247,7 @@ class FakeDriverRequestService implements DriverRequestService {
 }
 
 final driverRequestServiceProvider = Provider<DriverRequestService>((ref) {
-  final service = FakeDriverRequestService(
-    routing: ref.read(routingServiceProvider),
-  );
+  final service = FakeDriverRequestService();
   ref.onDispose(service.goOffline);
   return service;
 });
