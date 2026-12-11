@@ -1,6 +1,7 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motoya/core/trip_notices.dart';
 import 'package:motoya/features/fare/fare_rules.dart';
 import 'package:motoya/features/passenger/passenger_home_controller.dart';
 import 'package:motoya/features/places/place.dart';
@@ -45,6 +46,31 @@ const sampleTrip = TripStart(
   pin: '4821',
 );
 
+/// Keeps the notices the phone would show.
+class _RecordingNotices implements TripNotices {
+  final shown = <(String, String, String)>[];
+
+  /// The fixed notice of the trip in progress; null when there is none.
+  (String, String)? live;
+
+  @override
+  Future<void> show({
+    required String tag,
+    required String title,
+    required String body,
+  }) async => shown.add((tag, title, body));
+
+  @override
+  Future<void> ongoing({required String title, required String body}) async =>
+      live = (title, body);
+
+  @override
+  Future<void> ended() async => live = null;
+
+  @override
+  Future<void> askPermission() async {}
+}
+
 /// With the default time scale (1 s = 30 s) the driver needs 8 s to arrive
 /// (4 min), and the 10-minute trip lasts 20 s.
 void main() {
@@ -83,6 +109,63 @@ void main() {
         containsAll(['En camino', 'Estoy cerca', 'Ya llegué']),
       );
       expect(state().unreadMessages, 3);
+    });
+  });
+
+  test('the phone is told when the motorbike arrives and when the trip '
+      'ends', () {
+    fakeAsync((async) {
+      final notices = _RecordingNotices();
+      final service = FakeTripService(timeScale: 30);
+      final c = ProviderContainer(
+        overrides: [
+          tripServiceProvider.overrideWithValue(service),
+          tripNoticesProvider.overrideWithValue(notices),
+        ],
+      );
+      (String, String, String) only(String tag) =>
+          notices.shown.singleWhere((n) => n.$1 == tag);
+
+      c.read(tripProvider.notifier).start(sampleTrip);
+      // The fixed notice keeps the phone following the trip.
+      expect(notices.live?.$1, 'Edwin viene por ti');
+      expect(
+        notices.live?.$2,
+        'Llega en 4 min · Yamaha FZ 2.0 · Placa 1395-8B',
+      );
+      async.elapse(const Duration(seconds: 1));
+      // What the driver writes reaches the phone too.
+      expect(only('trip-local-chat'), (
+        'trip-local-chat',
+        'Edwin',
+        'En camino',
+      ));
+
+      async.elapse(const Duration(seconds: 8));
+      // The server uses the same tags, so the phone shows each only once.
+      final (_, title, body) = only('trip-local-arrived');
+      expect(title, 'Edwin llegó');
+      expect(body, contains('Plaza Mayor · Placa 1395-8B'));
+      expect(body, contains('en 3 minutos puede irse'));
+      expect(notices.live?.$1, 'Edwin te espera');
+      // "Ya llegué" is automatic: the arrival notice already says it.
+      expect(notices.shown.map((n) => n.$3), isNot(contains('Ya llegué')));
+
+      c.read(tripProvider.notifier).boarded();
+      async.elapse(const Duration(seconds: 2));
+      expect(notices.live?.$1, 'En viaje a UNSCH');
+      async.elapse(const Duration(seconds: 21));
+      expect(c.read(tripProvider).phase, TripPhase.finished);
+      expect(only('trip-local-finished').$2, '¡Llegaste!');
+      expect(
+        only('trip-local-finished').$3,
+        startsWith('Paga S/ 7.20 por Yape a Edwin'),
+      );
+      // The trip is over: the fixed notice goes away.
+      expect(notices.live, isNull);
+      c.dispose();
+      service.cancel();
+      async.flushTimers();
     });
   });
 
@@ -125,15 +208,45 @@ void main() {
     });
   });
 
+  test('a passenger waiting at home hears that the driver left', () {
+    fakeAsync((async) {
+      final notices = _RecordingNotices();
+      final service = FakeTripService(timeScale: 30);
+      final c = ProviderContainer(
+        overrides: [
+          tripServiceProvider.overrideWithValue(service),
+          tripNoticesProvider.overrideWithValue(notices),
+        ],
+      );
+      c.read(tripProvider.notifier).start(sampleTrip);
+      async.elapse(const Duration(seconds: 30));
+      expect(c.read(tripProvider).phase, TripPhase.noShow);
+      final left = notices.shown.singleWhere(
+        (n) => n.$1 == 'trip-local-noshow',
+      );
+      expect(left.$2, 'Edwin canceló el viaje');
+      expect(left.$3, contains('Te esperó 3 minutos y no saliste'));
+      expect(notices.live, isNull);
+      c.dispose();
+      service.cancel();
+      async.flushTimers();
+    });
+  });
+
   test('cancelling never costs money, even after "Llegué" (RN-34)', () {
     run((async) {
       controller().cancel();
+      async.flushMicrotasks();
       expect(state().phase, TripPhase.none);
 
       controller().start(sampleTrip);
       async.elapse(const Duration(seconds: 9));
       expect(state().phase, TripPhase.waiting);
-      controller().cancel();
+      // A double tap cancels once.
+      controller()
+        ..cancel()
+        ..cancel();
+      async.flushMicrotasks();
       expect(state().phase, TripPhase.none);
     });
   });
@@ -208,11 +321,15 @@ void main() {
 
   test('WhatsApp message names the driver, plate and route', () {
     final message = tripShareMessage(sampleTrip, DateTime(2026, 9, 23, 15, 5));
-    expect(message, contains('Edwin Huamaní'));
+    // Only the driver's first name (the owner, 30 Sep 2026).
+    expect(message, contains('Conductor: Edwin\n'));
+    expect(message, isNot(contains('Huamaní')));
     expect(message, contains('Placa 1395-8B'));
     expect(message, contains('De Plaza Mayor a UNSCH'));
     expect(message, contains('3:05 p. m.'));
     expect(message, isNot(contains('4821')));
+    // The route opens on Google Maps from any phone.
+    expect(message, contains('https://www.google.com/maps/dir/?api=1'));
     expect(formatClock(DateTime(2026, 1, 1, 0, 30)), '12:30 a. m.');
   });
 }

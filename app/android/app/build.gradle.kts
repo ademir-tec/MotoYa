@@ -2,6 +2,9 @@ import java.util.Base64
 
 plugins {
     id("com.android.application")
+    // START: FlutterFire Configuration
+    id("com.google.gms.google-services") apply false
+    // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -20,19 +23,28 @@ val dartDefines: Map<String, String> =
         ?.toMap()
         ?: emptyMap()
 
+// A separate package keeps exhibition data apart from the real application.
+val standaloneDemo = dartDefines["STANDALONE_DEMO"] == "true"
+if (!standaloneDemo) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "pe.motoya.motoya"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications needs the newer Java APIs on old phones.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "pe.motoya.motoya"
+        applicationId = if (standaloneDemo) "pe.motoya.motoya.demo" else "pe.motoya.motoya"
+        manifestPlaceholders["appLabel"] = if (standaloneDemo) "MotoYa Demo" else "MotoYa"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -64,4 +76,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

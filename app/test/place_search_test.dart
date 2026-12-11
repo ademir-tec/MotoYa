@@ -232,7 +232,7 @@ void main() {
     await tester.tap(find.text('Jirón Lima 120'));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Ese lugar está fuera de la zona de servicio'), findsOne);
+    expect(find.text(outsideServiceArea), findsOne);
 
     await tester.tap(find.text('Jirón Asamblea 250'));
     await tester.pumpAndSettle();

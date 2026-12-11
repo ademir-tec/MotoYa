@@ -1,0 +1,270 @@
+rules_version = '2';
+
+// Deny by default (section 11 of the requirements). A collection opens
+// only here, on purpose. Nobody writes from a phone or from the panel:
+// names, aliases, fares, commissions, balance, warnings, sanctions,
+// ranks, approvals and the team's accounts change only through Cloud
+// Functions, with the Admin SDK, which these rules do not limit.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Panel roles travel inside the session token, signed by Google. The
+    // staff record says whether the account is still active (a
+    // deactivated person loses access at once) and which sign-in passed
+    // the authenticator code: another session with the same password,
+    // even at the same time, reads nothing (10.1).
+    function role() {
+      return signedIn() ? request.auth.token.get('role', '') : '';
+    }
+
+    function activeStaff() {
+      let record = get(/databases/$(database)/documents/staff/$(request.auth.uid)).data;
+      return role() in ['agent', 'admin', 'owner', 'accountant']
+        && record.active == true
+        && record.get('mfaAuthTime', -1) == request.auth.token.get('auth_time', -2);
+    }
+
+    function hasRole(roles) {
+      return role() in roles && activeStaff();
+    }
+
+    function support() {
+      return hasRole(['agent', 'admin', 'owner']);
+    }
+
+    function managers() {
+      return hasRole(['admin', 'owner']);
+    }
+
+    // Profiles: each person reads their own; support reads them to
+    // attend a case. The phone shows hidden there (965 *** 649).
+    match /users/{uid} {
+      allow get: if isSelf(uid) || support();
+      allow list: if support();
+
+      // The full phone number: only the person. The team asks for it
+      // with a reason (revealPhone), so every look stays in the
+      // history with who, when and why (10.2).
+      match /private/{doc} {
+        allow get: if isSelf(uid);
+      }
+    }
+
+    // usernames/{alias}: who owns each alias. Only the functions read it.
+
+    // Drivers: their registration, status and balance. They read their
+    // own; support reviews them (RF-S02, RF-S17).
+    match /drivers/{uid} {
+      allow get: if isSelf(uid) || support() || hasRole(['accountant']);
+      allow list: if support() || hasRole(['accountant']);
+
+      // The full DNI: nobody reads it directly; revealDriverIdentity
+      // records who looked (10.2).
+    }
+
+    function approvedDriver() {
+      return signedIn()
+        && get(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.status == 'approved';
+    }
+
+    // RN-57: where free drivers are, rounded to about 50 m, so passengers
+    // see the motorbikes near them. Only an approved driver writes their
+    // own, stamped with the server's time; it goes away when they take a
+    // trip or disconnect. No names, no plates: just a point.
+    match /presence/{uid} {
+      allow read: if signedIn();
+      allow delete: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && approvedDriver()
+        && request.resource.data.keys().hasOnly(['lat', 'lng', 'heading', 'at'])
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number
+        && request.resource.data.heading is number
+        && request.resource.data.at == request.time;
+    }
+
+    // Ride requests: the passenger follows theirs; approved drivers see
+    // the ones still searching, to answer them (RN-05). Created, priced
+    // and closed only by functions.
+    match /requests/{id} {
+      allow read: if (signedIn() && resource.data.passengerId == request.auth.uid)
+        || (resource.data.status == 'searching' && approvedDriver())
+        // The chosen driver learns it won the trip, and which one.
+        || (signedIn() && resource.data.get('driverId', '') == request.auth.uid)
+        || support();
+
+      // Offers: the passenger of the request and the driver who sent it.
+      match /offers/{driverId} {
+        allow read: if isSelf(driverId)
+          || (signedIn() && get(/databases/$(database)/documents/requests/$(id)).data.passengerId == request.auth.uid)
+          || support();
+      }
+    }
+
+    // Trips: their two people and support (RF-S05).
+    match /trips/{id} {
+      allow read: if (signedIn()
+          && (resource.data.passengerId == request.auth.uid || resource.data.driverId == request.auth.uid))
+        || support();
+
+      // RN-62: the PIN, for the passenger only. Not the driver (who has
+      // to hear it) and not the team.
+      match /private/{doc} {
+        allow get: if signedIn()
+          && get(/databases/$(database)/documents/trips/$(id)).data.passengerId == request.auth.uid;
+      }
+
+      // RF-P13: the chat. The only thing of a trip a phone writes: a short
+      // text in its own name, stamped with the server's time. Nobody edits
+      // or deletes it (support may need it, RN-41).
+      match /messages/{message} {
+        allow read: if inTrip(id) || support();
+        allow create: if inTrip(id)
+          && request.resource.data.keys().hasOnly(['authorId', 'role', 'text', 'automatic', 'at'])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.role == tripRole(id)
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 200
+          && request.resource.data.get('automatic', false) is bool
+          && request.resource.data.at == request.time
+          && tripOpen(id);
+      }
+
+      // Where the driver is during the trip ('driver') and the streets of
+      // the current leg ('route'), for the passenger's map. Only the
+      // trip's driver writes them, only while the trip is open.
+      match /live/{doc} {
+        allow read: if inTrip(id) || support();
+        allow write: if signedIn()
+          && getTrip(id).driverId == request.auth.uid
+          && tripOpen(id)
+          && request.resource.data.at == request.time
+          && (livePosition(doc) || liveRoute(doc));
+      }
+    }
+
+    function getTrip(id) {
+      return get(/databases/$(database)/documents/trips/$(id)).data;
+    }
+
+    function inTrip(id) {
+      let trip = getTrip(id);
+      return signedIn()
+        && (trip.passengerId == request.auth.uid || trip.driverId == request.auth.uid);
+    }
+
+    function tripRole(id) {
+      return getTrip(id).passengerId == request.auth.uid ? 'passenger' : 'driver';
+    }
+
+    function livePosition(doc) {
+      return doc == 'driver'
+        && request.resource.data.keys().hasOnly(['lat', 'lng', 'heading', 'at'])
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number
+        && request.resource.data.get('heading', 0) is number;
+    }
+
+    // Flat [lat, lng, lat, lng...], at most 400 points.
+    function liveRoute(doc) {
+      return doc == 'route'
+        && request.resource.data.keys().hasOnly(['points', 'leg', 'at'])
+        && request.resource.data.points is list
+        && request.resource.data.points.size() <= 800
+        && request.resource.data.leg in ['to_pickup', 'to_destination'];
+    }
+
+    function tripOpen(id) {
+      return getTrip(id).status in ['to_pickup', 'arrived', 'in_progress'];
+    }
+
+    // Top-ups waiting for support (RF-S04).
+    match /topUps/{id} {
+      allow get: if (signedIn() && resource.data.driverId == request.auth.uid) || support();
+      // The driver lists their own (the app's balance history).
+      allow list: if (signedIn() && resource.data.driverId == request.auth.uid)
+        || support() || hasRole(['accountant']);
+    }
+    // topUpCodes/{method_code}: operation numbers already used (RN-47).
+    // Only the functions read them.
+
+    // Every sol in or out of a balance: top-ups, commissions, adjustments.
+    match /walletMoves/{id} {
+      allow read: if (signedIn() && resource.data.driverId == request.auth.uid)
+        || support() || hasRole(['accountant']);
+    }
+
+    // SOS alerts, complaints and sanctions: the team only.
+    match /sosAlerts/{id} {
+      allow read: if support();
+      match /notes/{note} {
+        allow read: if support();
+      }
+    }
+    // RN-66: suggestions, for administrators and the owner only. Nobody
+    // answers the author, and nobody reads them from a phone.
+    match /suggestions/{id} {
+      allow read: if managers();
+    }
+    // Reviews: support reads them and hides fake ones by a function
+    // (RN-50). Written only by reviewTrip: nobody edits a review.
+    match /reviews/{id} {
+      allow read: if support();
+    }
+    // pushTokens/{uid}: where each phone gets its trip notices. Only the
+    // functions read and write them.
+    match /complaints/{id} {
+      allow read: if support();
+      match /notes/{note} {
+        allow read: if support();
+      }
+    }
+
+    // RF-S32: the business's expenses, for the owner and the accountant.
+    match /expenses/{id} {
+      allow read: if hasRole(['owner', 'accountant']);
+    }
+    // Each person sees their own warnings and suspensions (RN-35).
+    match /sanctions/{id} {
+      allow read: if support() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // Section 10.4: automatic alerts, for the owner.
+    match /alerts/{id} {
+      allow read: if hasRole(['owner']);
+    }
+
+    // staffSecrets/{uid}: authenticator secrets and failed attempts.
+    // Nobody reads them, not even the person: only the functions.
+
+    // The team: each person reads their own record, even before the
+    // second factor (to know whether to scan a QR); administrators and
+    // the owner see everyone (RF-S14).
+    match /staff/{uid} {
+      allow get: if isSelf(uid) || managers();
+      allow list: if managers();
+    }
+
+    // Section 10.4: nobody edits or deletes the history, not even the
+    // owner. The owner reads all of it; administrators, the agents' part.
+    match /audit/{id} {
+      allow read: if hasRole(['owner'])
+        || (hasRole(['admin']) && resource.data.actorRole == 'agent');
+    }
+
+    // Fares and times: everyone signed in reads them (the app shows the
+    // recommended fare); only the owner changes them, by a function.
+    match /config/{doc} {
+      allow read: if signedIn();
+    }
+  }
+}

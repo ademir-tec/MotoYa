@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
@@ -35,12 +36,21 @@ class _FakeLocation implements LocationService {
   Future<bool> isGranted() async => granted;
 
   @override
+  Future<GeoPoint?> lastKnown() async => null;
+
+  @override
   Future<void> openSettings(LocationProblem problem) async {}
 }
 
 class _NoMoves implements LocationTracker {
   @override
   Stream<GeoPoint> track() => const Stream.empty();
+}
+
+class _ControlledTracking implements LocationTracker {
+  final points = StreamController<GeoPoint>(sync: true);
+  @override
+  Stream<GeoPoint> track() => points.stream;
 }
 
 void main() {
@@ -57,6 +67,7 @@ void main() {
     void Function(FakeAsync async) body, {
     DriverAccount? account,
     LocationService? location,
+    LocationTracker? tracker,
   }) {
     fakeAsync((async) {
       container = ProviderContainer(
@@ -64,7 +75,7 @@ void main() {
           locationServiceProvider.overrideWithValue(
             location ?? _FakeLocation(),
           ),
-          locationTrackerProvider.overrideWithValue(_NoMoves()),
+          locationTrackerProvider.overrideWithValue(tracker ?? _NoMoves()),
           driverRequestServiceProvider.overrideWithValue(
             FakeDriverRequestService(speed: 100),
           ),
@@ -78,6 +89,45 @@ void main() {
       async.flushTimers();
     });
   }
+
+  test('turning location off disconnects and removes nearby presence', () {
+    final tracker = _ControlledTracking();
+    run((async) {
+      driver().setOnline(true);
+      async.elapse(const Duration(milliseconds: 60));
+      final oldRequest = state().requests.first;
+      driver().openCounter(oldRequest);
+      tracker.points.addError(
+        const LocationUnavailable(LocationProblem.serviceOff),
+      );
+      async.flushMicrotasks();
+      expect(state().online, isFalse);
+      expect(state().locationProblem, LocationProblem.serviceOff);
+      expect(state().requests, isEmpty);
+      expect(state().counterFor, isNull);
+      expect(container.read(onlineDriversProvider), isEmpty);
+      driver().accept(oldRequest);
+      async.elapse(const Duration(seconds: 2));
+      expect(state().answered, isNull);
+      expect(state().outcome, isNull);
+    }, tracker: tracker);
+    tracker.points.close();
+  });
+
+  test('accept checks location again before sending the answer', () {
+    final location = _FakeLocation();
+    run((async) {
+      driver().setOnline(true);
+      async.elapse(const Duration(milliseconds: 60));
+      final request = state().requests.first;
+      location.granted = false;
+      driver().accept(request);
+      async.flushMicrotasks();
+      expect(state().online, isFalse);
+      expect(state().answered, isNull);
+      expect(state().requests, isEmpty);
+    }, location: location);
+  });
 
   test('several requests stay open at once (RF-C07)', () {
     run((async) {
@@ -241,7 +291,9 @@ void main() {
       driver().setOnline(true);
       async.flushMicrotasks();
       expect(state().position, fakeDriverPosition);
-      expect(container.read(onlineDriversProvider), [fakeDriverPosition]);
+      expect(container.read(onlineDriversProvider).map((d) => d.at), [
+        fakeDriverPosition,
+      ]);
       driver().setOnline(false);
       async.flushMicrotasks();
       expect(container.read(onlineDriversProvider), isEmpty);
@@ -276,14 +328,14 @@ void main() {
       ),
     );
     expect(find.textContaining('Mes de lanzamiento'), findsOneWidget);
-    await tester.tap(find.text('Conectarme'));
+    await tester.tap(find.byTooltip('Conectarme'));
     await tester.pumpAndSettle();
     // RF-C24: what the location is for, before Android asks.
     expect(find.text('Tu ubicación mientras estás en línea'), findsOneWidget);
     await tester.tap(find.text('Continuar'));
     await tester.pump();
     await tester.pump();
-    expect(find.text('En línea'), findsOneWidget);
+    expect(find.byTooltip('En línea'), findsOneWidget);
     expect(find.text('Esperando solicitudes'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 100));

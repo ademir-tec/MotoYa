@@ -161,10 +161,7 @@ void main() {
 
     testWidgets('refuses points outside Huamanga', (tester) async {
       await open(tester, const GeoPoint(-12.05, -77.04)); // Lima
-      expect(
-        find.text('Este punto está fuera de la zona de MotoYa'),
-        findsOneWidget,
-      );
+      expect(find.text('Este punto está fuera de Huamanga'), findsOneWidget);
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
     });

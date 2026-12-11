@@ -124,9 +124,12 @@ void main() {
       void Function(FakeAsync async) body, {
       FakeWalletService? wallet,
       DriverPositionFeed? feed,
+      FakeDriverTripService? using,
     }) {
       fakeAsync((async) {
-        service = FakeDriverTripService(random: math.Random(1), wallet: wallet);
+        service =
+            using ??
+            FakeDriverTripService(random: math.Random(1), wallet: wallet);
         container = ProviderContainer(
           overrides: [
             driverTripServiceProvider.overrideWithValue(service),
@@ -259,6 +262,50 @@ void main() {
         expect(wallet.current.movements.first.detail, 'Viaje a Mercado');
       }, wallet: wallet);
     });
+
+    test('a double tap on "Terminar viaje" finishes and charges once', () {
+      final wallet = FakeWalletService(
+        start: const DriverAccount(balance: 10, launchEndsAt: null),
+      );
+      final counting = _Counting(wallet);
+      run((async) {
+        async.elapse(const Duration(seconds: 2));
+        trip()
+          ..arrived()
+          ..arrived();
+        async.flushMicrotasks();
+        trip().enterPin(counting.debugPin);
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 2));
+        trip()
+          ..finish()
+          ..finish()
+          ..finish();
+        async.flushMicrotasks();
+        expect(counting.arrivals, 1);
+        expect(counting.finishes, 1);
+        expect(state().phase, DriverTripPhase.finished);
+        expect(wallet.current.balance, closeTo(8.93, 1e-9));
+      }, using: counting);
+    });
+
+    test('what the server refuses reaches the driver in its words', () {
+      final refusing = _Counting(null)..refuseArrival = true;
+      run((async) {
+        async.elapse(const Duration(seconds: 2));
+        trip().arrived();
+        async.flushMicrotasks();
+        expect(state().phase, DriverTripPhase.toPickup);
+        expect(state().notice, 'Todavía estás a 350 m del punto de recojo');
+        trip().clearNotice();
+        expect(state().notice, isNull);
+        // Tried again once the server agrees.
+        refusing.refuseArrival = false;
+        trip().arrived();
+        async.flushMicrotasks();
+        expect(state().phase, DriverTripPhase.waiting);
+      }, using: refusing);
+    });
   });
 }
 
@@ -268,4 +315,31 @@ class _StopsShort implements DriverPositionFeed {
   @override
   Stream<GeoPoint> follow(List<GeoPoint> path) =>
       Stream.value(path.last.offsetKm(0.06, 0));
+}
+
+/// Counts what reaches the server, and can refuse "Llegué" like it does.
+class _Counting extends FakeDriverTripService {
+  _Counting(FakeWalletService? wallet)
+    : super(random: math.Random(1), wallet: wallet);
+
+  var arrivals = 0;
+  var finishes = 0;
+  var refuseArrival = false;
+
+  @override
+  Future<bool> markArrived(GeoPoint position) async {
+    if (refuseArrival) {
+      throw const DriverTripFailure(
+        'Todavía estás a 350 m del punto de recojo',
+      );
+    }
+    arrivals++;
+    return super.markArrived(position);
+  }
+
+  @override
+  Future<TripClosing> finishTrip(GeoPoint position) {
+    finishes++;
+    return super.finishTrip(position);
+  }
 }
