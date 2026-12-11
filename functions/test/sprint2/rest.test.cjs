@@ -1,0 +1,12 @@
+const {createRestRouter}=require('../../lib/presentation/rest_router.js');
+const {ApplicationError}=require('../../lib/domain/errors.js');
+let actions,verify,route;
+beforeEach(()=>{actions=Object.fromEntries(['quote','request','offers','accept','sendOffer','arrived','start','finish'].map(n=>[n,jest.fn().mockResolvedValue({ok:true})]));verify=jest.fn().mockResolvedValue({uid:'ana',phone:'+51900000000'});route=createRestRouter(actions,verify);});
+const call=(path,method='POST',body={})=>route({path,method,body,authorization:'Bearer test'});
+test('rejects unauthenticated before any action',async()=>{expect((await route({method:'POST',path:'/api/v1/quotes'})).status).toBe(401);expect(actions.quote).not.toHaveBeenCalled();});
+test('rejects invalid or non-phone identity',async()=>{verify.mockRejectedValueOnce(Error('invalid'));expect((await call('/api/v1/quotes')).status).toBe(401);verify.mockResolvedValue({uid:'ana'});expect((await call('/api/v1/quotes')).status).toBe(401);});
+test.each([null,[],1,'json'])('requires JSON object %j',async body=>{expect((await call('/api/v1/quotes','POST',body)).status).toBe(400);});
+test.each([['/api/v1/quotes','POST','quote',201],['/api/v1/requests','POST','request',201],['/api/v1/requests/r1/offers','GET','offers',200],['/api/v1/requests/r1/offers','POST','sendOffer',200],['/api/v1/requests/r1/accept','POST','accept',200],['/api/v1/trips/t1/arrived','POST','arrived',200],['/api/v1/trips/t1/start','POST','start',200],['/api/v1/trips/t1/finish','POST','finish',200]])('routes %s %s',async(path,method,action,status)=>{expect((await call(path,method,{tripId:'tampered',requestId:'tampered'})).status).toBe(status);expect(actions[action]).toHaveBeenCalled();if(['arrived','start','finish'].includes(action))expect(actions[action].mock.calls[0][1].tripId).toBe('t1');});
+test('authenticated uid comes from verified token',async()=>{await call('/api/v1/quotes','POST',{uid:'owner'});expect(actions.quote.mock.calls[0][0]).toBe('ana');});
+test('unknown endpoint returns 404',async()=>{expect((await call('/api/v1/unknown')).status).toBe(404);});
+test('maps known errors and hides unexpected exceptions',async()=>{actions.quote.mockRejectedValueOnce(new ApplicationError('permission-denied','Denied'));expect((await call('/api/v1/quotes')).status).toBe(403);actions.quote.mockRejectedValueOnce(Error('secret'));expect(await call('/api/v1/quotes')).toEqual({status:500,body:{error:{code:'internal',message:'No se pudo completar la operación'}}});});

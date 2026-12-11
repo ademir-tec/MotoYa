@@ -1,0 +1,1 @@
+enum ModuleSuggestionsScreenBox { fresh, read }

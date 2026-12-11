@@ -10,6 +10,8 @@ functions/lib/
 .firebase/
 firebase-debug.log
 firestore-debug.log
+database-debug.log
+pubsub-debug.log
 ui-debug.log
 
 # Secretos: nunca subir
@@ -37,3 +39,10 @@ Thumbs.db
 
 # APK de prueba para el celular (se regenera con cada actualización)
 apk/
+# Mercado Pago credentials for the emulators (functions/.secret.local)
+**/.secret.local
+
+# Local review clones, generated build reports and temporary artifacts
+.codex-work/
+functions/coverage/
+.firebase-e2e-*.json

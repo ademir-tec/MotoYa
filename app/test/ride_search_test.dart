@@ -5,6 +5,21 @@ import 'package:motoya/features/places/place.dart';
 import 'package:motoya/features/ride/offer_service.dart';
 import 'package:motoya/features/ride/ride_search_controller.dart';
 
+/// Keeps what the passenger's phone sends to the server.
+class _RecordingOffers extends FakeOfferService {
+  _RecordingOffers() : super(speed: 50);
+
+  RideRequest? sent;
+  var requests = 0;
+
+  @override
+  Stream<DriverOffer> request(RideRequest request) {
+    sent = request;
+    requests++;
+    return super.request(request);
+  }
+}
+
 void main() {
   late ProviderContainer container;
 
@@ -33,6 +48,49 @@ void main() {
     offer: 10,
     payment: PaymentMethod.yape,
   );
+
+  test('drivers get the exact address, never "Casa"', () {
+    final offers = _RecordingOffers();
+    final c = ProviderContainer(
+      overrides: [offerServiceProvider.overrideWithValue(offers)],
+    );
+    addTearDown(c.dispose);
+    c
+        .read(rideSearchProvider.notifier)
+        .start(
+          RideDraft(
+            pickupName: draft.pickupName,
+            destinationName: 'Casa',
+            destinationAddress: 'Jirón Bellido 541 · Cercado',
+            pickup: draft.pickup,
+            destination: draft.destination,
+            route: draft.route,
+            distanceKm: draft.distanceKm,
+            minutes: draft.minutes,
+            recommended: draft.recommended,
+            offer: draft.offer,
+            payment: draft.payment,
+          ),
+        );
+    expect(offers.sent!.pickupName, 'Plaza Mayor');
+    expect(offers.sent!.destinationName, 'Jirón Bellido 541 · Cercado');
+    // The passenger's own screens keep "Casa".
+    expect(c.read(rideSearchProvider).draft!.destinationName, 'Casa');
+    c.read(rideSearchProvider.notifier).cancel();
+  });
+
+  test('a double tap on "Buscar moto" asks once', () {
+    final offers = _RecordingOffers();
+    final c = ProviderContainer(
+      overrides: [offerServiceProvider.overrideWithValue(offers)],
+    );
+    addTearDown(c.dispose);
+    c.read(rideSearchProvider.notifier)
+      ..start(draft)
+      ..start(draft);
+    expect(offers.requests, 1);
+    c.read(rideSearchProvider.notifier).cancel();
+  });
 
   Future<void> waitForOffers() =>
       Future.delayed(const Duration(milliseconds: 400));
@@ -81,7 +139,7 @@ void main() {
     () async {
       controller().start(draft);
       await waitForOffers();
-      controller().accept('d2');
+      await controller().accept('d2');
 
       expect(state().status, SearchStatus.assigned);
       expect(state().accepted!.driver.id, 'd2');

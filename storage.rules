@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Deny by default. Nothing here is ever public or readable from a phone
+// or the panel: support sees photos through the driverDocument and
+// topUpScreenshot functions, which record every view (section 11.2).
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // A photo taken by the app: an image of at most 5 MB.
+    function isPhoto() {
+      return request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Each driver uploads only into their own folder (RF-C01 to RF-C03)
+    // and cannot read anyone's, not even their own after sending.
+    match /drivers/{uid}/{file} {
+      allow create, update: if request.auth != null && request.auth.uid == uid && isPhoto();
+    }
+
+    // RF-C25: the photos of a change (new motorbike, SOAT, licence), each
+    // request in its own folder so the approved ones are never replaced
+    // before support decides.
+    match /drivers/{uid}/changes/{requestId}/{file} {
+      allow create: if request.auth != null && request.auth.uid == uid && isPhoto();
+    }
+
+    // Payment screenshots of top-ups (RF-C10).
+    match /topUps/{uid}/{file} {
+      allow create: if request.auth != null && request.auth.uid == uid && isPhoto();
+    }
+  }
+}

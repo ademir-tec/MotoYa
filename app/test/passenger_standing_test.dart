@@ -85,6 +85,7 @@ void main() {
       async.elapse(const Duration(seconds: 9));
       expect(container.read(tripProvider).phase, TripPhase.waiting);
       trip.cancel();
+      async.flushMicrotasks();
       final record = container.read(tripHistoryProvider).single;
       expect(record.outcome, TripOutcome.cancelledLate);
       expect(record.amount, 0);
@@ -97,11 +98,7 @@ void main() {
   testWidgets('a suspended passenger cannot ask for rides', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          passengerStandingProvider.overrideWithValue(
-            const PassengerStanding(activeWarnings: 3, suspended: true),
-          ),
-        ],
+        overrides: [passengerStandingProvider.overrideWith(_Suspended.new)],
         child: MaterialApp(
           theme: AppTheme.light(),
           home: const PassengerHomeScreen(),
@@ -111,4 +108,11 @@ void main() {
     expect(find.text('Tu cuenta está suspendida'), findsOneWidget);
     expect(find.text('Escribir a soporte'), findsOneWidget);
   });
+}
+
+/// The server says the account is suspended.
+class _Suspended extends PassengerStandingController {
+  @override
+  PassengerStanding build() =>
+      const PassengerStanding(activeWarnings: 3, suspended: true);
 }

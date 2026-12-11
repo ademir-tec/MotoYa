@@ -1,0 +1,29 @@
+const {MemoryStore}=require('./memory_store.cjs');
+const {createQuoteFor,quoteTtlMs}=require('../../lib/application/quotes.js');
+const {createQuotedRequestFor}=require('../../lib/application/trips.js');
+const pickup={lat:-13.1588,lng:-74.2243,name:'Plaza'};
+const destination={lat:-13.1497,lng:-74.2135,name:'Terminal'};
+const now=Date.UTC(2026,10,26,15);
+let db,routing;
+beforeEach(async()=>{db=new MemoryStore();await db.doc('users/ana').set({status:'active',name:'Ana'});routing={route:jest.fn().mockResolvedValue({distanceKm:2.1,durationSeconds:420,geometry:'encoded',provider:'test'})};});
+const quote=()=>createQuoteFor(db,routing,'ana',{pickup,destination,km:0.01,recommended:0.01},now);
+
+test('quote quota rejects the eleventh request and resets next minute',async()=>{for(let i=0;i<10;i++)await quote();await expect(quote()).rejects.toMatchObject({code:'resource-exhausted'});expect(routing.route).toHaveBeenCalledTimes(10);await expect(createQuoteFor(db,routing,'ana',{pickup,destination},now+60_000)).resolves.toHaveProperty('quoteId');});
+test('server route determines distance and fare, never client km',async()=>{const q=await quote();expect(q.distanceKm).toBe(2.1);expect(q.recommended).toBe(4.5);expect(routing.route).toHaveBeenCalledTimes(1);const saved=await db.doc('quotes/'+q.quoteId).get();expect(saved.get('passengerId')).toBe('ana');expect(saved.get('expiresAt').toMillis()).toBe(now+quoteTtlMs);});
+test('rejects missing profile before contacting provider',async()=>{await expect(createQuoteFor(db,routing,'nobody',{pickup,destination},now)).rejects.toMatchObject({code:'failed-precondition'});expect(routing.route).not.toHaveBeenCalled();});
+test('rejects suspended user',async()=>{await db.doc('users/ana').update({status:'suspended'});await expect(quote()).rejects.toMatchObject({code:'permission-denied'});});
+test.each([null,{}, {lat:NaN,lng:0},{lat:0,lng:0}])('invalid or outside points %j',async p=>{await expect(createQuoteFor(db,routing,'ana',{pickup:p,destination},now)).rejects.toBeDefined();});
+test('rejects identical points',async()=>{await expect(createQuoteFor(db,routing,'ana',{pickup,destination:pickup},now)).rejects.toMatchObject({code:'invalid-argument'});});
+test.each([NaN,0,0.1,1000])('rejects invalid route distance %s',async km=>{routing.route.mockResolvedValue({distanceKm:km,durationSeconds:420,geometry:'x',provider:'test'});await expect(quote()).rejects.toMatchObject({code:'unavailable'});});
+test('provider failure does not create a quote',async()=>{routing.route.mockRejectedValue(Error('down'));await expect(quote()).rejects.toThrow('down');expect([...db.records.keys()].filter(x=>x.startsWith('quotes/'))).toHaveLength(0);});
+test('client cannot create request without quoteId',async()=>{await expect(createQuotedRequestFor(db,'ana',{pickup,destination,km:2.1,offer:4.5,payment:'cash'},now)).rejects.toMatchObject({code:'invalid-argument'});});
+test('tampered fields are ignored; quote consumed atomically',async()=>{const q=await quote();const r=await createQuotedRequestFor(db,'ana',{quoteId:q.quoteId,km:0.01,pickup:{lat:0,lng:0},recommended:0.01,offer:4.5,payment:'cash'},now);const saved=await db.doc('requests/'+r.requestId).get();expect(saved.get('km')).toBe(2.1);expect(saved.get('pickup')).toMatchObject(pickup);expect(saved.get('recommended')).toBe(4.5);expect((await db.doc('quotes/'+q.quoteId).get()).get('status')).toBe('consumed');});
+test('another user cannot use a quote',async()=>{const q=await quote();await expect(createQuotedRequestFor(db,'bea',{quoteId:q.quoteId,offer:4.5,payment:'cash'},now)).rejects.toMatchObject({code:'not-found'});});
+test('expired quote cannot be used',async()=>{const q=await quote();await expect(createQuotedRequestFor(db,'ana',{quoteId:q.quoteId,offer:4.5,payment:'cash'},now+quoteTtlMs)).rejects.toMatchObject({code:'deadline-exceeded'});});
+test('invalid offer leaves quote available',async()=>{const q=await quote();await expect(createQuotedRequestFor(db,'ana',{quoteId:q.quoteId,offer:0.01,payment:'cash'},now)).rejects.toMatchObject({code:'invalid-argument'});expect((await db.doc('quotes/'+q.quoteId).get()).get('status')).toBe('available');});
+test('concurrent reuse creates one request in test double',async()=>{const q=await quote();const results=await Promise.allSettled([1,2].map(()=>createQuotedRequestFor(db,'ana',{quoteId:q.quoteId,offer:4.5,payment:'cash'},now)));expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1);expect([...db.records.keys()].filter(k=>k.startsWith('requests/'))).toHaveLength(1);});
+test('rejects invalid payment and missing quote',async()=>{await expect(createQuotedRequestFor(db,'ana',{quoteId:'missing'},now)).rejects.toMatchObject({code:'not-found'});const q=await quote();await expect(createQuotedRequestFor(db,'ana',{quoteId:q.quoteId,offer:4.5,payment:'invalid'},now)).rejects.toMatchObject({code:'invalid-argument'});});
+
+test('a valid server street detour is not rejected by the legacy client bound',async()=>{routing.route.mockResolvedValue({distanceKm:8,durationSeconds:1200,geometry:'encoded',provider:'test'});const q=await quote();const request=await createQuotedRequestFor(db,'ana',{quoteId:q.quoteId,offer:q.recommended,payment:'cash'},now);expect((await db.doc('requests/'+request.requestId).get()).get('km')).toBe(8);});
+
+test('quote limits stay fixed when pricing changes before sending and updating an offer',async()=>{const {updateRideOfferFor}=require('../../lib/application/trips.js');const q=await quote();await db.doc('config/pricing').set({minFare:20,pricePerKm:10});const request=await createQuotedRequestFor(db,'ana',{quoteId:q.quoteId,offer:q.recommended,payment:'cash'},now);expect(request.recommended).toBe(q.recommended);await expect(updateRideOfferFor(db,'ana',{requestId:request.requestId,offer:q.min},now)).resolves.toMatchObject({offer:q.min});});

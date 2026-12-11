@@ -83,6 +83,7 @@ void main() {
       final trip = container.read(tripProvider.notifier)..start(sampleTrip);
       async.elapse(const Duration(seconds: 9));
       trip.cancel();
+      async.flushMicrotasks();
       final record = container.read(tripHistoryProvider).single;
       expect(record.outcome, TripOutcome.cancelledLate);
       expect(record.amount, 0);
