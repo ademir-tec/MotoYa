@@ -1,0 +1,242 @@
+{
+  "recordedAt": "2026-12-11T15:07:56.0028555Z",
+  "repositories": [
+    {
+      "publicApiAccessible": false,
+      "repository": "https://github.com/ademir-tec/MotoYa",
+      "status": 404
+    },
+    {
+      "runs": [
+        {
+          "name": "Web - compilacion y despliegue Pages",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/48809623612",
+          "head_sha": "237c616584658ad8df0c54704d50a2b6536af9ec",
+          "created_at": "2026-12-11T15:05:54Z"
+        },
+        {
+          "name": "Web - compilacion y despliegue Pages",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/48809311855",
+          "head_sha": "a83fe6d9f90ee0d60b7aee3a0249f6216646dace",
+          "created_at": "2026-12-11T15:04:16Z"
+        },
+        {
+          "name": "Web - compilacion y despliegue Pages",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/48808930628",
+          "head_sha": "a83fe6d9f90ee0d60b7aee3a0249f6216646dace",
+          "created_at": "2026-12-11T15:02:16Z"
+        },
+        {
+          "name": "06 - Carga k6 - 2000 usuarios - main",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47275705991",
+          "head_sha": "2fc6640a305c7b48b46219f03fd58a41fd20b53c",
+          "created_at": "2026-12-04T05:41:19Z"
+        },
+        {
+          "name": "01 - Compilacion TypeScript - main",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47275531482",
+          "head_sha": "2fc6640a305c7b48b46219f03fd58a41fd20b53c",
+          "created_at": "2026-12-04T05:39:56Z"
+        },
+        {
+          "name": "02 - Jest - reglas del negocio - main",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47275531456",
+          "head_sha": "2fc6640a305c7b48b46219f03fd58a41fd20b53c",
+          "created_at": "2026-12-04T05:39:56Z"
+        },
+        {
+          "name": "04 - Pruebas unitarias previas - main",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47275531447",
+          "head_sha": "2fc6640a305c7b48b46219f03fd58a41fd20b53c",
+          "created_at": "2026-12-04T05:39:56Z"
+        },
+        {
+          "name": "05 - Integracion y concurrencia - main",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47275531362",
+          "head_sha": "2fc6640a305c7b48b46219f03fd58a41fd20b53c",
+          "created_at": "2026-12-04T05:39:56Z"
+        },
+        {
+          "name": "03 - Cobertura del backend - main",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47275531325",
+          "head_sha": "2fc6640a305c7b48b46219f03fd58a41fd20b53c",
+          "created_at": "2026-12-04T05:39:56Z"
+        },
+        {
+          "name": "06 - Carga k6 - 2000 usuarios - main",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47271936832",
+          "head_sha": "3b3be0097d5434b6a56fe1ee93e25a5e91f29dd0",
+          "created_at": "2026-12-04T05:10:51Z"
+        },
+        {
+          "name": "05 - Integracion y concurrencia - main",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47271497070",
+          "head_sha": "107eaa6e8cd86101683ef7829aacbe29e1675d8b",
+          "created_at": "2026-12-04T05:07:20Z"
+        },
+        {
+          "name": "04 - Pruebas unitarias previas - main",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47271497038",
+          "head_sha": "107eaa6e8cd86101683ef7829aacbe29e1675d8b",
+          "created_at": "2026-12-04T05:07:20Z"
+        },
+        {
+          "name": "03 - Cobertura del backend - main",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47271496992",
+          "head_sha": "107eaa6e8cd86101683ef7829aacbe29e1675d8b",
+          "created_at": "2026-12-04T05:07:20Z"
+        },
+        {
+          "name": "02 - Jest - reglas del negocio - main",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47271496916",
+          "head_sha": "107eaa6e8cd86101683ef7829aacbe29e1675d8b",
+          "created_at": "2026-12-04T05:07:20Z"
+        },
+        {
+          "name": "01 - Compilacion TypeScript - main",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/47271496885",
+          "head_sha": "107eaa6e8cd86101683ef7829aacbe29e1675d8b",
+          "created_at": "2026-12-04T05:07:20Z"
+        },
+        {
+          "name": "MotoYa - Sprint 02",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ademir-tec/Sprint01-MotoYa/actions/runs/46060101716",
+          "head_sha": "cfb7d4cdedb4e5e2347dccec90e8306259c0e371",
+          "created_at": "2026-11-27T19:55:52Z"
+        }
+      ],
+      "repository": "https://github.com/ademir-tec/Sprint01-MotoYa"
+    }
+  ],
+  "web": {
+    "url": "https://ademir-tec.github.io/Sprint01-MotoYa/",
+    "status": 200,
+    "dns": [
+      {
+        "Name": "ademir-tec.github.io",
+        "Type": 1,
+        "IPAddress": "185.199.111.153",
+        "NameHost": null
+      },
+      {
+        "Name": "ademir-tec.github.io",
+        "Type": 1,
+        "IPAddress": "185.199.108.153",
+        "NameHost": null
+      },
+      {
+        "Name": "ademir-tec.github.io",
+        "Type": 1,
+        "IPAddress": "185.199.110.153",
+        "NameHost": null
+      },
+      {
+        "Name": "ademir-tec.github.io",
+        "Type": 1,
+        "IPAddress": "185.199.109.153",
+        "NameHost": null
+      }
+    ],
+    "title": "MotoYa — Ayacucho. A tu ritmo.",
+    "headers": {
+      "Connection": [
+        "keep-alive"
+      ],
+      "Server": [
+        "GitHub.com"
+      ],
+      "Access-Control-Allow-Origin": [
+        "*"
+      ],
+      "Strict-Transport-Security": [
+        "max-age=31556952"
+      ],
+      "ETag": [
+        "W/\"6b1c1169-316f\""
+      ],
+      "Cache-Control": [
+        "max-age=600"
+      ],
+      "x-proxy-cache": [
+        "MISS"
+      ],
+      "X-GitHub-Request-Id": [
+        "F51A:259CF8:C06ADD:D76EF1:6B1C11C9"
+      ],
+      "x-github-edge-region": [
+        "iad"
+      ],
+      "Accept-Ranges": [
+        "bytes"
+      ],
+      "Age": [
+        "0"
+      ],
+      "Date": [
+        "Fri, 11 Dec 2026 15:07:54 GMT"
+      ],
+      "Via": [
+        "1.1 varnish"
+      ],
+      "X-Served-By": [
+        "cache-lim-spjc1280026-LIM"
+      ],
+      "X-Cache": [
+        "MISS"
+      ],
+      "X-Cache-Hits": [
+        "0"
+      ],
+      "X-Timer": [
+        "S1797001674.318798,VS0,VE120"
+      ],
+      "Vary": [
+        "Accept-Encoding"
+      ],
+      "X-Fastly-Request-ID": [
+        "8f2716304328caefa63214ad3aa9d97471ec0a19"
+      ],
+      "Content-Type": [
+        "text/html; charset=utf-8"
+      ],
+      "Last-Modified": [
+        "Fri, 11 Dec 2026 15:06:17 GMT"
+      ],
+      "Expires": [
+        "Fri, 11 Dec 2026 15:17:54 GMT"
+      ]
+    }
+  }
+}

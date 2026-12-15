@@ -1,0 +1,72 @@
+{
+  "url": "https://motoya-509701-panel-final.web.app/",
+  "recordedAt": "2026-12-11T16:04:22.1671628Z",
+  "status": 200,
+  "dns": [
+    {
+      "Name": "motoya-509701-panel-final.web.app",
+      "Type": 1,
+      "IPAddress": "199.36.158.100",
+      "NameHost": null
+    }
+  ],
+  "headers": {
+    "Connection": [
+      "keep-alive"
+    ],
+    "Cache-Control": [
+      "no-cache"
+    ],
+    "Content-Security-Policy": [
+      "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.run.app https://www.gstatic.com https://fonts.gstatic.com https://www.google.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com https://*.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    ],
+    "ETag": [
+      "\"29687fbc7217134f1bbd5c373df813c60c79070af6d517c1999da6b2056821d5-br\""
+    ],
+    "Strict-Transport-Security": [
+      "max-age=31556926; includeSubDomains; preload"
+    ],
+    "X-Content-Type-Options": [
+      "nosniff"
+    ],
+    "X-Frame-Options": [
+      "DENY"
+    ],
+    "X-Robots-Tag": [
+      "noindex, nofollow"
+    ],
+    "Accept-Ranges": [
+      "bytes"
+    ],
+    "Date": [
+      "Fri, 11 Dec 2026 16:04:18 GMT"
+    ],
+    "X-Served-By": [
+      "cache-lim-spjc1280024-LIM"
+    ],
+    "X-Cache": [
+      "MISS"
+    ],
+    "X-Cache-Hits": [
+      "0"
+    ],
+    "X-Timer": [
+      "S1797005059.501979,VS0,VE253"
+    ],
+    "Vary": [
+      "x-fh-requested-host",
+      "accept-encoding"
+    ],
+    "Alt-Svc": [
+      "h3=\":443\"",
+      "h3-29=\":443\"",
+      "h3-27=\":443\""
+    ],
+    "Content-Type": [
+      "text/html; charset=utf-8"
+    ],
+    "Last-Modified": [
+      "Fri, 11 Dec 2026 16:01:30 GMT"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+00:00 +0: loading <repo>/app/test/final_journey_test.dart
+00:00 +0: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:02 +1: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:03 +2: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:05 +3: <repo>/app/test/final_journey_test.dart: passenger journey at width 412.0: destination to review
+00:07 +4: All tests passed!

@@ -1,0 +1,16 @@
+{
+  "recordedAt": "2026-12-11T16:08:17.059286+00:00",
+  "scope": "Local reviewed files; hashes identify content independently of older GitHub commits",
+  "files": {
+    "functions/tools/run-e2e.cjs": "5dba9abb70c7a1a6e77210e82387e93305828421668b2f03390e138a939d927b",
+    "functions/src/infrastructure/http_routing.ts": "83b97513351b1d19779ab944608e4bc6a7f9235e766d0f4c404adc131087546d",
+    "functions/src/infrastructure/notifications.ts": "b3e3b426e91527fb4bfef7ec9f4432122889d52851d85114794509c36a096f40",
+    "app/test/final_journey_test.dart": "774798a662467152b6d58fc9556a3ac9f27e6286a6ab939f9f8e5e25eecbaf7c",
+    "firestore.indexes.json": "7eaab41b0b5095b6fca9e215583c5322b853419a8490cb9040f865b39e64ebad",
+    ".github/workflows/final-web.yml": "7b678839617b33883e061ed71ab1e5f13736cb9f121b7920cd3a24fdacc14ce5",
+    "website/src/styles.css": "8efd6c8b6479315ff79c1e8e0137d84a5a1809730d13d4616004ab7d67e7b582",
+    "admin/tool/prepare_ci.dart": "b0671cf9585fec29181f2ad27237da9e78dc264ae10b0068caeab8aac2ad60ba",
+    "firebase.panel.json": "e6f3f87a724ba946df3b5b0af32fa1c35576384e8cefe115a017142ac9a0585f",
+    ".github/workflows/sprint2.yml": "0c8161d1025f37f5c11c3c8892d4f924a1876b9c4087274f7fa8c62f0807c0bf"
+  }
+}

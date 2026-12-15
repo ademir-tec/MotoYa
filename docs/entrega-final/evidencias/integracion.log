@@ -1,0 +1,188 @@
+
+> test:integration
+> npm run build && node tools/run-integration.cjs
+
+
+> build
+> tsc
+
+i  emulators: Starting emulators: auth, functions, firestore
+i  emulators: Detected demo project ID "demo-motoya", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  functions: Watching "<repo>\functions" for Cloud Functions...
+!  functions: Your requested "node" version "22" doesn't match your global version "24". Using node@24 from host.
+i  functions: Loaded environment variables from functions\.env.local
+Serving at port 8557
+
++  functions: Loaded functions definitions from source: createRideQuote, api, checkUsername, saveProfile, deleteAccount, sendFeedback, submitDriverApplication, resubmitDriverDocuments, topUpWithYape, mercadoPagoWebhook, requestTopUp, requestDriverChange, createRideRequest, updateRideOffer, cancelRideRequest, acceptRideOffer, sendRideOffer, markArrived, startTrip, finishTrip, markNoShow, cancelTrip, sendSos, reviewTrip, registerPushToken, notifyTripChange, notifyTripMessage, mfaStart, mfaVerify, logExport, bootstrapOwner, createStaff, setStaffActive, reviewDriver, reviewDriverChange, driverDocument, reviewTopUp, topUpScreenshot, setAccountStatus, adjustBalance, revealPhone, updatePricing, updateCase, addCaseNote, markSuggestionRead, setReviewHidden, revealDriverIdentity, addExpense, deleteExpense, markAlertsSeen.
++  functions[southamerica-west1-createRideQuote]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/createRideQuote).
++  functions[southamerica-west1-api]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/api).
++  functions[southamerica-west1-checkUsername]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/checkUsername).
++  functions[southamerica-west1-saveProfile]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/saveProfile).
++  functions[southamerica-west1-deleteAccount]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/deleteAccount).
++  functions[southamerica-west1-sendFeedback]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/sendFeedback).
++  functions[southamerica-west1-submitDriverApplication]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/submitDriverApplication).
++  functions[southamerica-west1-resubmitDriverDocuments]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/resubmitDriverDocuments).
++  functions[southamerica-west1-topUpWithYape]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/topUpWithYape).
++  functions[southamerica-west1-mercadoPagoWebhook]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/mercadoPagoWebhook).
++  functions[southamerica-west1-requestTopUp]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/requestTopUp).
++  functions[southamerica-west1-requestDriverChange]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/requestDriverChange).
++  functions[southamerica-west1-createRideRequest]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/createRideRequest).
++  functions[southamerica-west1-updateRideOffer]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/updateRideOffer).
++  functions[southamerica-west1-cancelRideRequest]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/cancelRideRequest).
++  functions[southamerica-west1-acceptRideOffer]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/acceptRideOffer).
++  functions[southamerica-west1-sendRideOffer]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/sendRideOffer).
++  functions[southamerica-west1-markArrived]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/markArrived).
++  functions[southamerica-west1-startTrip]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/startTrip).
++  functions[southamerica-west1-finishTrip]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/finishTrip).
++  functions[southamerica-west1-markNoShow]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/markNoShow).
++  functions[southamerica-west1-cancelTrip]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/cancelTrip).
++  functions[southamerica-west1-sendSos]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/sendSos).
++  functions[southamerica-west1-reviewTrip]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/reviewTrip).
++  functions[southamerica-west1-registerPushToken]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/registerPushToken).
++  functions[southamerica-west1-notifyTripChange]: firestore function initialized.
++  functions[southamerica-west1-notifyTripMessage]: firestore function initialized.
++  functions[southamerica-west1-mfaStart]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/mfaStart).
++  functions[southamerica-west1-mfaVerify]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/mfaVerify).
++  functions[southamerica-west1-logExport]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/logExport).
++  functions[southamerica-west1-bootstrapOwner]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/bootstrapOwner).
++  functions[southamerica-west1-createStaff]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/createStaff).
++  functions[southamerica-west1-setStaffActive]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/setStaffActive).
++  functions[southamerica-west1-reviewDriver]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/reviewDriver).
++  functions[southamerica-west1-reviewDriverChange]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/reviewDriverChange).
++  functions[southamerica-west1-driverDocument]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/driverDocument).
++  functions[southamerica-west1-reviewTopUp]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/reviewTopUp).
++  functions[southamerica-west1-topUpScreenshot]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/topUpScreenshot).
++  functions[southamerica-west1-setAccountStatus]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/setAccountStatus).
++  functions[southamerica-west1-adjustBalance]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/adjustBalance).
++  functions[southamerica-west1-revealPhone]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/revealPhone).
++  functions[southamerica-west1-updatePricing]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/updatePricing).
++  functions[southamerica-west1-updateCase]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/updateCase).
++  functions[southamerica-west1-addCaseNote]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/addCaseNote).
++  functions[southamerica-west1-markSuggestionRead]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/markSuggestionRead).
++  functions[southamerica-west1-setReviewHidden]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/setReviewHidden).
++  functions[southamerica-west1-revealDriverIdentity]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/revealDriverIdentity).
++  functions[southamerica-west1-addExpense]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/addExpense).
++  functions[southamerica-west1-deleteExpense]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/deleteExpense).
++  functions[southamerica-west1-markAlertsSeen]: http function initialized (http://127.0.0.1:5001/demo-motoya/southamerica-west1/markAlertsSeen).
+i  Running script: node --test --test-concurrency=1 test/integration/http.test.cjs
+i  functions: Loaded environment variables from functions\.env.local
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 11.0052ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 16.5704ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 3.1931ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 3.1498ms
+✔ Swagger and OpenAPI are served by the real HTTP function (9273.1145ms)
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 58.1593ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 6.7427ms
+✔ HTTP requires verified identity (87.5227ms)
+[2026-12-14T23:37:02.329Z]  @firebase/firestore: Firestore (12.19.0): GrpcConnection RPC 'Write' stream 0x8cad5d51 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+✔ real Firestore rules deny direct quote writes and reads (572.741ms)
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 885.7563ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 40.0113ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Loaded environment variables from functions\.env.local
+i  functions: Finished "southamerica-west1-api" in 204.9235ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 36.4083ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 90.8516ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 185.1862ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Loaded environment variables from functions\.env.local
+i  functions: Loaded environment variables from functions\.env.local
+i  functions: Loaded environment variables from functions\.env.local
+i  functions: Finished "southamerica-west1-api" in 137.4341ms
+i  functions: Finished "southamerica-west1-api" in 733.2063ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 68.0279ms
+i  functions: Finished "southamerica-west1-api" in 76.8094ms
+i  functions: Finished "southamerica-west1-api" in 784.5493ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 59.5737ms
+i  functions: Finished "southamerica-west1-api" in 55.7791ms
+i  functions: Finished "southamerica-west1-api" in 73.5027ms
+i  functions: Finished "southamerica-west1-api" in 782.2783ms
+i  functions: Finished "southamerica-west1-api" in 815.0901ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 81.5629ms
+i  functions: Finished "southamerica-west1-api" in 65.4613ms
+i  functions: Finished "southamerica-west1-api" in 90.2255ms
+i  functions: Finished "southamerica-west1-api" in 86.0214ms
+i  functions: Finished "southamerica-west1-api" in 72.9925ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 82.8053ms
+i  functions: Finished "southamerica-west1-api" in 76.2261ms
+i  functions: Finished "southamerica-west1-api" in 72.0252ms
+i  functions: Finished "southamerica-west1-api" in 85.7879ms
+i  functions: Finished "southamerica-west1-api" in 77.5906ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 51.4553ms
+i  functions: Finished "southamerica-west1-api" in 66.5836ms
+i  functions: Finished "southamerica-west1-api" in 49.643ms
+i  functions: Finished "southamerica-west1-api" in 64.3834ms
+i  functions: Finished "southamerica-west1-api" in 63.6585ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 17.4185ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 100.1284ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 98.1769ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 89.8264ms
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Loaded environment variables from functions\.env.local
+i  functions: Beginning execution of "southamerica-west1-api"
+i  functions: Finished "southamerica-west1-api" in 191.5184ms
+i  functions: Finished "southamerica-west1-api" in 182.7237ms
+✔ REST trip: server quote, ownership, concurrent request and finish, single debit (20780.4014ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32785.8239
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  functions: Stopping Functions Emulator
+i  functions: Waiting for all functions to finish...
+i  functions: Beginning execution of "southamerica-west1-notifyTripChange"
+i  functions: Finished "southamerica-west1-notifyTripChange" in 806.3586ms
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  auth: Stopping Authentication Emulator
+i  eventarc: Stopping Eventarc Emulator
+i  tasks: Stopping Cloud Tasks Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

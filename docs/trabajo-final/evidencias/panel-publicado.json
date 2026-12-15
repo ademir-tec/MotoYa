@@ -1,0 +1,22 @@
+{
+  "recordedAt": "2026-12-11T16:04:21.361Z",
+  "url": "https://motoya-509701-panel-final.web.app",
+  "scope": "Unauthenticated login only; no credentials entered and no administration operations performed",
+  "passed": true,
+  "results": [
+    {
+      "fields": 2,
+      "text": "MotoYa\nPanel de soporte\nSolo para el equipo de MotoYa\nMostrar\nIngresar\nOlvidé mi contraseña\nLa sesión se cierra tras 15 minutos sin uso.",
+      "width": 390,
+      "scrollWidth": 390,
+      "errors": []
+    },
+    {
+      "fields": 2,
+      "text": "MotoYa\nPanel de soporte\nSolo para el equipo de MotoYa\nMostrar\nIngresar\nOlvidé mi contraseña\nLa sesión se cierra tras 15 minutos sin uso.",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "errors": []
+    }
+  ]
+}

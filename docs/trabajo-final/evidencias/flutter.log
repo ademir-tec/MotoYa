@@ -1,0 +1,237 @@
+00:00 +0: loading <repo>/app/test/account_deletion_regression_test.dart
+00:00 +0: <repo>/app/test/account_deletion_regression_test.dart: real identity uses real account deletion even with simulated trips
+00:00 +1: <repo>/app/test/account_deletion_regression_test.dart: offline exhibition uses simulated account actions
+00:00 +2: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:00 +3: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:00 +4: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:00 +5: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:00 +6: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +7: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +8: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +9: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +10: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +11: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +12: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +13: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +14: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +15: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +16: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +17: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +18: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +19: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +20: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +21: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +22: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +23: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +24: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +25: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +26: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +27: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +28: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +29: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:01 +30: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +31: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +32: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +33: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +34: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +35: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +36: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +37: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +38: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +39: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +40: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +41: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +42: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +43: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +44: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +45: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +46: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +47: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +48: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +49: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +50: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:03 +51: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +52: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +53: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +54: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +55: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +56: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +57: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +58: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +59: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +60: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +61: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +62: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +63: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +64: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +65: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +66: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:03 +67: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:04 +68: <repo>/app/test/driver_profile_test.dart: the driver profile fits a phone and adds up earnings
+00:04 +69: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +70: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +71: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +72: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +73: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +74: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +75: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +76: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +77: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +78: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +79: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +80: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +80: <repo>/app/test/location_test.dart: pickup from GPS (RF-P03) without an address it says how far the closest known place is
+Geocoding failed (_BrokenGeocoding): Exception: offline
+00:04 +81: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +82: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:04 +83: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +84: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +85: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +86: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +87: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +88: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +89: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +90: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +91: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +92: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +93: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +94: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +95: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +96: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +97: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +97: <repo>/app/test/map_pick_test.dart: address from Photon without internet it names the closest known place
+Geocoding failed (PhotonGeocodingService): HTTP 503
+00:05 +98: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:06 +99: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:06 +100: <repo>/app/test/driver_registration_test.dart: send, fix what support observed and get approved
+00:06 +101: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:06 +102: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:06 +103: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:06 +104: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:06 +105: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:06 +106: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:07 +107: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:07 +108: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:07 +109: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:07 +110: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:07 +111: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:07 +112: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:07 +113: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:07 +114: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:07 +115: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +116: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +117: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +118: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +119: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +120: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +121: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +122: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +123: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +124: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +125: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +126: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +127: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +128: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:08 +129: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:09 +130: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:09 +131: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:09 +132: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:09 +133: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:09 +134: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:09 +135: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:09 +136: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:10 +137: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:10 +138: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:10 +139: <repo>/app/test/place_search_test.dart: typing finds addresses; outside Huamanga is refused
+00:10 +140: <repo>/app/test/place_search_test.dart: typing finds addresses; outside Huamanga is refused
+00:10 +141: <repo>/app/test/place_search_test.dart: typing finds addresses; outside Huamanga is refused
+00:10 +142: <repo>/app/test/place_search_test.dart: typing finds addresses; outside Huamanga is refused
+00:10 +143: <repo>/app/test/place_search_test.dart: typing finds addresses; outside Huamanga is refused
+00:10 +144: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+00:10 +145: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+00:10 +146: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+00:10 +147: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+00:10 +148: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+00:10 +149: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+00:10 +150: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+00:10 +151: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+00:10 +152: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+00:11 +153: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+00:11 +154: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+00:11 +155: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+
+Warning: A call to tap() with finder "Found 1 widget with text "Me dio casco": [
+  Text("Me dio casco", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery, _ScrollableScope]),
+]" derived an Offset (Offset(205.7, 896.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#b8039 relayoutBoundary=up18
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#44476(TextSpan(debugLabel: (((((blackMountainView labelLarge).apply).copyWith).copyWith).copyWith).copyWith, inherit: true, color: Color(alpha: 1.0000, red: 0.8510, green: 0.2824, blue: 0.0588, colorSpace: ColorSpace.sRGB), family: Inter_regular, familyFallback: [Inter], size: 16.0, weight: 600, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none, "Ahora no")), RenderParagraph#5ae84@Offset(64.0, 12.6), RenderPositionedBox#36777@Offset(178.3, 17.7), RenderPadding#92edb@Offset(189.7, 24.6), RenderPointerListener#b4b98@Offset(189.7, 24.6), RenderSemanticsAnnotations#a3d5d@Offset(189.7, 24.6), RenderMouseRegion#b3879@Offset(189.7, 24.6), RenderSemanticsAnnotations#8859a@Offset(189.7, 24.6), _RenderInkFeatures#f92d4@Offset(189.7, 24.6), RenderCustomPaint#1f18b@Offset(189.7, 24.6), RenderPhysicalShape#e6f91@Offset(189.7, 24.6), RenderConstrainedBox#952fd@Offset(189.7, 24.6), _RenderInputPadding#47c4f@Offset(189.7, 28.6), RenderSemanticsAnnotations#8dfb0@Offset(189.7, 28.6), RenderFlex#ed59a@Offset(189.7, 80.6), RenderPadding#74bd9@Offset(205.7, 84.6), RenderFlex#d4e93@Offset(205.7, 896.0), RenderPadding#c490e@Offset(205.7, 896.0), RenderCustomMultiChildLayoutBox#35aa6@Offset(205.7, 896.0), _RenderInkFeatures#744dc@Offset(205.7, 896.0), RenderPhysicalModel#653cb@Offset(205.7, 896.0), RenderSemanticsAnnotations#161b1@Offset(205.7, 896.0), RenderRepaintBoundary#446f7@Offset(205.7, 896.0), RenderIgnorePointer#48a86@Offset(205.7, 896.0), RenderAnimatedOpacity#93df5@Offset(205.7, 896.0), RenderAnimatedOpacity#21ff2@Offset(205.7, 896.0), _RenderColoredBox#bda7c@Offset(205.7, 896.0), RenderAnimatedOpacity#5f67a@Offset(205.7, 896.0), RenderIgnorePointer#4ac25@Offset(205.7, 896.0), RenderAnimatedOpacity#37396@Offset(205.7, 896.0), RenderRepaintBoundary#c71bd@Offset(205.7, 896.0), RenderSemanticsAnnotations#64361@Offset(205.7, 896.0), RenderOffstage#a66d6@Offset(205.7, 896.0), RenderSemanticsAnnotations#0762d@Offset(205.7, 896.0), _RenderTheater#eff90@Offset(205.7, 896.0), RenderAbsorbPointer#b35f2@Offset(205.7, 896.0), RenderPointerListener#19520@Offset(205.7, 896.0), RenderSemanticsAnnotations#61c5b@Offset(205.7, 896.0), RenderCustomPaint#eeef4@Offset(205.7, 896.0), RenderSemanticsAnnotations#ce389@Offset(205.7, 896.0), RenderSemanticsAnnotations#67ea3@Offset(205.7, 896.0), RenderSemanticsAnnotations#5aa67@Offset(205.7, 896.0), RenderTapRegionSurface#f5c45@Offset(205.7, 896.0), RenderSemanticsAnnotations#d1219@Offset(205.7, 896.0), RenderSemanticsAnnotations#b5721@Offset(205.7, 896.0), HitTestEntry<HitTestTarget>#c1f66(_ReusableRenderView#8a710), HitTestEntry<HitTestTarget>#2e389(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///<repo>/app/test/review_test.dart:45:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:11 +156: <repo>/app/test/rider_and_cancel_test.dart: ride for someone else (RN-65) the home collects who rides
+00:11 +157: <repo>/app/test/rider_and_cancel_test.dart: ride for someone else (RN-65) the home collects who rides
+00:11 +158: <repo>/app/test/rider_and_cancel_test.dart: ride for someone else (RN-65) the home collects who rides
+00:11 +159: <repo>/app/test/rider_and_cancel_test.dart: ride for someone else (RN-65) the home collects who rides
+00:11 +160: <repo>/app/test/rider_and_cancel_test.dart: ride for someone else (RN-65) the home collects who rides
+00:11 +161: <repo>/app/test/rider_and_cancel_test.dart: ride for someone else (RN-65) the home collects who rides
+00:11 +162: <repo>/app/test/rider_and_cancel_test.dart: ride for someone else (RN-65) the home collects who rides
+00:11 +163: <repo>/app/test/rider_and_cancel_test.dart: ride for someone else (RN-65) the home collects who rides
+00:12 +164: <repo>/app/test/final_journey_test.dart: passenger journey at width 412.0: destination to review
+00:12 +165: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:12 +166: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:12 +167: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:12 +168: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:12 +169: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:12 +170: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:12 +171: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:13 +172: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:13 +173: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:13 +174: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:13 +175: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:13 +176: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:13 +177: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:13 +178: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:13 +179: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:13 +180: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:13 +181: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:13 +182: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:13 +183: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:13 +184: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:13 +185: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:13 +186: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:13 +187: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:13 +188: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:13 +189: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:14 +190: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:14 +191: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:14 +192: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:14 +193: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:14 +194: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:14 +195: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:14 +196: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:14 +197: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:14 +198: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:14 +199: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:14 +200: <repo>/app/test/username_test.dart: a taken alias must change before saving
+00:15 +201: <repo>/app/test/username_test.dart: a taken alias must change before saving
+00:15 +202: <repo>/app/test/username_test.dart: a taken alias must change before saving
+00:15 +203: <repo>/app/test/username_test.dart: a taken alias must change before saving
+00:16 +204: <repo>/app/test/username_test.dart: a taken alias must change before saving
+00:16 +205: <repo>/app/test/wallet_test.dart: Yape by Mercado Pago: paid inside the app, credited at once, and MotoYa's own number never shows
+00:16 +206: <repo>/app/test/wallet_test.dart: Yape by Mercado Pago: paid inside the app, credited at once, and MotoYa's own number never shows
+00:17 +207: <repo>/app/test/wallet_test.dart: the Yape number and approval code
+00:17 +208: <repo>/app/test/wallet_test.dart: the driver sends a top-up with the voucher
+00:18 +209: <repo>/app/test/wallet_test.dart: (tearDownAll)
+00:18 +209: All tests passed!

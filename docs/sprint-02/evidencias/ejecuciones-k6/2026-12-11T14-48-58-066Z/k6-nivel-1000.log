@@ -1,0 +1,64 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration
+    ✗ 'p(95)<1500' p(95)=1.71s
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+    steady_checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    steady_http_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+    steady_http_ms
+    ✗ 'p(95)<1500' p(95)=1.77s
+
+    steady_requests
+    ✓ 'count>0' count=16681
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 27055   381.592319/s
+    checks_succeeded...: 100.00% 27055 out of 27055
+    checks_failed......: 0.00%   0 out of 27055
+
+
+    CUSTOM
+    steady_blocked_ms..............: avg=1.27µs min=0s       med=0s    max=1.09ms p(90)=0s    p(95)=0s   
+    steady_checks..................: 100.00% 16681 out of 16681
+    steady_connecting_ms...........: avg=65ns   min=0s       med=0s    max=1.09ms p(90)=0s    p(95)=0s   
+    steady_errors..................: 0       0/s
+    steady_http_failed.............: 0.00%   0 out of 16681
+    steady_http_ms.................: avg=1.38s  min=573.67ms med=1.39s max=2.21s  p(90)=1.68s p(95)=1.77s
+    steady_requests................: 16681   235.274126/s
+    steady_timeouts................: 0       0/s
+    steady_total_ms................: avg=1.38s  min=574ms    med=1.39s max=2.21s  p(90)=1.68s p(95)=1.77s
+    steady_waiting_ms..............: avg=1.38s  min=573.67ms med=1.39s max=2.21s  p(90)=1.68s p(95)=1.77s
+
+    HTTP
+    http_req_duration..............: avg=1.06s  min=8.62ms   med=1.25s max=2.21s  p(90)=1.62s p(95)=1.71s
+      { expected_response:true }...: avg=1.06s  min=8.62ms   med=1.25s max=2.21s  p(90)=1.62s p(95)=1.71s
+    http_req_failed................: 0.00%   0 out of 27055
+    http_reqs......................: 27055   381.592319/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.06s  min=1s       med=2.25s max=3.22s  p(90)=2.62s p(95)=2.72s
+    iterations.....................: 27055   381.592319/s
+    vus............................: 47      min=0              max=1000
+    vus_max........................: 1000    min=186            max=1000
+
+    NETWORK
+    data_received..................: 11 MB   157 kB/s
+    data_sent......................: 16 MB   222 kB/s
+
+
+
+time="2026-12-11T09:53:26-05:00" level=error msg="thresholds on metrics 'http_req_duration, steady_http_ms' have been crossed"

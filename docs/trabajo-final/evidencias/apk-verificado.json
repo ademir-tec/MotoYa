@@ -1,0 +1,9 @@
+{
+  "path": "<repo>\\apk\\MotoYa-demo-CI-0d0f2874.apk",
+  "package": "pe.motoya.motoya.demo",
+  "demoPackageVerified": true,
+  "arm64Verified": true,
+  "bytes": 37165010,
+  "sha256": "01454b05cd57bc9bba2e9c772374d0fc1f000b62fc3c76ee409ec685cca1053c",
+  "passed": true
+}

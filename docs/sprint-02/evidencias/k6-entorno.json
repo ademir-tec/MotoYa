@@ -1,0 +1,167 @@
+{
+  "startedAt": "2026-11-27T18:26:38.312Z",
+  "target": "Local Express host of the exported Firebase HTTP function; real Auth/Firestore emulators, not managed Cloud Functions",
+  "accounts": 2000,
+  "cpuCount": 24,
+  "totalMemoryGB": 31.118022918701172,
+  "runs": [
+    {
+      "name": "k6-smoke-10",
+      "code": 0,
+      "signal": null,
+      "resourceAbort": false,
+      "samples": [
+        {
+          "at": "2026-11-27T18:26:51.151Z",
+          "freeMemoryGB": 2.865924835205078,
+          "apiRssMB": 233.1640625
+        },
+        {
+          "at": "2026-11-27T18:26:56.182Z",
+          "freeMemoryGB": 3.1859512329101562,
+          "apiRssMB": 107.5390625
+        },
+        {
+          "at": "2026-11-27T18:27:01.162Z",
+          "freeMemoryGB": 2.9551429748535156,
+          "apiRssMB": 111.7421875
+        }
+      ],
+      "summaryAvailable": true,
+      "effectiveCode": 0,
+      "complete": true
+    },
+    {
+      "name": "k6-2000",
+      "code": 99,
+      "signal": null,
+      "resourceAbort": false,
+      "samples": [
+        {
+          "at": "2026-11-27T18:27:07.388Z",
+          "freeMemoryGB": 2.3069114685058594,
+          "apiRssMB": 111.49609375
+        },
+        {
+          "at": "2026-11-27T18:27:12.387Z",
+          "freeMemoryGB": 2.354198455810547,
+          "apiRssMB": 111.20703125
+        },
+        {
+          "at": "2026-11-27T18:27:17.413Z",
+          "freeMemoryGB": 2.3370018005371094,
+          "apiRssMB": 111.95703125
+        },
+        {
+          "at": "2026-11-27T18:27:22.438Z",
+          "freeMemoryGB": 2.3565406799316406,
+          "apiRssMB": 112.953125
+        },
+        {
+          "at": "2026-11-27T18:27:27.427Z",
+          "freeMemoryGB": 2.386760711669922,
+          "apiRssMB": 115.5078125
+        },
+        {
+          "at": "2026-11-27T18:27:32.448Z",
+          "freeMemoryGB": 2.362285614013672,
+          "apiRssMB": 123.13671875
+        },
+        {
+          "at": "2026-11-27T18:27:37.466Z",
+          "freeMemoryGB": 2.444164276123047,
+          "apiRssMB": 140.82421875
+        },
+        {
+          "at": "2026-11-27T18:27:42.483Z",
+          "freeMemoryGB": 2.3743972778320312,
+          "apiRssMB": 169.33203125
+        },
+        {
+          "at": "2026-11-27T18:27:47.465Z",
+          "freeMemoryGB": 2.283344268798828,
+          "apiRssMB": 202.01171875
+        },
+        {
+          "at": "2026-11-27T18:27:52.473Z",
+          "freeMemoryGB": 2.310192108154297,
+          "apiRssMB": 266.5703125
+        },
+        {
+          "at": "2026-11-27T18:27:57.514Z",
+          "freeMemoryGB": 2.115245819091797,
+          "apiRssMB": 361.0859375
+        },
+        {
+          "at": "2026-11-27T18:28:02.514Z",
+          "freeMemoryGB": 2.109821319580078,
+          "apiRssMB": 366.73828125
+        },
+        {
+          "at": "2026-11-27T18:28:07.508Z",
+          "freeMemoryGB": 2.1751747131347656,
+          "apiRssMB": 374.78515625
+        },
+        {
+          "at": "2026-11-27T18:28:12.508Z",
+          "freeMemoryGB": 2.0932884216308594,
+          "apiRssMB": 377.7734375
+        },
+        {
+          "at": "2026-11-27T18:28:17.585Z",
+          "freeMemoryGB": 1.8641548156738281,
+          "apiRssMB": 399.12890625
+        },
+        {
+          "at": "2026-11-27T18:28:22.566Z",
+          "freeMemoryGB": 1.7561378479003906,
+          "apiRssMB": 415.58203125
+        },
+        {
+          "at": "2026-11-27T18:28:27.690Z",
+          "freeMemoryGB": 1.7070045471191406,
+          "apiRssMB": 455.609375
+        },
+        {
+          "at": "2026-11-27T18:28:32.658Z",
+          "freeMemoryGB": 1.4003715515136719,
+          "apiRssMB": 505.61328125
+        },
+        {
+          "at": "2026-11-27T18:28:37.708Z",
+          "freeMemoryGB": 1.2433662414550781,
+          "apiRssMB": 558.48828125
+        },
+        {
+          "at": "2026-11-27T18:28:42.774Z",
+          "freeMemoryGB": 1.17462158203125,
+          "apiRssMB": 593.74609375
+        },
+        {
+          "at": "2026-11-27T18:28:47.807Z",
+          "freeMemoryGB": 1.170501708984375,
+          "apiRssMB": 593.2578125
+        },
+        {
+          "at": "2026-11-27T18:28:53.168Z",
+          "freeMemoryGB": 1.1625099182128906,
+          "apiRssMB": 592.53515625
+        },
+        {
+          "at": "2026-11-27T18:28:57.971Z",
+          "freeMemoryGB": 1.0891304016113281,
+          "apiRssMB": 621.2890625
+        },
+        {
+          "at": "2026-11-27T18:29:02.810Z",
+          "freeMemoryGB": 1.1428146362304688,
+          "apiRssMB": 619.85546875
+        }
+      ],
+      "summaryAvailable": true,
+      "effectiveCode": 99,
+      "complete": true
+    }
+  ],
+  "finishedAt": "2026-11-27T18:29:07.386Z"
+}

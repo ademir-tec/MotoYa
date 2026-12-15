@@ -1,0 +1,17 @@
+{
+  "resources": 13,
+  "bundles": [
+    {
+      "file": "index-Cz-OVN9D.css",
+      "bytes": 20448,
+      "gzipBytes": 5378
+    },
+    {
+      "file": "index-DYwavClE.js",
+      "bytes": 142230,
+      "gzipBytes": 52247
+    }
+  ],
+  "gzipBytes": 57625,
+  "failures": []
+}

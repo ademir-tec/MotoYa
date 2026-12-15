@@ -1,0 +1,617 @@
+{
+  "startedAt": "2026-12-11T14:48:58.068Z",
+  "target": "Local Express host of the exported Firebase HTTP function; real Auth/Firestore emulators, not managed Cloud Functions",
+  "accounts": 2000,
+  "cpuCount": 24,
+  "totalMemoryGB": 31.118022918701172,
+  "runs": [
+    {
+      "name": "k6-smoke-10",
+      "peak": 10,
+      "profile": "original",
+      "code": 0,
+      "signal": null,
+      "resourceAbort": false,
+      "samples": [
+        {
+          "at": "2026-12-11T14:49:16.081Z",
+          "freeMemoryGB": 7.997669219970703,
+          "apiRssMB": 114.15234375,
+          "hostCpuPercent": 21.380462452269832,
+          "apiCpuCorePercent": 11.046798831980853,
+          "connections": 10,
+          "eventLoopMaxMs": 34.373631
+        },
+        {
+          "at": "2026-12-11T14:49:20.981Z",
+          "freeMemoryGB": 8.242137908935547,
+          "apiRssMB": 110.41796875,
+          "hostCpuPercent": 18.150537270782785,
+          "apiCpuCorePercent": 13.080568588849086,
+          "connections": 10,
+          "eventLoopMaxMs": 41.844735
+        },
+        {
+          "at": "2026-12-11T14:49:25.956Z",
+          "freeMemoryGB": 8.16775894165039,
+          "apiRssMB": 113.625,
+          "hostCpuPercent": 13.401102143611144,
+          "apiCpuCorePercent": 10.050866227875325,
+          "connections": 10,
+          "eventLoopMaxMs": 34.799615
+        }
+      ],
+      "summaryAvailable": true,
+      "effectiveCode": 0,
+      "complete": true
+    },
+    {
+      "name": "k6-nivel-100",
+      "peak": 100,
+      "profile": "level",
+      "code": 0,
+      "signal": null,
+      "resourceAbort": false,
+      "samples": [
+        {
+          "at": "2026-12-11T14:49:32.233Z",
+          "freeMemoryGB": 7.976680755615234,
+          "apiRssMB": 120.015625,
+          "hostCpuPercent": 21.28093296672039,
+          "apiCpuCorePercent": 11.769569700603101,
+          "connections": 26,
+          "eventLoopMaxMs": 35.553279
+        },
+        {
+          "at": "2026-12-11T14:49:37.235Z",
+          "freeMemoryGB": 7.889457702636719,
+          "apiRssMB": 137.83203125,
+          "hostCpuPercent": 19.054094391562472,
+          "apiCpuCorePercent": 41.53928020703274,
+          "connections": 51,
+          "eventLoopMaxMs": 33.882111
+        },
+        {
+          "at": "2026-12-11T14:49:42.091Z",
+          "freeMemoryGB": 7.9146881103515625,
+          "apiRssMB": 168.24609375,
+          "hostCpuPercent": 29.850606830130033,
+          "apiCpuCorePercent": 46.663205983829265,
+          "connections": 75,
+          "eventLoopMaxMs": 33.980415
+        },
+        {
+          "at": "2026-12-11T14:49:47.333Z",
+          "freeMemoryGB": 7.710243225097656,
+          "apiRssMB": 211.39453125,
+          "hostCpuPercent": 25.567519914360382,
+          "apiCpuCorePercent": 53.05893235201717,
+          "connections": 100,
+          "eventLoopMaxMs": 77.201407
+        },
+        {
+          "at": "2026-12-11T14:49:52.291Z",
+          "freeMemoryGB": 8.191295623779297,
+          "apiRssMB": 245.25390625,
+          "hostCpuPercent": 31.051428380723532,
+          "apiCpuCorePercent": 50.746679092745374,
+          "connections": 100,
+          "eventLoopMaxMs": 36.208639
+        },
+        {
+          "at": "2026-12-11T14:49:57.303Z",
+          "freeMemoryGB": 8.274505615234375,
+          "apiRssMB": 277.49609375,
+          "hostCpuPercent": 23.24110867450412,
+          "apiCpuCorePercent": 52.05246209841571,
+          "connections": 100,
+          "eventLoopMaxMs": 42.139647
+        },
+        {
+          "at": "2026-12-11T14:50:02.389Z",
+          "freeMemoryGB": 8.337337493896484,
+          "apiRssMB": 309.67578125,
+          "hostCpuPercent": 21.536838144473258,
+          "apiCpuCorePercent": 48.24686540862541,
+          "connections": 100,
+          "eventLoopMaxMs": 34.013183
+        },
+        {
+          "at": "2026-12-11T14:50:07.306Z",
+          "freeMemoryGB": 8.314704895019531,
+          "apiRssMB": 341.28125,
+          "hostCpuPercent": 24.04748664543417,
+          "apiCpuCorePercent": 50.5154949671498,
+          "connections": 100,
+          "eventLoopMaxMs": 35.782655
+        },
+        {
+          "at": "2026-12-11T14:50:12.346Z",
+          "freeMemoryGB": 8.063812255859375,
+          "apiRssMB": 346.65234375,
+          "hostCpuPercent": 26.104918032786884,
+          "apiCpuCorePercent": 53.3163260801104,
+          "connections": 100,
+          "eventLoopMaxMs": 37.847039
+        },
+        {
+          "at": "2026-12-11T14:50:17.288Z",
+          "freeMemoryGB": 7.703472137451172,
+          "apiRssMB": 348.62109375,
+          "hostCpuPercent": 36.00699132710962,
+          "apiCpuCorePercent": 49.95735212274747,
+          "connections": 100,
+          "eventLoopMaxMs": 35.356671
+        },
+        {
+          "at": "2026-12-11T14:50:22.232Z",
+          "freeMemoryGB": 7.401458740234375,
+          "apiRssMB": 349.35546875,
+          "hostCpuPercent": 44.37595791392237,
+          "apiCpuCorePercent": 49.28989382831473,
+          "connections": 100,
+          "eventLoopMaxMs": 34.308095
+        },
+        {
+          "at": "2026-12-11T14:50:27.221Z",
+          "freeMemoryGB": 7.337787628173828,
+          "apiRssMB": 351.55859375,
+          "hostCpuPercent": 25.308065489227005,
+          "apiCpuCorePercent": 40.7263814696246,
+          "connections": 100,
+          "eventLoopMaxMs": 36.929535
+        },
+        {
+          "at": "2026-12-11T14:50:32.204Z",
+          "freeMemoryGB": 7.560977935791016,
+          "apiRssMB": 353.265625,
+          "hostCpuPercent": 20.600362445342245,
+          "apiCpuCorePercent": 40.138380277075704,
+          "connections": 100,
+          "eventLoopMaxMs": 33.783807
+        },
+        {
+          "at": "2026-12-11T14:50:37.225Z",
+          "freeMemoryGB": 7.693607330322266,
+          "apiRssMB": 347.84765625,
+          "hostCpuPercent": 19.676703331160418,
+          "apiCpuCorePercent": 21.46953254255352,
+          "connections": 53,
+          "eventLoopMaxMs": 35.422207
+        }
+      ],
+      "summaryAvailable": true,
+      "effectiveCode": 0,
+      "complete": true
+    },
+    {
+      "name": "k6-nivel-500",
+      "peak": 500,
+      "profile": "level",
+      "code": 0,
+      "signal": null,
+      "resourceAbort": false,
+      "samples": [
+        {
+          "at": "2026-12-11T14:50:54.309Z",
+          "freeMemoryGB": 7.081523895263672,
+          "apiRssMB": 133.20703125,
+          "hostCpuPercent": 50.847435631229246,
+          "apiCpuCorePercent": 43.845929731064025,
+          "connections": 100,
+          "eventLoopMaxMs": 39.780351
+        },
+        {
+          "at": "2026-12-11T14:50:59.138Z",
+          "freeMemoryGB": 6.885292053222656,
+          "apiRssMB": 229.61328125,
+          "hostCpuPercent": 37.88595318871869,
+          "apiCpuCorePercent": 104.85500631915552,
+          "connections": 221,
+          "eventLoopMaxMs": 35.061759
+        },
+        {
+          "at": "2026-12-11T14:51:04.127Z",
+          "freeMemoryGB": 6.5790557861328125,
+          "apiRssMB": 308.25,
+          "hostCpuPercent": 41.10859672245294,
+          "apiCpuCorePercent": 108.05609608658348,
+          "connections": 345,
+          "eventLoopMaxMs": 59.375615
+        },
+        {
+          "at": "2026-12-11T14:51:09.285Z",
+          "freeMemoryGB": 6.429512023925781,
+          "apiRssMB": 370.265625,
+          "hostCpuPercent": 42.274948888320985,
+          "apiCpuCorePercent": 119.66601161869337,
+          "connections": 473,
+          "eventLoopMaxMs": 112.197631
+        },
+        {
+          "at": "2026-12-11T14:51:14.219Z",
+          "freeMemoryGB": 6.683567047119141,
+          "apiRssMB": 398.734375,
+          "hostCpuPercent": 36.81217932542686,
+          "apiCpuCorePercent": 118.104684076759,
+          "connections": 500,
+          "eventLoopMaxMs": 115.081215
+        },
+        {
+          "at": "2026-12-11T14:51:19.307Z",
+          "freeMemoryGB": 7.219394683837891,
+          "apiRssMB": 397.10546875,
+          "hostCpuPercent": 42.51134030657373,
+          "apiCpuCorePercent": 111.15339848961065,
+          "connections": 500,
+          "eventLoopMaxMs": 86.507519
+        },
+        {
+          "at": "2026-12-11T14:51:24.183Z",
+          "freeMemoryGB": 7.328254699707031,
+          "apiRssMB": 398.31640625,
+          "hostCpuPercent": 48.822189086400726,
+          "apiCpuCorePercent": 105.75285696798929,
+          "connections": 500,
+          "eventLoopMaxMs": 98.303999
+        },
+        {
+          "at": "2026-12-11T14:51:29.241Z",
+          "freeMemoryGB": 7.200897216796875,
+          "apiRssMB": 404.78515625,
+          "hostCpuPercent": 44.49043862212266,
+          "apiCpuCorePercent": 107.2449502156557,
+          "connections": 500,
+          "eventLoopMaxMs": 74.907647
+        },
+        {
+          "at": "2026-12-11T14:51:34.214Z",
+          "freeMemoryGB": 6.6639556884765625,
+          "apiRssMB": 403.28125,
+          "hostCpuPercent": 55.1645462887186,
+          "apiCpuCorePercent": 108.05093008230378,
+          "connections": 500,
+          "eventLoopMaxMs": 77.398015
+        },
+        {
+          "at": "2026-12-11T14:51:39.306Z",
+          "freeMemoryGB": 6.7108306884765625,
+          "apiRssMB": 409.13671875,
+          "hostCpuPercent": 39.7493648899819,
+          "apiCpuCorePercent": 113.2168253790107,
+          "connections": 500,
+          "eventLoopMaxMs": 63.766527
+        },
+        {
+          "at": "2026-12-11T14:51:44.467Z",
+          "freeMemoryGB": 6.641475677490234,
+          "apiRssMB": 415.7578125,
+          "hostCpuPercent": 60.59025142409741,
+          "apiCpuCorePercent": 109.30153336236017,
+          "connections": 500,
+          "eventLoopMaxMs": 146.276351
+        },
+        {
+          "at": "2026-12-11T14:51:49.560Z",
+          "freeMemoryGB": 6.1968231201171875,
+          "apiRssMB": 420.08984375,
+          "hostCpuPercent": 61.450998126493964,
+          "apiCpuCorePercent": 110.74754237654545,
+          "connections": 500,
+          "eventLoopMaxMs": 122.879999
+        },
+        {
+          "at": "2026-12-11T14:51:54.386Z",
+          "freeMemoryGB": 6.571376800537109,
+          "apiRssMB": 424.8515625,
+          "hostCpuPercent": 57.8668470118908,
+          "apiCpuCorePercent": 101.32416384875648,
+          "connections": 500,
+          "eventLoopMaxMs": 96.862207
+        },
+        {
+          "at": "2026-12-11T14:51:59.343Z",
+          "freeMemoryGB": 6.856830596923828,
+          "apiRssMB": 426.17578125,
+          "hostCpuPercent": 38.95436612199617,
+          "apiCpuCorePercent": 64.62394230735875,
+          "connections": 325,
+          "eventLoopMaxMs": 38.240255
+        }
+      ],
+      "summaryAvailable": true,
+      "effectiveCode": 0,
+      "complete": true
+    },
+    {
+      "name": "k6-nivel-1000",
+      "peak": 1000,
+      "profile": "level",
+      "code": 99,
+      "signal": null,
+      "resourceAbort": false,
+      "samples": [
+        {
+          "at": "2026-12-11T14:52:17.500Z",
+          "freeMemoryGB": 7.0259246826171875,
+          "apiRssMB": 417.625,
+          "hostCpuPercent": 68.79432624113475,
+          "apiCpuCorePercent": 17.474894010880888,
+          "connections": 105,
+          "eventLoopMaxMs": 44.138495
+        },
+        {
+          "at": "2026-12-11T14:52:22.542Z",
+          "freeMemoryGB": 6.974212646484375,
+          "apiRssMB": 421.0703125,
+          "hostCpuPercent": 35.56077683940718,
+          "apiCpuCorePercent": 87.36585597565136,
+          "connections": 356,
+          "eventLoopMaxMs": 42.172415
+        },
+        {
+          "at": "2026-12-11T14:52:27.503Z",
+          "freeMemoryGB": 7.042762756347656,
+          "apiRssMB": 421.66015625,
+          "hostCpuPercent": 38.91946553496237,
+          "apiCpuCorePercent": 106.75975692877256,
+          "connections": 603,
+          "eventLoopMaxMs": 74.055679
+        },
+        {
+          "at": "2026-12-11T14:52:32.891Z",
+          "freeMemoryGB": 7.155223846435547,
+          "apiRssMB": 428.12890625,
+          "hostCpuPercent": 39.963362973705294,
+          "apiCpuCorePercent": 107.2956116039175,
+          "connections": 868,
+          "eventLoopMaxMs": 163.971071
+        },
+        {
+          "at": "2026-12-11T14:52:37.923Z",
+          "freeMemoryGB": 7.147647857666016,
+          "apiRssMB": 444.9609375,
+          "hostCpuPercent": 38.47764906080241,
+          "apiCpuCorePercent": 106.53509952892621,
+          "connections": 1000,
+          "eventLoopMaxMs": 246.022143
+        },
+        {
+          "at": "2026-12-11T14:52:42.705Z",
+          "freeMemoryGB": 7.198143005371094,
+          "apiRssMB": 452.0859375,
+          "hostCpuPercent": 37.10146428170813,
+          "apiCpuCorePercent": 107.46509861846268,
+          "connections": 1000,
+          "eventLoopMaxMs": 261.750783
+        },
+        {
+          "at": "2026-12-11T14:52:47.840Z",
+          "freeMemoryGB": 6.916110992431641,
+          "apiRssMB": 485.73046875,
+          "hostCpuPercent": 34.621374107395006,
+          "apiCpuCorePercent": 104.6960553720782,
+          "connections": 1000,
+          "eventLoopMaxMs": 217.186303
+        },
+        {
+          "at": "2026-12-11T14:52:53.018Z",
+          "freeMemoryGB": 6.699043273925781,
+          "apiRssMB": 483.94140625,
+          "hostCpuPercent": 44.17901638298212,
+          "apiCpuCorePercent": 108.6149559840065,
+          "connections": 1000,
+          "eventLoopMaxMs": 262.275071
+        },
+        {
+          "at": "2026-12-11T14:52:58.092Z",
+          "freeMemoryGB": 6.653526306152344,
+          "apiRssMB": 489.18359375,
+          "hostCpuPercent": 53.83095178067485,
+          "apiCpuCorePercent": 103.77768101145128,
+          "connections": 1000,
+          "eventLoopMaxMs": 316.932095
+        },
+        {
+          "at": "2026-12-11T14:53:03.313Z",
+          "freeMemoryGB": 6.300678253173828,
+          "apiRssMB": 487.75,
+          "hostCpuPercent": 53.50922899594208,
+          "apiCpuCorePercent": 105.03951795825238,
+          "connections": 1000,
+          "eventLoopMaxMs": 293.339135
+        },
+        {
+          "at": "2026-12-11T14:53:08.365Z",
+          "freeMemoryGB": 5.724475860595703,
+          "apiRssMB": 491.4453125,
+          "hostCpuPercent": 49.4776959864201,
+          "apiCpuCorePercent": 110.11346338294811,
+          "connections": 1000,
+          "eventLoopMaxMs": 276.824063
+        },
+        {
+          "at": "2026-12-11T14:53:13.467Z",
+          "freeMemoryGB": 5.6752471923828125,
+          "apiRssMB": 496.7578125,
+          "hostCpuPercent": 44.10124861422433,
+          "apiCpuCorePercent": 101.67231055471136,
+          "connections": 1000,
+          "eventLoopMaxMs": 240.386047
+        },
+        {
+          "at": "2026-12-11T14:53:18.504Z",
+          "freeMemoryGB": 5.922504425048828,
+          "apiRssMB": 505.91796875,
+          "hostCpuPercent": 40.161705195209464,
+          "apiCpuCorePercent": 110.1125854040019,
+          "connections": 1000,
+          "eventLoopMaxMs": 307.494911
+        },
+        {
+          "at": "2026-12-11T14:53:23.263Z",
+          "freeMemoryGB": 5.991451263427734,
+          "apiRssMB": 509.8359375,
+          "hostCpuPercent": 39.920749404751554,
+          "apiCpuCorePercent": 93.89864900456013,
+          "connections": 810,
+          "eventLoopMaxMs": 151.781375
+        }
+      ],
+      "summaryAvailable": true,
+      "effectiveCode": 99,
+      "complete": true
+    },
+    {
+      "name": "k6-nivel-2000",
+      "peak": 2000,
+      "profile": "level",
+      "code": 99,
+      "signal": null,
+      "resourceAbort": false,
+      "samples": [
+        {
+          "at": "2026-12-11T14:53:43.279Z",
+          "freeMemoryGB": 5.8434600830078125,
+          "apiRssMB": 501.85546875,
+          "hostCpuPercent": 92.06165849224534,
+          "apiCpuCorePercent": 0.9504757959192348,
+          "connections": 0,
+          "eventLoopMaxMs": 45.973503
+        },
+        {
+          "at": "2026-12-11T14:53:47.884Z",
+          "freeMemoryGB": 5.581455230712891,
+          "apiRssMB": 499.8125,
+          "hostCpuPercent": 50.411280846063455,
+          "apiCpuCorePercent": 62.45728457052455,
+          "connections": 329,
+          "eventLoopMaxMs": 33.456127
+        },
+        {
+          "at": "2026-12-11T14:53:53.248Z",
+          "freeMemoryGB": 4.8719024658203125,
+          "apiRssMB": 506.734375,
+          "hostCpuPercent": 45.902610542189535,
+          "apiCpuCorePercent": 103.1012794009448,
+          "connections": 854,
+          "eventLoopMaxMs": 262.406143
+        },
+        {
+          "at": "2026-12-11T14:53:58.352Z",
+          "freeMemoryGB": 5.1722869873046875,
+          "apiRssMB": 508.25390625,
+          "hostCpuPercent": 32.612777391107294,
+          "apiCpuCorePercent": 108.09382920626314,
+          "connections": 1356,
+          "eventLoopMaxMs": 219.152383
+        },
+        {
+          "at": "2026-12-11T14:54:03.801Z",
+          "freeMemoryGB": 5.8537750244140625,
+          "apiRssMB": 515.4140625,
+          "hostCpuPercent": 42.36061594477737,
+          "apiCpuCorePercent": 110.68123668030776,
+          "connections": 1817,
+          "eventLoopMaxMs": 420.478975
+        },
+        {
+          "at": "2026-12-11T14:54:08.952Z",
+          "freeMemoryGB": 5.058174133300781,
+          "apiRssMB": 594.83984375,
+          "hostCpuPercent": 45.08745723509854,
+          "apiCpuCorePercent": 107.38332692806378,
+          "connections": 2000,
+          "eventLoopMaxMs": 386.662399
+        },
+        {
+          "at": "2026-12-11T14:54:14.325Z",
+          "freeMemoryGB": 3.00042724609375,
+          "apiRssMB": 600.08203125,
+          "hostCpuPercent": 58.625917956336295,
+          "apiCpuCorePercent": 103.79838445946451,
+          "connections": 2000,
+          "eventLoopMaxMs": 392.429567
+        },
+        {
+          "at": "2026-12-11T14:54:20.137Z",
+          "freeMemoryGB": 3.0633277893066406,
+          "apiRssMB": 648.7734375,
+          "hostCpuPercent": 88.33889324960754,
+          "apiCpuCorePercent": 98.16146485202553,
+          "connections": 2000,
+          "eventLoopMaxMs": 781.189119
+        },
+        {
+          "at": "2026-12-11T14:54:25.086Z",
+          "freeMemoryGB": 3.7694549560546875,
+          "apiRssMB": 644.3515625,
+          "hostCpuPercent": 91.34304273729448,
+          "apiCpuCorePercent": 105.1455159984365,
+          "connections": 2000,
+          "eventLoopMaxMs": 1013.972991
+        },
+        {
+          "at": "2026-12-11T14:54:29.652Z",
+          "freeMemoryGB": 5.428955078125,
+          "apiRssMB": 646.60546875,
+          "hostCpuPercent": 70.64615716947338,
+          "apiCpuCorePercent": 99.20972840264203,
+          "connections": 2000,
+          "eventLoopMaxMs": 513.277951
+        },
+        {
+          "at": "2026-12-11T14:54:34.356Z",
+          "freeMemoryGB": 7.595546722412109,
+          "apiRssMB": 661.5625,
+          "hostCpuPercent": 48.579508146487946,
+          "apiCpuCorePercent": 108.621449655617,
+          "connections": 2000,
+          "eventLoopMaxMs": 530.317311
+        },
+        {
+          "at": "2026-12-11T14:54:39.529Z",
+          "freeMemoryGB": 7.597934722900391,
+          "apiRssMB": 667.73046875,
+          "hostCpuPercent": 37.97910242686648,
+          "apiCpuCorePercent": 104.17585735136083,
+          "connections": 2000,
+          "eventLoopMaxMs": 476.577791
+        },
+        {
+          "at": "2026-12-11T14:54:44.629Z",
+          "freeMemoryGB": 7.582714080810547,
+          "apiRssMB": 666.234375,
+          "hostCpuPercent": 36.87335781379316,
+          "apiCpuCorePercent": 112.14294780572199,
+          "connections": 2000,
+          "eventLoopMaxMs": 443.547647
+        },
+        {
+          "at": "2026-12-11T14:54:49.580Z",
+          "freeMemoryGB": 7.51629638671875,
+          "apiRssMB": 672.109375,
+          "hostCpuPercent": 38.290930634246465,
+          "apiCpuCorePercent": 103.28515932938495,
+          "connections": 2000,
+          "eventLoopMaxMs": 451.411967
+        },
+        {
+          "at": "2026-12-11T14:54:54.259Z",
+          "freeMemoryGB": 8.38675308227539,
+          "apiRssMB": 662.65234375,
+          "hostCpuPercent": 38.02180575615599,
+          "apiCpuCorePercent": 94.06766388498262,
+          "connections": 1537,
+          "eventLoopMaxMs": 244.187135
+        }
+      ],
+      "summaryAvailable": true,
+      "effectiveCode": 99,
+      "complete": true
+    }
+  ],
+  "loadPlan": "niveles",
+  "finishedAt": "2026-12-11T14:54:55.791Z",
+  "evidenceDirectory": "ejecuciones-k6\\2026-12-11T14-48-58-066Z"
+}

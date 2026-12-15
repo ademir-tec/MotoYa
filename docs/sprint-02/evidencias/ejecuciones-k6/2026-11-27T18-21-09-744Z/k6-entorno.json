@@ -1,0 +1,49 @@
+{
+  "startedAt": "2026-11-27T18:21:09.744Z",
+  "target": "Local Express host of the exported Firebase HTTP function; real Auth/Firestore emulators, not managed Cloud Functions",
+  "accounts": 2000,
+  "cpuCount": 24,
+  "totalMemoryGB": 31.118022918701172,
+  "runs": [
+    {
+      "name": "k6-smoke-10",
+      "code": 0,
+      "signal": null,
+      "resourceAbort": false,
+      "samples": [
+        {
+          "at": "2026-11-27T18:21:23.525Z",
+          "freeMemoryGB": 1.2529029846191406,
+          "apiRssMB": 197.48828125
+        },
+        {
+          "at": "2026-11-27T18:21:28.458Z",
+          "freeMemoryGB": 1.5770645141601562,
+          "apiRssMB": 104.171875
+        },
+        {
+          "at": "2026-11-27T18:21:33.610Z",
+          "freeMemoryGB": 1.0239524841308594,
+          "apiRssMB": 106.35546875
+        }
+      ],
+      "summaryAvailable": true
+    },
+    {
+      "name": "k6-2000",
+      "code": null,
+      "signal": "SIGINT",
+      "resourceAbort": true,
+      "samples": [
+        {
+          "at": "2026-11-27T18:21:39.334Z",
+          "freeMemoryGB": 0.48636627197265625,
+          "apiRssMB": 106.35546875
+        }
+      ],
+      "summaryAvailable": true
+    }
+  ],
+  "error": "La carga terminó de forma inesperada: null",
+  "finishedAt": "2026-11-27T18:21:39.410Z"
+}

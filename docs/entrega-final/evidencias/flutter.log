@@ -1,0 +1,246 @@
+
+┌─────────────────────────────────────────────────────────┐
+│ A new version of Flutter is available!                  │
+│                                                         │
+│ To update to the latest version, run "flutter upgrade". │
+└─────────────────────────────────────────────────────────┘
+00:00 +0: loading <repo>/app/test/account_deletion_regression_test.dart
+00:00 +0: <repo>/app/test/account_deletion_regression_test.dart: real identity uses real account deletion even with simulated trips
+00:00 +1: <repo>/app/test/account_deletion_regression_test.dart: offline exhibition uses simulated account actions
+00:00 +2: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +3: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +4: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +5: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +6: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +7: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +8: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:01 +9: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:02 +10: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:02 +11: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:02 +12: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:02 +13: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:02 +14: <repo>/app/test/account_deletion_regression_test.dart: deletion waits for server and sign-out before clearing identity
+00:02 +15: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +16: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +17: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +18: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +19: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +20: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +21: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +22: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +23: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:02 +24: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:03 +25: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:03 +26: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:03 +27: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:03 +28: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:03 +29: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:03 +30: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:03 +31: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:03 +32: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +33: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +34: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +35: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +36: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +37: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +38: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +39: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +40: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +41: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +42: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +43: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +44: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +45: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +46: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +47: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +48: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +49: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:04 +50: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:05 +51: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:05 +52: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:05 +53: <repo>/app/test/account_test.dart: passenger profile (Stitch screen 5) the avatar opens it with the passenger data
+00:05 +54: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +55: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +56: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +57: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +58: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +59: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +60: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +61: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +62: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +63: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +64: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +65: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +66: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:05 +67: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:06 +68: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:06 +69: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:06 +70: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:06 +71: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:06 +72: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:06 +73: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:06 +74: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +75: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +76: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +77: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +78: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +79: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +80: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +80: <repo>/app/test/location_test.dart: pickup from GPS (RF-P03) without an address it says how far the closest known place is
+Geocoding failed (_BrokenGeocoding): Exception: offline
+00:07 +81: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +82: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +83: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +84: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +85: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +86: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:07 +87: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:08 +88: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:08 +89: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:08 +90: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:08 +91: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:08 +92: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:08 +93: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:08 +94: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:08 +95: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:08 +95: <repo>/app/test/map_pick_test.dart: address from Photon without internet it names the closest known place
+Geocoding failed (PhotonGeocodingService): HTTP 503
+00:08 +96: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:08 +97: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:09 +98: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:09 +99: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:09 +100: <repo>/app/test/driver_change_test.dart: the driver renews the SOAT from the profile
+00:09 +101: <repo>/app/test/driver_registration_test.dart: send, fix what support observed and get approved
+00:09 +102: <repo>/app/test/driver_registration_test.dart: send, fix what support observed and get approved
+00:10 +103: <repo>/app/test/driver_registration_test.dart: send, fix what support observed and get approved
+00:10 +104: <repo>/app/test/driver_registration_test.dart: send, fix what support observed and get approved
+00:10 +105: <repo>/app/test/driver_registration_test.dart: send, fix what support observed and get approved
+00:10 +106: <repo>/app/test/driver_registration_test.dart: send, fix what support observed and get approved
+00:10 +107: <repo>/app/test/driver_registration_test.dart: send, fix what support observed and get approved
+00:10 +108: <repo>/app/test/driver_registration_test.dart: send, fix what support observed and get approved
+00:10 +109: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:10 +110: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +111: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +112: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +113: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +114: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +115: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +116: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +117: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +118: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +119: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +120: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +121: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +122: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +123: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:11 +124: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:12 +125: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:12 +126: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:12 +127: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:12 +128: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:13 +129: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:13 +130: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:13 +131: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:14 +132: <repo>/app/test/final_journey_test.dart: passenger journey at width 360.0: destination to review
+00:14 +133: <repo>/app/test/phone_auth_test.dart: a failed SMS shows why and keeps the number editable
+00:14 +134: <repo>/app/test/review_test.dart: the review is picked from ready-made messages, never typed
+
+Warning: A call to tap() with finder "Found 1 widget with text "Me dio casco": [
+  Text("Me dio casco", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery, _ScrollableScope]),
+]" derived an Offset (Offset(205.7, 824.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#6697b relayoutBoundary=up18
+The hit test result at that offset is: HitTestResult(RenderPointerListener#eef6c@Offset(189.7, 8.6), RenderSemanticsAnnotations#7f4e6@Offset(189.7, 8.6), RenderMouseRegion#1bb86@Offset(189.7, 8.6), RenderSemanticsAnnotations#f9f8e@Offset(189.7, 8.6), _RenderInkFeatures#fe951@Offset(189.7, 8.6), RenderCustomPaint#2db88@Offset(189.7, 8.6), RenderPhysicalShape#7b5ae@Offset(189.7, 8.6), RenderConstrainedBox#0ddb0@Offset(189.7, 8.6), _RenderInputPadding#8cef3@Offset(189.7, 8.6), RenderSemanticsAnnotations#03dec@Offset(189.7, 8.6), RenderFlex#273d6@Offset(189.7, 8.6), RenderPadding#c9b29@Offset(205.7, 12.6), RenderFlex#9be8d@Offset(205.7, 824.0), RenderPadding#c73fa@Offset(205.7, 824.0), RenderCustomMultiChildLayoutBox#73e20@Offset(205.7, 824.0), _RenderInkFeatures#e08cd@Offset(205.7, 824.0), RenderPhysicalModel#c4e84@Offset(205.7, 824.0), RenderSemanticsAnnotations#ceb55@Offset(205.7, 824.0), RenderRepaintBoundary#2f47f@Offset(205.7, 824.0), RenderIgnorePointer#68e5b@Offset(205.7, 824.0), RenderAnimatedOpacity#a1e66@Offset(205.7, 824.0), RenderAnimatedOpacity#b304b@Offset(205.7, 824.0), _RenderColoredBox#8f957@Offset(205.7, 824.0), RenderAnimatedOpacity#d401a@Offset(205.7, 824.0), RenderIgnorePointer#3ea87@Offset(205.7, 824.0), RenderAnimatedOpacity#e5b7b@Offset(205.7, 824.0), RenderRepaintBoundary#eefdc@Offset(205.7, 824.0), RenderSemanticsAnnotations#6eb37@Offset(205.7, 824.0), RenderOffstage#3c34d@Offset(205.7, 824.0), RenderSemanticsAnnotations#d9811@Offset(205.7, 824.0), _RenderTheater#b64d7@Offset(205.7, 824.0), RenderAbsorbPointer#a39e7@Offset(205.7, 824.0), RenderPointerListener#df0fd@Offset(205.7, 824.0), RenderSemanticsAnnotations#3dbbf@Offset(205.7, 824.0), RenderCustomPaint#84876@Offset(205.7, 824.0), RenderSemanticsAnnotations#607bf@Offset(205.7, 824.0), RenderSemanticsAnnotations#87c45@Offset(205.7, 824.0), RenderSemanticsAnnotations#a7092@Offset(205.7, 824.0), RenderTapRegionSurface#ecc35@Offset(205.7, 824.0), RenderSemanticsAnnotations#5b9a0@Offset(205.7, 824.0), RenderSemanticsAnnotations#0c3c0@Offset(205.7, 824.0), HitTestEntry<HitTestTarget>#8bf32(_ReusableRenderView#71b00), HitTestEntry<HitTestTarget>#bc1c5(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///<repo>/app/test/review_test.dart:45:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:18 +135: <repo>/app/test/rider_and_cancel_test.dart: ride for someone else (RN-65) the home collects who rides
+00:18 +136: <repo>/app/test/final_journey_test.dart: passenger journey at width 412.0: destination to review
+00:18 +137: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:19 +138: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:19 +139: <repo>/app/test/rider_and_cancel_test.dart: cancelling a search asks why (RF-P12)
+00:19 +140: <repo>/app/test/ride_search_test.dart: drivers who accept the price come first, gold before others (RN-68)
+00:19 +141: <repo>/app/test/ride_search_test.dart: raising the offer turns counter-offers into acceptances (RN-07)
+00:20 +142: <repo>/app/test/ride_search_test.dart: rejected drivers do not come back
+00:20 +143: <repo>/app/test/ride_search_test.dart: accepting assigns the driver and creates a 4-digit PIN (RN-62)
+00:21 +144: <repo>/app/test/route_follower_test.dart: a point is projected onto the street it is on
+00:22 +145: <repo>/app/test/route_follower_test.dart: the line behind the motorbike disappears as it rides
+00:22 +146: <repo>/app/test/route_follower_test.dart: between updates the motorbike follows the street, not the diagonal
+00:22 +147: <repo>/app/test/route_follower_test.dart: off the route, the motorbike goes to the real position
+00:22 +148: <repo>/app/test/routing_test.dart: GraphHopper: keeps the shortest alternative (RN-24)
+00:22 +149: <repo>/app/test/routing_test.dart: OSRM: parses the GeoJSON route
+00:22 +150: <repo>/app/test/routing_test.dart: falls back to the estimate when the router fails
+00:22 +151: <repo>/app/test/saved_places_test.dart: the passenger reads "Casa"; the driver, only the address
+00:22 +152: <repo>/app/test/saved_places_test.dart: up to five places, each with its own name, kept on the phone
+00:22 +153: <repo>/app/test/saved_places_test.dart: emergency contacts survive closing the app
+00:22 +154: <repo>/app/test/server_quote_test.dart: server prices and configurable limits drive the passenger offer
+00:23 +155: <repo>/app/test/server_quote_test.dart: provider failure clears the old quote and disables search
+00:23 +156: <repo>/app/test/server_quote_test.dart: polyline uses precision six instead of Google precision five
+00:23 +157: <repo>/app/test/server_quote_test.dart: malformed or empty geometry is rejected
+00:23 +158: <repo>/app/test/service_area_test.dart: the whole city of Huamanga is inside
+00:23 +159: <repo>/app/test/service_area_test.dart: other towns and cities are outside (the owner, 29 Sep 2026)
+00:24 +160: <repo>/app/test/session_test.dart: startRouteFor nobody signed in: the welcome
+00:24 +161: <repo>/app/test/session_test.dart: startRouteFor signed in with a saved profile: straight to ask for a ride
+00:24 +162: <repo>/app/test/session_test.dart: startRouteFor verified the phone but left before saving: the profile step
+00:24 +163: <repo>/app/test/session_test.dart: startRouteFor no signal to read the profile: still home, not sign in again
+00:24 +164: <repo>/app/test/session_test.dart: the saved session fills the profile, and signing out forgets it
+00:24 +165: <repo>/app/test/standalone_demo_test.dart: standalone registration uses simulated identity and alias without Firebase
+00:24 +166: <repo>/app/test/trip_screen_test.dart: (setUpAll)
+00:25 +166: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:26 +167: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:26 +168: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:26 +169: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:26 +170: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:26 +171: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:27 +172: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:27 +173: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:27 +174: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:27 +175: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:27 +176: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:27 +177: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:27 +178: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:27 +179: <repo>/app/test/trip_screen_test.dart: live trip: PIN, boarding, SOS and review on a phone
+00:27 +180: <repo>/app/test/trip_screen_test.dart: cancelling with the driver waiting warns, never charges
+00:28 +181: <repo>/app/test/trip_screen_test.dart: (tearDownAll)
+00:30 +181: <repo>/app/test/username_test.dart: (setUpAll)
+00:30 +181: <repo>/app/test/username_test.dart: validateUsername (RN-75) accepts letters, numbers, "_" and "."
+00:30 +182: <repo>/app/test/username_test.dart: validateUsername (RN-75) must be written together
+00:30 +183: <repo>/app/test/username_test.dart: validateUsername (RN-75) starts with a letter
+00:30 +184: <repo>/app/test/username_test.dart: validateUsername (RN-75) no accents, symbols or phone numbers
+00:30 +185: <repo>/app/test/username_test.dart: validateUsername (RN-75) 3 to 20 characters
+00:30 +186: <repo>/app/test/username_test.dart: FakeUsernameService an alias is unique whatever its capital letters
+00:30 +187: <repo>/app/test/username_test.dart: FakeUsernameService changing the alias frees the old one
+00:30 +188: <repo>/app/test/username_test.dart: FakeUsernameService suggestions are free and valid
+00:30 +189: <repo>/app/test/username_test.dart: a taken alias must change before saving
+00:32 +190: <repo>/app/test/username_test.dart: a taken alias must change before saving
+00:32 +191: <repo>/app/test/username_test.dart: a taken alias must change before saving
+00:34 +192: <repo>/app/test/username_test.dart: a taken alias must change before saving
+00:34 +193: <repo>/app/test/username_test.dart: a taken alias must change before saving
+00:34 +194: <repo>/app/test/wallet_test.dart: FakeWalletService (RF-C10, RN-15, RN-17) below S/ 10.00 or a repeated operation number is refused
+00:34 +195: <repo>/app/test/wallet_test.dart: FakeWalletService (RF-C10, RN-15, RN-17) below S/ 10.00 or a repeated operation number is refused
+00:34 +196: <repo>/app/test/wallet_test.dart: FakeWalletService (RF-C10, RN-15, RN-17) below S/ 10.00 or a repeated operation number is refused
+00:34 +197: <repo>/app/test/wallet_test.dart: FakeWalletService (RF-C10, RN-15, RN-17) below S/ 10.00 or a repeated operation number is refused
+00:34 +198: <repo>/app/test/wallet_test.dart: FakeWalletService (RF-C10, RN-15, RN-17) below S/ 10.00 or a repeated operation number is refused
+00:34 +199: <repo>/app/test/wallet_test.dart: FakeWalletService (RF-C10, RN-15, RN-17) below S/ 10.00 or a repeated operation number is refused
+00:34 +200: <repo>/app/test/wallet_test.dart: FakeWalletService (RF-C10, RN-15, RN-17) below S/ 10.00 or a repeated operation number is refused
+00:34 +201: <repo>/app/test/wallet_test.dart: FakeWalletService (RF-C10, RN-15, RN-17) below S/ 10.00 or a repeated operation number is refused
+00:34 +202: <repo>/app/test/wallet_test.dart: FakeWalletService (RF-C10, RN-15, RN-17) below S/ 10.00 or a repeated operation number is refused
+00:35 +203: <repo>/app/test/wallet_test.dart: FakeWalletService (RF-C10, RN-15, RN-17) below S/ 10.00 or a repeated operation number is refused
+00:35 +204: <repo>/app/test/widget_test.dart: welcome screen leads to mode selection
+00:35 +205: <repo>/app/test/widget_test.dart: welcome screen leads to mode selection
+00:36 +206: <repo>/app/test/wallet_test.dart: Yape by Mercado Pago: paid inside the app, credited at once, and MotoYa's own number never shows
+00:38 +207: <repo>/app/test/wallet_test.dart: the Yape number and approval code
+00:38 +208: <repo>/app/test/wallet_test.dart: the driver sends a top-up with the voucher
+00:39 +209: <repo>/app/test/wallet_test.dart: (tearDownAll)
+00:39 +209: All tests passed!

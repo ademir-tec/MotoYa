@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/ademir-tec/MotoYa",
+  "project": "motoya-509701",
+  "provider": "projects/684342486246/locations/global/workloadIdentityPools/github-motoya-final/providers/github",
+  "serviceAccount": "github-panel-final@motoya-509701.iam.gserviceaccount.com",
+  "condition": "Repository ID 1384632620, main branch only",
+  "role": "roles/firebasehosting.admin",
+  "privateKeysCreated": false,
+  "recordedAt": "2026-12-11T15:29:29.951Z"
+}

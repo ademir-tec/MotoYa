@@ -1,0 +1,8 @@
+{
+  "run": "https://github.com/ademir-tec/MotoYa/actions/runs/48816509296",
+  "sourceSha": "0d0f287432d0b76da59da9bd3e300a2812d4898d",
+  "artifact": "MotoYa-demo-APK-0d0f287432d0b76da59da9bd3e300a2812d4898d",
+  "path": "<repo>\\apk\\MotoYa-demo-CI-0d0f2874.apk",
+  "bytes": 37165010,
+  "sha256": "01454b05cd57bc9bba2e9c772374d0fc1f000b62fc3c76ee409ec685cca1053c"
+}

@@ -1,0 +1,54 @@
+{
+  "id": 48816509296,
+  "url": "https://github.com/ademir-tec/MotoYa/actions/runs/48816509296",
+  "sha": "0d0f287432d0b76da59da9bd3e300a2812d4898d",
+  "event": "push",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "backend",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-11T15:42:03Z"
+    },
+    {
+      "name": "flutter",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-11T15:42:03Z"
+    },
+    {
+      "name": "panel",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-11T15:42:03Z"
+    },
+    {
+      "name": "deploy-panel",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-11T16:00:43Z"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16540865462,
+      "name": "MotoYa-demo-APK-0d0f287432d0b76da59da9bd3e300a2812d4898d",
+      "size_in_bytes": 18865703,
+      "expired": false
+    },
+    {
+      "id": 16539141434,
+      "name": "sprint2-evidencias",
+      "size_in_bytes": 116608,
+      "expired": false
+    },
+    {
+      "id": 16539048598,
+      "name": "panel-web-0d0f287432d0b76da59da9bd3e300a2812d4898d",
+      "size_in_bytes": 14499884,
+      "expired": false
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "total": {
+    "lines": {
+      "total": 524,
+      "covered": 396,
+      "skipped": 0,
+      "pct": 75.57
+    },
+    "statements": {
+      "total": 587,
+      "covered": 443,
+      "skipped": 0,
+      "pct": 75.46
+    },
+    "functions": {
+      "total": 66,
+      "covered": 50,
+      "skipped": 0,
+      "pct": 75.75
+    },
+    "branches": {
+      "total": 483,
+      "covered": 289,
+      "skipped": 0,
+      "pct": 59.83
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/application/quotes.ts": {
+    "lines": {
+      "total": 31,
+      "covered": 31,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 32,
+      "covered": 32,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 17,
+      "covered": 16,
+      "skipped": 0,
+      "pct": 94.11
+    }
+  },
+  "src/application/trips.ts": {
+    "lines": {
+      "total": 329,
+      "covered": 206,
+      "skipped": 0,
+      "pct": 62.61
+    },
+    "functions": {
+      "total": 35,
+      "covered": 22,
+      "skipped": 0,
+      "pct": 62.85
+    },
+    "statements": {
+      "total": 350,
+      "covered": 215,
+      "skipped": 0,
+      "pct": 61.42
+    },
+    "branches": {
+      "total": 318,
+      "covered": 141,
+      "skipped": 0,
+      "pct": 44.33
+    }
+  },
+  "src/domain/trips.ts": {
+    "lines": {
+      "total": 92,
+      "covered": 87,
+      "skipped": 0,
+      "pct": 94.56
+    },
+    "functions": {
+      "total": 23,
+      "covered": 20,
+      "skipped": 0,
+      "pct": 86.95
+    },
+    "statements": {
+      "total": 114,
+      "covered": 105,
+      "skipped": 0,
+      "pct": 92.1
+    },
+    "branches": {
+      "total": 55,
+      "covered": 42,
+      "skipped": 0,
+      "pct": 76.36
+    }
+  },
+  "src/infrastructure/http_routing.ts": {
+    "lines": {
+      "total": 41,
+      "covered": 41,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 51,
+      "covered": 51,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 48,
+      "covered": 46,
+      "skipped": 0,
+      "pct": 95.83
+    }
+  },
+  "src/presentation/rest_router.ts": {
+    "lines": {
+      "total": 31,
+      "covered": 31,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 40,
+      "covered": 40,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 45,
+      "covered": 44,
+      "skipped": 0,
+      "pct": 97.77
+    }
+  }
+}

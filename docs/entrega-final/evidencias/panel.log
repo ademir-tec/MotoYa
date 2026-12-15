@@ -1,0 +1,14 @@
+00:00 +0: loading <repo>/admin/test/firebase_sdk_test.dart
+00:00 +0: <repo>/admin/test/firebase_sdk_test.dart: web/firebase_sdk.js loads the version firebase_core_web expects
+00:00 +1: <repo>/admin/test/panel_test.dart: (setUpAll)
+00:00 +1: <repo>/admin/test/panel_test.dart: each role sees only the sections it uses (3.4)
+00:00 +2: <repo>/admin/test/panel_test.dart: top-ups paid inside the app say so
+00:00 +3: <repo>/admin/test/panel_test.dart: who creates which accounts (10.1)
+00:00 +4: <repo>/admin/test/panel_test.dart: suspension lengths offered follow each role limit
+00:00 +5: <repo>/admin/test/panel_test.dart: money and waiting times read like the app
+00:00 +6: <repo>/admin/test/panel_test.dart: Period a week starts on Monday and has 7 days
+00:00 +7: <repo>/admin/test/panel_test.dart: Period bars: 24 hours, days of the month, 12 months
+00:00 +8: <repo>/admin/test/panel_test.dart: Period each moment falls in its bar
+00:00 +9: <repo>/admin/test/panel_test.dart: Period moving back and forth
+00:00 +10: <repo>/admin/test/panel_test.dart: (tearDownAll)
+00:00 +10: All tests passed!

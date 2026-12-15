@@ -1,0 +1,20 @@
+✔ emulator notifications never call production FCM (1.2689ms)
+✔ names drivers see (RN-75) (4.4137ms)
+✔ unique aliases (RN-75) (0.9504ms)
+✔ avatars come from the MotoYa catalog (RN-73) (0.9925ms)
+✔ the passenger hears when the motorbike arrives and when the trip ends (1.579ms)
+✔ the passenger hears when the driver cancels or leaves (0.273ms)
+✔ what the driver writes reaches the passenger (1.1822ms)
+✔ other changes stay silent (0.1986ms)
+✔ codes match the RFC 6238 test values (3.062ms)
+✔ base32 round trip, as authenticator apps read it (1.0134ms)
+✔ a code is accepted one step before or after, never further (1.4673ms)
+✔ the QR link names MotoYa and the account (0.531ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2155.8389

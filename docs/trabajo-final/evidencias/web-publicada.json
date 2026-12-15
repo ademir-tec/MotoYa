@@ -1,0 +1,38 @@
+{
+  "recordedAt": "2026-12-11T15:12:01.421Z",
+  "url": "https://ademir-tec.github.io/Sprint01-MotoYa/",
+  "environment": "Chrome headless, reduced motion; not a user study or an isolated performance benchmark",
+  "passed": true,
+  "results": [
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0,
+      "firstContentfulPaintMs": 1660,
+      "resources": 11,
+      "phoneStyle": {
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "translate": "none",
+        "left": "0px"
+      },
+      "staticPhoneFits": true,
+      "faqWorks": true,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0,
+      "firstContentfulPaintMs": 360,
+      "resources": 11,
+      "phoneStyle": {
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "translate": "none",
+        "left": "0px"
+      },
+      "staticPhoneFits": true,
+      "faqWorks": true,
+      "errors": []
+    }
+  ]
+}

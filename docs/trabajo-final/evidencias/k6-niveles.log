@@ -1,0 +1,39 @@
+
+> test:load
+> npm run build && node tools/run-loadtest.cjs
+
+
+> build
+> tsc
+
+RAM libre: 8.44 GB. Mínimo de inicio: 2 GB; parada durante carga: 1 GB.
+i  emulators: Starting emulators: auth, firestore
+i  emulators: Detected demo project ID "demo-motoya", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9151.
+i  Running script: node tools/quality/local-loadtest.cjs
+RAM libre: 8.05 GB. Mínimo de inicio: 2 GB; parada durante carga: 1 GB.
+Evidencias de esta ejecución: <repo>\docs\sprint-02\evidencias\ejecuciones-k6\2026-12-11T14-48-58-066Z
+(node:8560) MetadataLookupWarning: received unexpected error = All promises were rejected code = ETIMEDOUT, ENOTFOUND
+(Use `node --trace-warnings ...` to show where the warning was created)
+2.000 cuentas preparadas; API real comprobada en localhost
+k6-smoke-10: terminado con código 0
+Midiendo nivel 100: 20 s subida, 40 s estables y 10 s bajada
+k6-nivel-100: terminado con código 0
+Midiendo nivel 500: 20 s subida, 40 s estables y 10 s bajada
+k6-nivel-500: terminado con código 0
+Midiendo nivel 1000: 20 s subida, 40 s estables y 10 s bajada
+k6-nivel-1000: terminado con código 99
+Midiendo nivel 2000: 20 s subida, 40 s estables y 10 s bajada
+k6-nivel-2000: terminado con código 99
+Registro guardado: <repo>\docs\sprint-02\evidencias\ejecuciones-k6\2026-12-11T14-48-58-066Z
+!  Script exited unsuccessfully (code 99)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+Error: Script "node tools/quality/local-loadtest.cjs" exited with code 99
