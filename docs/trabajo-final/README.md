@@ -6,7 +6,7 @@ revisión es el 11 de diciembre de 2026, hora de Lima.
 
 Empieza por estos documentos:
 
-- [Entrega final](../entrega-final/README.md): informe, presentación, video y evidencias del 14 de diciembre de 2026.
+- [Entrega final](../entrega-final/README.md): presentación y evidencias del 14 de diciembre de 2026.
 - [Resultados reproducibles](RESULTADOS.md): verificaciones de esta revisión, sin mezclar ejecuciones.
 - [Prueba con usuarios](USABILIDAD.md): protocolo y registro por completar con participantes reales.
 - [Publicación](PUBLICACION.md): web existente, CDN y automatización.

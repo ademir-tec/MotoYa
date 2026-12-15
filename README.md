@@ -12,12 +12,8 @@ Proyecto del curso Arquitectura de Software, Escuela Profesional de Ingeniería 
 
 ## Entrega final
 
-| Entregable | Archivo |
-| --- | --- |
-| Informe | [PDF](docs/entrega-final/MotoYa-Informe-final.pdf) · [Word](docs/entrega-final/MotoYa-Informe-final.docx) |
-| Presentación | [PowerPoint](docs/entrega-final/MotoYa-Presentacion.pptx) · [PDF](docs/entrega-final/MotoYa-Presentacion.pdf) |
-| Video explicativo | [Video](docs/entrega-final/MotoYa-Video.mp4) · [subtítulos](docs/entrega-final/MotoYa-Video.srt) · [guion](docs/entrega-final/GUION-VIDEO.md) |
-| Evidencias de pruebas | [docs/entrega-final/evidencias](docs/entrega-final/evidencias) |
+- Presentación: [MotoYa-Presentacion.pptx](docs/entrega-final/MotoYa-Presentacion.pptx), con notas del orador.
+- Evidencias de las pruebas: [docs/entrega-final/evidencias](docs/entrega-final/evidencias).
 
 ## Arquitectura
 
